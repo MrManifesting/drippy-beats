@@ -1,0 +1,89 @@
+component
+  position: absolute
+  inset: 0 0 auto 0
+  height: 0
+  z-index: 3
+  pointer-events: none
+
+  > .pin
+    position: absolute
+    top: 1px
+    width: 13px
+    height: 13px
+    padding: 0
+    transform: translateX(-6.5px)
+    border-radius: 50% 50% 50% 0
+    rotate: -45deg
+    border: 1px solid rgba(0, 0, 0, 0.6)
+    background: #ffb84d
+    color: #1b1b1b
+    font: 700 8px/11px sans-serif
+    cursor: pointer
+    pointer-events: auto
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6)
+
+    &:hover
+      background: #ffd28a
+      scale: 1.2
+
+    &.resolved
+      background: #6c7a73
+      opacity: 0.7
+
+    &[data-count]:not([data-count="1"])
+      background: #ff8a3d
+
+component-popover
+  position: fixed
+  z-index: 9999
+  width: 290px
+  max-height: 340px
+  overflow-y: auto
+  background: #202427
+  color: #e8e8e8
+  border: 1px solid #ffb84d
+  border-radius: 6px
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55)
+  font-size: 0.78rem
+  padding: 0.4em
+
+  .comment
+    padding: 0.45em 0.5em
+    border-radius: 4px
+
+    & + .comment
+      border-top: 1px solid rgba(255, 255, 255, 0.08)
+
+    &.resolved
+      opacity: 0.6
+
+  .head
+    display: flex
+    justify-content: space-between
+    gap: 0.5em
+
+    span
+      color: #9aa3a8
+      font-size: 0.9em
+
+  p
+    margin: 0.35em 0
+    white-space: pre-wrap
+    word-break: break-word
+
+  .actions
+    display: flex
+    gap: 0.35em
+
+    button
+      font: inherit
+      font-size: 0.92em
+      color: #e8e8e8
+      background: #2f353a
+      border: 1px solid #3c444a
+      border-radius: 3px
+      padding: 0.15em 0.5em
+      cursor: pointer
+
+      &:hover
+        border-color: #ffb84d

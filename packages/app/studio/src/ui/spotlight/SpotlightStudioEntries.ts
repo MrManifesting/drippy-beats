@@ -1,3 +1,4 @@
+import {SharePanel} from "@/cloud/share/SharePanel"
 import {ResponsiveLayout} from "@/ui/layout/ResponsiveLayout"
 import {EmptyExec, Option} from "@opendaw/lib-std"
 import {RouteLocation} from "@opendaw/lib-jsx"
@@ -65,6 +66,8 @@ export namespace SpotlightStudioEntries {
             ["Import Preset Bundle...", ["Presets"], IconSymbol.Box, () => service.importPreset()],
             ["Import DAWproject...", ["Bitwig", "Studio One"], IconSymbol.FileList, () => service.importDawproject()],
             ["Split Stems...", ["Neural Demux", "Separate", "Stems", "Vocals", "Acapella", "Instrumental"], IconSymbol.Robot, () => NeuralDemux.run(service)],
+            ["Share Beat...", ["Link", "Listen", "Send", "Comments", "Feedback"], IconSymbol.Share, async () => SharePanel.open(service, "share")],
+            ["Version History...", ["Versions", "Restore", "Undo", "Backup", "Cloud", "Autosave"], IconSymbol.CloudFolder, async () => SharePanel.open(service, "versions")],
             ["Fit to Window", ["Screen", "Small", "Laptop", "Layout", "Cut off", "Zoom", "Responsive"], IconSymbol.Panel, async () => ResponsiveLayout.fit()]
         ]
         return items.map(([label, keywords, icon, run]): SpotlightEntry => ({

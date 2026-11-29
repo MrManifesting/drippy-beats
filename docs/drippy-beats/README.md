@@ -15,6 +15,7 @@ Drippy Beats is based on openDAW by André Michelle.
 - [Freestyle to song (per-bar auto comp, vocal chain presets, JS Drip Tune, Make it a song)](freestyle-to-song.md)
 - [Sampling: split stems, chop and stretch](sampling.md)
 - [Co-producing live (Supabase Realtime sync, presence, cursors)](co-producing.md)
+- [Share links, comments, versions and cloud sync](sharing.md)
 - [Help, tour and tooltips](help-and-tooltips.md)
 - [Drippy Cloud setup (Supabase accounts, cloud projects, video rooms, TURN)](cloud-setup.md)
 - [Contributing](contributing.md)

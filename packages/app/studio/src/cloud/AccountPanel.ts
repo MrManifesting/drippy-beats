@@ -1,13 +1,14 @@
 import css from "./AccountPanel.sass?inline"
 import {Html} from "@opendaw/lib-dom"
-import {Option, Subscription, UUID} from "@opendaw/lib-std"
-import {ProjectBundle} from "@opendaw/studio-core"
+import {Subscription} from "@opendaw/lib-std"
 import {StudioService} from "@/service/StudioService"
 import {Dialogs} from "@/ui/components/dialogs"
 import {CloudProject, CloudState, DrippyCloud} from "./DrippyCloud"
 import {DrippyRoom, RoomMember, RoomNamePattern} from "./DrippyRoom"
 import {CollabRoomInfo, DrippyCollab, panelName} from "./collab/DrippyCollab"
 import {StatusText} from "./collab/CollabOverlay"
+import {CloudSync} from "./sync/CloudSync"
+import {SharePanel} from "./share/SharePanel"
 
 const className = Html.adoptStyleSheet(css, "drippy-account")
 
@@ -266,11 +267,25 @@ export namespace AccountPanel {
                 h("button", {className: "primary", "data-account": "save-project", "data-tip": "Save to cloud",
                     disabled: profile.isEmpty(), onclick: () => profile.ifSome(current => this.#run(
                         `Uploading "${current.meta.name || "Untitled"}"…`, async () => {
-                            const saved = await this.#cloud.saveProject(current, value =>
-                                this.#say(`Bundling "${current.meta.name || "Untitled"}"… ${Math.round(value * 100)}%`))
+                            const sync = CloudSync.get(this.#service)
+                            const outcome = await sync.save("manual")
+                            if (outcome === null) {
+                                const status = sync.status.getValue()
+                                this.#say(status.kind === "queued" ? "You're offline: the save uploads when you're back."
+                                    : status.kind === "error" ? status.message : "Not saved.", status.kind === "error")
+                                return
+                            }
+                            if (outcome.status === "conflict") {
+                                this.#say("This beat changed on another device: choose which version to keep.", true)
+                                return
+                            }
+                            const saved = outcome.project
                             this.#projects = [saved, ...(this.#projects ?? []).filter(entry => entry.id !== saved.id)]
-                            this.#say(`Saved "${saved.name}" to the cloud (${kb(saved.size_bytes)}).`)
+                            this.#say(`Saved "${saved.name}" to the cloud (${kb(saved.size_bytes)}).` +
+                                (outcome.legacy ? "" : " Autosave is on for it; versions are under 🔗 Share → Versions."))
                         }))}, profile.isEmpty() ? "Open a project to save it" : "☁ Save current project"),
+                profile.isEmpty() ? null : h("button", {"data-account": "versions", "data-tip": "Version History",
+                    onclick: () => SharePanel.open(this.#service, "versions")}, "🕘 Versions of this beat"),
                 list)
         }
 
@@ -278,13 +293,9 @@ export namespace AccountPanel {
             this.#run(`Downloading "${project.name}"…`, async () => {
                 const projects = this.#service.projectProfileService
                 if (!await projects.approveLosingChanges()) {return}
-                const buffer = await this.#cloud.downloadProject(project)
-                // opening the cloud copy of the project that is open right now replaces it (the user approved above)
-                const current = projects.getValue().map(({uuid}) => UUID.toString(uuid)).unwrapOrUndefined()
-                if (current === project.project_uuid) {projects.setValue(Option.None)}
-                const exclude = projects.getValue().map(({uuid}) => uuid).unwrapOrUndefined()
-                const profile = await ProjectBundle.decode(this.#service, buffer, exclude)
-                projects.setValue(Option.wrap(profile))
+                // opening the cloud copy of the project that is open right now replaces it (the user approved above);
+                // sync remembers its revision, so later saves notice another device's changes
+                await CloudSync.get(this.#service).openCloud(project, project.storage_path, true)
                 this.#say(`Opened "${project.name}".`)
             }).finally()
         }

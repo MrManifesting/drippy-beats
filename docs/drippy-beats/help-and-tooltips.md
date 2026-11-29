@@ -63,6 +63,7 @@ The tour has nine steps:
 | Freestyle to song | Auto comp per bar, vocal chain presets, Make it a song, your own structure with markers (5 steps) |
 | Sampling: chop, stretch, split stems | The 🎛 Samples button, picking stems, the download/memory/time estimate, progress and cancel, chop & stretch source, tempo and key, stretch to project tempo, chop into pads (8 steps) |
 | Co-produce live | Signing in, starting a room and the invite link, what syncs and the sync pill, cursors and who's editing, coming back later (5 steps) |
+| Share, comments & versions | The 🔗 Share button, making and updating a link, timed comments and timeline pins, versions and restore, the sync chip and conflicts (5 steps) |
 
 You can start them from the **Help** button in the header (next to the Drippy Beats menu) or from *Drippy Beats menu →
 Help*. The same menus have *Take the Studio Tour*, *MIDI check…*, *Tooltips* (on/off), *Show Welcome Again* and *Keyboard Shortcuts*.

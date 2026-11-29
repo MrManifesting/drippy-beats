@@ -1,4 +1,5 @@
 import {DrippyTemplate} from "@/ui/logic/drippy/DrippyTemplate"
+import {SharePanel} from "@/cloud/share/SharePanel"
 import {ResponsiveLayout} from "@/ui/layout/ResponsiveLayout"
 import {AccountPanel} from "@/cloud/AccountPanel"
 import {DrippyCloud} from "@/cloud/DrippyCloud"
@@ -53,6 +54,14 @@ export const populateStudioMenu = (service: StudioService) => {
                         label: "Drippy Cloud (account, cloud projects, rooms)",
                         selectable: DrippyCloud.get().state.getValue().status !== "off"
                     }).setTriggerProcedure(() => AccountPanel.toggle(service)),
+                    MenuItem.default({
+                        label: "Share Beat (listen link + comments)...",
+                        selectable: service.hasProfile && DrippyCloud.get().state.getValue().status !== "off"
+                    }).setTriggerProcedure(() => SharePanel.open(service, "share")),
+                    MenuItem.default({
+                        label: "Version History...",
+                        selectable: service.hasProfile && DrippyCloud.get().state.getValue().status !== "off"
+                    }).setTriggerProcedure(() => SharePanel.open(service, "versions")),
                     MenuItem.default({
                         label: "Open...",
                         shortcut: Global["project-open"].shortcut.format()

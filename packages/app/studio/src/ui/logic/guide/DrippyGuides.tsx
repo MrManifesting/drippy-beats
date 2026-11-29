@@ -12,6 +12,7 @@ import {DrippyTips} from "@/ui/logic/tips/DrippyTips"
 import {FreestylePanel} from "@/ui/logic/freestyle/FreestylePanel"
 import {SampleLab} from "@/ui/logic/sampling/SampleLab"
 import {AccountPanel} from "@/cloud/AccountPanel"
+import {SharePanel} from "@/cloud/share/SharePanel"
 import {DrippyMidi} from "@/ui/logic/midi/DrippyMidi"
 import {AiPanel} from "@/ui/logic/ai/AiPanel"
 import {CoachStep, CoachTour, DrippyCoach} from "./DrippyCoach"
@@ -407,6 +408,41 @@ export namespace DrippyGuides {
         ]
     }
 
+    const openShare = (tab: "share" | "comments" | "versions") => async (service: StudioService): Promise<void> => {
+        await ensureBeat(service)
+        SharePanel.open(service, tab)
+        await new Promise(resolve => setTimeout(resolve, 350))
+    }
+    const visible = (selector: string): Element | null => {
+        const element = q(selector)
+        return element !== null && (element as HTMLElement).offsetWidth > 0 ? element : null
+    }
+
+    export const ShareVersions: CoachTour = {
+        id: "share-versions", name: "Share, comments & versions", steps: [
+            {
+                title: "Share a beat as a link", target: () => q("[data-logic=share-button]"), before: ensureBeat,
+                text: "🔗 Share bounces a preview of your song and gives you a link. Friends open it in any browser, no account needed, and press play. You need to be signed in (👤) to make one."
+            },
+            {
+                title: "Make the link", target: () => q("[data-logic=share-panel] [data-logic=share-publish]") ?? q("[data-logic=share-panel]"), before: openShare("share"),
+                text: "Give it a title and press Create. Changed the beat? Update preview re-bounces it and the link stays the same. Delete turns the link off right away."
+            },
+            {
+                title: "Comments at the exact moment", target: () => q("[data-logic=share-panel]"), before: openShare("comments"),
+                text: "Friends pause at a moment and write what they hear. Their comments show up here and as orange pins on the timeline ruler: click a pin to play from there or mark it done."
+            },
+            {
+                title: "Every save is a version", target: () => q("[data-logic=share-panel]"), before: openShare("versions"),
+                text: "Saves, autosaves and named versions are kept in the cloud. Restore opens an old one; unsaved changes are saved first, so nothing is lost. Name the ones you want to keep: they are pruned last."
+            },
+            {
+                title: "Sync status", target: () => visible("[data-logic=sync-status]") ?? q("[data-logic=share-button]"),
+                text: "The chip at the top says Saved, Unsaved, Saving or Offline. Offline saves wait on this computer and upload by themselves. If another device saved the same beat, you choose: keep yours or use theirs (the other stays in Versions)."
+            }
+        ]
+    }
+
     const openLab = (tab: "stems" | "chop") => async (service: StudioService): Promise<void> => {
         await ensureBeat(service)
         SampleLab.open(service, tab)
@@ -452,7 +488,7 @@ export namespace DrippyGuides {
         ]
     }
 
-    export const Walkthroughs: ReadonlyArray<CoachTour> = [FirstBeat, ChannelRack, GraphPolymeter, MidiPads, AiProducer, PianoGlide, MixingSidechain, RecordFreestyle, FreestyleToSong, Sampling, CoProduce]
+    export const Walkthroughs: ReadonlyArray<CoachTour> = [FirstBeat, ChannelRack, GraphPolymeter, MidiPads, AiProducer, PianoGlide, MixingSidechain, RecordFreestyle, FreestyleToSong, Sampling, CoProduce, ShareVersions]
 
     export const run = (service: StudioService, tour: CoachTour): void => {
         DrippyCoach.start(service, tour)

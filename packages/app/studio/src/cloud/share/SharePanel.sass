@@ -1,0 +1,221 @@
+component
+  position: fixed
+  top: 2.6rem
+  right: 0.75rem
+  width: min(440px, 94vw)
+  max-height: calc(100vh - 4rem)
+  z-index: 904
+  display: flex
+  flex-direction: column
+  background: linear-gradient(180deg, #202327 0%, #17191c 100%)
+  color: #ddd
+  font-size: 0.8rem
+  border: 1px solid rgba(white, 0.1)
+  border-radius: 8px
+  box-shadow: 0 1em 3em rgba(black, 0.55)
+
+  &.busy
+    cursor: progress
+
+  button, input, a.button
+    font: inherit
+    color: inherit
+
+  input:not([type=checkbox])
+    background: #121416
+    border: 1px solid rgba(white, 0.12)
+    border-radius: 4px
+    padding: 0.4em 0.5em
+    min-width: 0
+    flex: 1
+
+  button, a.button
+    background: #2b2f34
+    border: 1px solid rgba(white, 0.08)
+    border-radius: 4px
+    padding: 0.4em 0.75em
+    cursor: pointer
+    text-decoration: none
+    white-space: nowrap
+
+    &:hover
+      background: #353a40
+
+    &:disabled
+      opacity: 0.5
+      cursor: default
+
+    &.primary
+      background: #2f6b4a
+      border-color: #3f8a60
+
+    &.danger:hover
+      background: #6b2f35
+
+  > header
+    display: flex
+    align-items: center
+    justify-content: space-between
+    padding: 0.7em 0.9em 0.4em
+
+    .title
+      font-size: 1rem
+      font-weight: 600
+
+    .close
+      background: none
+      border: none
+
+  > nav
+    display: flex
+    gap: 0.3em
+    padding: 0 0.9em 0.5em
+    border-bottom: 1px solid rgba(white, 0.07)
+
+    .tab
+      flex: 1
+      background: transparent
+
+      &.active
+        background: #2f3a44
+        border-color: #4b88b8
+
+  > .body
+    flex: 1
+    overflow: auto
+    padding: 0 0.9em 0.6em
+
+  section
+    padding: 0.7em 0
+    display: flex
+    flex-direction: column
+    gap: 0.5em
+
+    & + section
+      border-top: 1px solid rgba(white, 0.06)
+
+    h3
+      margin: 0
+      font-size: 0.85rem
+
+  .hint
+    color: #bbb
+
+  .small
+    font-size: 0.72rem
+    color: #9aa3a8
+    margin: 0
+
+  .warn
+    color: #ffb84d
+
+  .row
+    display: flex
+    gap: 0.4em
+    align-items: center
+
+    &.spread
+      justify-content: space-between
+
+  .field
+    display: flex
+    flex-direction: column
+    gap: 0.25em
+
+  .check
+    display: flex
+    align-items: center
+    gap: 0.4em
+
+  .progress
+    height: 6px
+    background: #121416
+    border-radius: 3px
+    overflow: hidden
+
+    .bar
+      height: 100%
+      background: #59d38a
+      transition: width 0.2s
+
+  .item, .version
+    display: flex
+    align-items: center
+    gap: 0.45em
+    padding: 0.35em 0
+    border-bottom: 1px solid rgba(white, 0.04)
+
+    .meta
+      flex: 1
+      min-width: 0
+      display: flex
+      flex-direction: column
+
+      b, span
+        overflow: hidden
+        text-overflow: ellipsis
+        white-space: nowrap
+
+  .version
+    .icon
+      width: 1.4em
+      text-align: center
+
+    &.current
+      background: rgba(#59d38a, 0.08)
+      border-radius: 4px
+
+  .comments
+    display: flex
+    flex-direction: column
+    gap: 0.3em
+
+  .comment
+    display: flex
+    gap: 0.45em
+    align-items: flex-start
+    padding: 0.35em
+    border-radius: 4px
+    background: rgba(white, 0.03)
+
+    &.resolved
+      opacity: 0.55
+
+    .time
+      color: #ffb84d
+      font-variant-numeric: tabular-nums
+      padding: 0.2em 0.45em
+
+    .text
+      flex: 1
+      min-width: 0
+
+      p
+        margin: 0.15em 0 0
+        white-space: pre-wrap
+        word-break: break-word
+
+  .reply .at
+    flex: 0 0 4.2em
+
+  .sync-line
+    font-weight: 600
+
+    &[data-tone=ok]
+      color: #59d38a
+    &[data-tone=busy]
+      color: #61afef
+    &[data-tone=warn]
+      color: #ffb84d
+    &[data-tone=bad]
+      color: #e06c75
+
+  > .status
+    padding: 0.5em 0.9em
+    min-height: 1.2em
+    border-top: 1px solid rgba(white, 0.07)
+    color: #aab
+    font-size: 0.74rem
+
+    &.error
+      color: #e06c75

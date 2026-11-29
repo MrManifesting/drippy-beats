@@ -35,6 +35,44 @@ component
     outline: none
     background-color: rgba(white, 0.08)
 
+  > .drippy-share-button, > .drippy-sync-chip
+    flex-shrink: 0
+    font: inherit
+    font-size: 0.72rem
+    font-weight: 600
+    color: #e8e8e8
+    background: #2a2e33
+    border: 1px solid rgba(white, 0.14)
+    border-radius: 4px
+    padding: 0.2em 0.6em
+    cursor: pointer
+    white-space: nowrap
+    &.hidden
+      display: none
+    &:hover, &.active
+      background: #353a40
+      border-color: #61afef
+
+  > .drippy-sync-chip
+    flex-shrink: 1
+    min-width: 0
+    max-width: 12em
+    overflow: hidden
+    text-overflow: ellipsis
+    font-weight: 500
+    color: #aab
+    background: transparent
+    &[data-tone=ok]
+      color: #59d38a
+    &[data-tone=busy]
+      color: #61afef
+    &[data-tone=warn]
+      color: #ffb84d
+      border-color: rgba(#ffb84d, 0.5)
+    &[data-tone=bad]
+      color: #ff8a8a
+      border-color: rgba(#e06c75, 0.7)
+
   > .drippy-account-button
     flex-shrink: 0
     font: inherit

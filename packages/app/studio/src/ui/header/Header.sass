@@ -7,8 +7,9 @@ component
   column-gap: 0.75em
   display: flex
   place-items: center
-  background: linear-gradient(hsl(0, 0%, 23%), hsl(0, 0%, 18%))
-  border-bottom: 1px solid black
+  // Drippy glass: control bar is a translucent gradient
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03))
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08)
   box-shadow: inset 0 1px 0 rgba(white, 0.07)
 
   h5

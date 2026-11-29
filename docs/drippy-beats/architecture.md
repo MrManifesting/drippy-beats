@@ -83,6 +83,8 @@ All changes are in the UI layer or in UI-facing enums. There are **no changes** 
 | Step Sequencer steps | `NoteEventCollectionBoxAdapter.createEvent` / `NoteEventBox.delete`, the same collection the piano roll edits |
 | Channel Rack pad knobs and mute light | `PlayfieldSampleBox` `volume`, `panning`, `mute`, `solo` parameters |
 | Patterns | the track's `NoteRegionBox`es, created with `project.api.createNoteRegion` |
+| Split stems | `@opendaw/lib-inference` (htdemucs v4 ONNX, WebGPU/WASM) via `ui/logic/sampling/StemSplitter`; stems imported with `SampleService.importFile`, placed with `AudioContentFactory`, one undo step with `BoxEditing.checkpoint` |
+| Chop & stretch | `AudioContentModifier.toTimeStretch` / `toSignalsmith` + rescaled `WarpMarkerBox`es; chops are `PlayfieldSampleBox`es sharing one `AudioFileBox` with `sample-start`/`sample-end` |
 | Live co-producing | openDAW `YSync.populateRoom` / `joinRoom` on a Y.Doc carried by `cloud/collab/CollabTransport` over a private Supabase Realtime channel; samples via `ChainedSampleProvider.attachPeer` + `AssetZip` in Storage |
 | Auto comp | `FreestyleSession.barStats` (sample data) → `AutoComp.autoComp` → `FreestyleSession.writeCells` (comp `AudioRegionBox` slices) |
 | Vocal chain presets | the scripting API (`vocal-chain.js` with a `PRESET` object), Werkstatt devices for Drip De-Esser and Drip Tune, preset id in `MetaData` on the vocal unit |

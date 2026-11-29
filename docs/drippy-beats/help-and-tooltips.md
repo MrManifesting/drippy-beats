@@ -61,6 +61,7 @@ The tour has nine steps:
 | Record a freestyle | The 🎤 Freestyle button, beat and loop, mic and level, monitoring and latency, the big record button, takes, comping, Drippy Vocal, bounce and invite (9 steps) |
 | Mixing & sidechain | The mixer pane, the kick sidechain on the pad and 808, devices and the Drippy presets, the master limiter, export |
 | Freestyle to song | Auto comp per bar, vocal chain presets, Make it a song, your own structure with markers (5 steps) |
+| Sampling: chop, stretch, split stems | The 🎛 Samples button, picking stems, the download/memory/time estimate, progress and cancel, chop & stretch source, tempo and key, stretch to project tempo, chop into pads (8 steps) |
 | Co-produce live | Signing in, starting a room and the invite link, what syncs and the sync pill, cursors and who's editing, coming back later (5 steps) |
 
 You can start them from the **Help** button in the header (next to the Drippy Beats menu) or from *Drippy Beats menu →

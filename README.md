@@ -171,6 +171,22 @@ what was tested, is in [docs/drippy-beats/freestyle.md](docs/drippy-beats/freest
 
 <p align="center"><img src="assets/drippy-beats/freestyle-takes.png" width="900" alt="Freestyle: takes and comping"/></p>
 
+### 🎛 Sample Lab: split stems, chop and stretch
+
+- **✂️ Split stems:** drums, bass, vocals and other from any song or region, right in the browser (openDAW's
+  htdemucs v4 Neural Demux).
+  - You see the one-time download, the memory it needs and the time it takes before it starts.
+  - Progress shows the time left, and **Cancel** works at every stage.
+  - The graphics card (WebGPU) is used when there is one, with the processor (CPU) as the fallback.
+  - The stems land lined up with the original (which gets muted), in one undo step.
+- **🔪 Chop & stretch:**
+  - The tempo and key of any sample are read straight away, and a card shows them when you import audio.
+  - **⏩ Stretch to the project tempo** (optionally into the project key) takes one click.
+  - **Chop into pads** cuts on hits, the beat grid or equal slices into a drum-machine track, with a pattern that
+    replays them in time. Then flip it in the Channel Rack.
+
+See [docs/drippy-beats/sampling.md](docs/drippy-beats/sampling.md).
+
 ### Instruments & effects (FL Studio equivalents)
 
 | If you used… in FL | …use this in Drippy Beats |
@@ -492,6 +508,12 @@ For details, see [docs/drippy-beats/architecture.md](docs/drippy-beats/architect
 - **Co-producing** was tested end to end against a local Supabase stack only. The live site needs the collab
   migration run once (see the cloud setup guide). The invite link lets anyone signed in join, and the last write
   wins when two people change the same value. Soundfonts and plugins aren't shared.
+- **Stem splitting** downloads about 290 MB once and needs roughly 1.4 GB of memory for a short song (more for long
+  ones; over 12 minutes is likely to run out). On GitHub Pages the model comes from the same files on Hugging Face,
+  because openDAW's asset server only serves its own sites. A browser without a usable GPU runs it on the CPU
+  (about the song's length on the test machine).
+- **Tempo and key detection** can read double or half time (½ and ×2 fix it) and has no key for drums. Chop pads all
+  show the sample's name in the Channel Rack.
 - **Drip Tune** (the JS pitch correction in the Ad-libs preset) is basic: no formant preservation, about 43 ms of
   latency. The other presets use openDAW's Autotune.
 

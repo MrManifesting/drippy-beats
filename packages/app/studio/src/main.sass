@@ -53,8 +53,16 @@ html, body
 body:has(> .drippy-wallpaper)
   background-color: transparent !important
 
-  [class^="Dashboard"]:not([class^="DashboardPage"])
-    background-color: color-mix(in srgb, var(--color-panel-background) 80%, transparent)
+  // Drippy theme: the start screen is see-through (Dashboard.sass), and the containers behind the glass
+  // channel strips, device cards and track headers are tinted glass instead of solid, so the wallpaper
+  // glows through them. Lanes, editors and text panels stay solid enough to read.
+  $glass: color-mix(in srgb, var(--color-panel-background) 58%, transparent)
+  [class^="DevicePanel"] > div.devices
+    background-color: $glass
+  [class^="AudioUnitTracks"]::before
+    background-color: $glass
+  [class^="LogicInspector"]
+    background-color: color-mix(in srgb, var(--color-panel-background) 72%, transparent)
 
 @media (prefers-reduced-motion: reduce)
   .drippy-wallpaper video

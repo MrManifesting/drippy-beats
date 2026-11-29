@@ -11,7 +11,8 @@ component
   padding-right: 10px
 
   @include mixins.markdown
-  @include colors.panel-background
+  // Drippy glass: notepad bed is transparent so the wallpaper shows through
+  background-color: transparent
 
   > div.content
     outline: none

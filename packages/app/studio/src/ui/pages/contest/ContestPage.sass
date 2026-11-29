@@ -6,7 +6,8 @@ component
   flex-direction: column
   overflow: hidden auto
   color: var(--color-gray)
-  @include colors.panel-background
+  // Drippy glass: bed is transparent so the wallpaper shows through
+  background-color: transparent
 
   > .message
     padding: 2em
@@ -34,7 +35,8 @@ component
     position: relative
     overflow: hidden
     flex: 0 0 auto
-    background-color: var(--color-header-background)
+    // Drippy glass: hero banner is a flat translucent surface
+    background-color: rgba(255, 255, 255, 0.04)
     border-bottom: 1px solid rgba(white, 0.08)
 
     > svg.art

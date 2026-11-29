@@ -13,7 +13,8 @@ component
   flex: 1 1 auto
   min-height: 0
   display: grid
-  @include colors.panel-background
+  // Drippy glass: bed is transparent so the wallpaper shows through
+  background-color: transparent
   color: var(--color-bright)
   font-size: 0.75em
   outline: none
@@ -45,7 +46,8 @@ component
       text-transform: uppercase
       letter-spacing: 0.05em
       font-size: 0.9em
-      @include colors.panel-background
+      // Drippy glass: sticky head is a flat translucent surface
+      background-color: rgba(255, 255, 255, 0.04)
 
       &::after
         content: ""
@@ -55,7 +57,7 @@ component
         right: 0
         height: $fade
         pointer-events: none
-        background: linear-gradient(to bottom, var(--color-panel-background), transparent)
+        background: linear-gradient(to bottom, rgba(255, 255, 255, 0.04), transparent)
 
       .tabs
         display: grid

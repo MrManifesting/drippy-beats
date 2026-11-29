@@ -9,6 +9,7 @@ import {renderTimeGrid} from "@/ui/timeline/editors/TimeGridRenderer.ts"
 import {NoteModifier} from "@/ui/timeline/editors/notes/NoteModifier.ts"
 import {NoteEventOwnerReader} from "@/ui/timeline/editors/EventOwnerReader.ts"
 import {CanvasPainter, TimelineRange} from "@opendaw/studio-core"
+import {GhostNotes} from "@/ui/logic/ghost/GhostNotes"
 
 type Construct = {
     canvas: HTMLCanvasElement,
@@ -18,10 +19,12 @@ type Construct = {
     snapping: Snapping,
     modifyContext: ObservableModifyContext<NoteModifier>,
     reader: NoteEventOwnerReader
+    // Drippy Beats: FL-style ghost notes (other patterns playing at the same time), absolute positions
+    ghosts?: (from: ppqn, to: ppqn) => ReadonlyArray<GhostNotes.Ghost>
 }
 
 export const createNotePitchPainter =
-    ({canvas, positioner, scale, range, snapping, modifyContext, reader}: Construct): Procedure<CanvasPainter> =>
+    ({canvas, positioner, scale, range, snapping, modifyContext, reader, ghosts}: Construct): Procedure<CanvasPainter> =>
         painter => {
             const {context} = painter
             const {canvas: {width, height}} = context
@@ -55,6 +58,19 @@ export const createNotePitchPainter =
                 } else {
                     context.fillStyle = "rgba(255, 128, 128, 0.08)"
                     context.fillRect(0, pitchToY(note), width, noteHeight)
+                }
+            }
+            // GHOST NOTES (Drippy Beats): faint, behind the edited notes, never captured by the mouse
+            if (ghosts !== undefined && GhostNotes.enabled.getValue()) {
+                for (const ghost of ghosts(range.unitMin - range.unitPadding, range.unitMax)) {
+                    const gx0 = Math.floor(range.unitToX(ghost.position) * devicePixelRatio)
+                    const gx1 = Math.floor(range.unitToX(ghost.complete) * devicePixelRatio)
+                    const gy0 = pitchToY(ghost.pitch)
+                    const gw = Math.max(gx1 - gx0, 2 * devicePixelRatio)
+                    context.fillStyle = `hsla(${ghost.hue}, 35%, 72%, ${ghost.sameTrack ? 0.20 : 0.13})`
+                    context.fillRect(gx0, gy0, gw, noteHeight)
+                    context.fillStyle = `hsla(${ghost.hue}, 35%, 80%, 0.28)`
+                    context.fillRect(gx0, gy0, gw, devicePixelRatio)
                 }
             }
             // NOTES

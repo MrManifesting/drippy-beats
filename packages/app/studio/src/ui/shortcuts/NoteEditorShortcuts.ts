@@ -35,6 +35,14 @@ export const NoteEditorShortcutsFactory = ShortcutValidator.validate({
     "duplicate-notes": {
         shortcut: Shortcut.of(Key.KeyD, {ctrl}),
         description: "Duplicate notes"
+    },
+    "fl-duplicate-notes": {
+        shortcut: Shortcut.of(Key.KeyB, {ctrl}),
+        description: "Duplicate the selected notes after themselves (FL Studio: Ctrl+B)"
+    },
+    "fl-quantize": {
+        shortcut: Shortcut.of(Key.KeyQ, {alt: true}),
+        description: "Quick quantize: snap the selected notes (or all) to the grid (FL Studio: Ctrl+Q / Alt+Q)"
     }
 })
 

@@ -12,6 +12,7 @@ import {
 } from "@opendaw/studio-adapters"
 import {Terminator} from "@opendaw/lib-std"
 import {Runtime} from "@opendaw/lib-runtime"
+import {ContextMenu, MenuItem} from "@opendaw/studio-core"
 import {PPQN} from "@opendaw/lib-dsp"
 import {Knob} from "@/ui/components/Knob"
 import {RelativeUnitValueDragging} from "@/ui/wrapper/RelativeUnitValueDragging"
@@ -30,8 +31,26 @@ type Construct = {
 type Row = { readonly pitch: int, readonly label: string, readonly pad: boolean, readonly sample?: PlayfieldSampleBoxAdapter }
 
 // UI-only settings per note collection (the notes themselves live in the project)
-type PatternState = { resolution: ppqn, steps: int, extraRows: Set<int>, solo: Set<int>, soloMuted: Set<int> }
+type PatternState = {
+    resolution: ppqn, steps: int, extraRows: Set<int>, solo: Set<int>, soloMuted: Set<int>
+    rowSteps: Map<int, int> // polymeter: steps per row (missing = the pattern length)
+    lane: Model.Lane | "off" // graph editor lane
+    selectedRow: int | null // the row the graph editor edits
+}
 const patternStates = new Map<string, PatternState>()
+// row lengths and the graph lane are kept per pattern in this browser (the repeated notes themselves are in the project)
+const PersistPrefix = "drippy:step-seq:"
+type Persisted = { rowSteps?: Record<string, number>, lane?: Model.Lane | "off" }
+const loadPersisted = (key: string): Persisted => {
+    try {return JSON.parse(localStorage.getItem(PersistPrefix + key) ?? "{}") as Persisted} catch {return {}}
+}
+const savePersisted = (key: string, state: PatternState): void => {
+    try {
+        localStorage.setItem(PersistPrefix + key, JSON.stringify({
+            rowSteps: Object.fromEntries(state.rowSteps), lane: state.lane
+        } satisfies Persisted))
+    } catch {/* private mode */}
+}
 
 /**
  * Logic Pro-style Step Sequencer for note regions and clips.
@@ -49,9 +68,12 @@ export const StepSequencer = ({lifecycle, service, reader}: Construct) => {
     const state: PatternState = patternStates.get(key) ?? (() => {
         const positions = notes().map(note => note.position)
         const resolution = Model.guessResolution(positions)
+        const persisted = loadPersisted(key)
         const created: PatternState = {
             resolution, steps: Model.stepsFor(reader.loopDuration, resolution),
-            extraRows: new Set(), solo: new Set(), soloMuted: new Set()
+            extraRows: new Set(), solo: new Set(), soloMuted: new Set(),
+            rowSteps: new Map(Object.entries(persisted.rowSteps ?? {}).map(([pitch, steps]) => [parseInt(pitch), steps])),
+            lane: persisted.lane ?? "velocity", selectedRow: null
         }
         patternStates.set(key, created)
         return created
@@ -99,7 +121,73 @@ export const StepSequencer = ({lifecycle, service, reader}: Construct) => {
             gestureOpen = true
         }
     }
-    const setStep = (pitch: int, step: int, on: boolean): void => {
+    // ---------- polymeter ----------
+    const rowLength = (pitch: int): int => Math.min(state.rowSteps.get(pitch) ?? state.steps, state.steps)
+    const sourceStep = (pitch: int, step: int): int => Model.sourceStepOf(step, rowLength(pitch), state.steps)
+    // rewrite the repeats of a short row from its first rowLength steps (inside the current gesture)
+    const propagateRow = (pitch: int): void => {
+        const length = rowLength(pitch)
+        if (length >= state.steps) {return}
+        const span = length * state.resolution
+        const end = state.steps * state.resolution
+        const row = notes().filter(note => note.pitch === pitch)
+        const source = row.filter(note => note.position >= 0 && note.position < span)
+        const stale = row.filter(note => note.position >= span && note.position < end)
+        const repeats = Model.repeatsOf(source, length, state.steps, state.resolution)
+        change(() => {
+            stale.forEach(note => note.box.delete())
+            repeats.forEach(({note, position}) => collection.createEvent({
+                position, duration: note.duration, velocity: note.velocity, pitch,
+                cent: note.cent, chance: note.chance, playCount: note.playCount
+            }))
+        })
+    }
+    // FL channel tools: fill each N steps, rotate (Ctrl+Shift+←/→ in FL), clear
+    const rowSourceNotes = (pitch: int): ReadonlyArray<NoteEventBoxAdapter> => {
+        const span = rowLength(pitch) * state.resolution
+        return notes().filter(note => note.pitch === pitch && note.position >= 0 && note.position < span)
+    }
+    const fillRow = (pitch: int, every: int): void => {
+        gestureOpen = false
+        const length = rowLength(pitch)
+        const chance = rowMuted(pitch) || state.soloMuted.has(pitch) ? 0 : 100
+        const stale = notes().filter(note => note.pitch === pitch && note.position >= 0 && note.position < state.steps * state.resolution)
+        change(() => {
+            stale.forEach(note => note.box.delete())
+            for (let step = 0; step < length; step += every) {
+                collection.createEvent({position: step * state.resolution, duration: state.resolution,
+                    velocity: lastVelocity, pitch, cent: 0.0, chance, playCount: 1})
+            }
+        })
+        propagateRow(pitch)
+        gestureOpen = false
+    }
+    const rotateRow = (pitch: int, direction: 1 | -1): void => {
+        gestureOpen = false
+        const span = rowLength(pitch) * state.resolution
+        const source = rowSourceNotes(pitch)
+        if (source.length === 0) {return}
+        change(() => source.forEach(note =>
+            note.box.position.setValue(((note.position + direction * state.resolution) % span + span) % span)))
+        propagateRow(pitch)
+        gestureOpen = false
+    }
+    const clearRow = (pitch: int): void => {
+        gestureOpen = false
+        const row = notes().filter(note => note.pitch === pitch && note.position < state.steps * state.resolution)
+        if (row.length > 0) {change(() => row.forEach(note => note.box.delete()))}
+        gestureOpen = false
+    }
+    const setRowLength = (pitch: int, length: int): void => {
+        if (length >= state.steps) {state.rowSteps.delete(pitch)} else {state.rowSteps.set(pitch, Math.max(1, length))}
+        savePersisted(key, state)
+        gestureOpen = false
+        propagateRow(pitch)
+        gestureOpen = false
+        renderGrid()
+    }
+    const setStep = (pitch: int, clicked: int, on: boolean): void => {
+        const step = sourceStep(pitch, clicked)
         const existing = notesIn(pitch, step)
         if (on && existing.length === 0) {
             const chance = rowMuted(pitch) || state.soloMuted.has(pitch) ? 0 : 100
@@ -109,13 +197,30 @@ export const StepSequencer = ({lifecycle, service, reader}: Construct) => {
             })})
         } else if (!on && existing.length > 0) {
             change(() => existing.forEach(note => note.box.delete()))
-        }
+        } else {return}
+        propagateRow(pitch)
     }
-    const setVelocity = (pitch: int, step: int, velocity: number): void => {
-        const existing = notesIn(pitch, step)
+    const setVelocity = (pitch: int, clicked: int, velocity: number): void => {
+        const existing = notesIn(pitch, sourceStep(pitch, clicked))
         if (existing.length === 0) {return}
         lastVelocity = Model.clampVelocity(velocity)
         change(() => existing.forEach(note => note.box.velocity.setValue(lastVelocity)))
+        propagateRow(pitch)
+    }
+    // graph editor: write one lane value (0…1) into the notes of a step
+    const setLaneValue = (lane: Model.Lane, pitch: int, clicked: int, value: number): void => {
+        const existing = notesIn(pitch, sourceStep(pitch, clicked))
+        if (existing.length === 0) {return}
+        const fields = Model.Lanes[lane].write(value, state.resolution)
+        change(() => existing.forEach(({box}) => {
+            if (fields.velocity !== undefined) {box.velocity.setValue(fields.velocity)}
+            if (fields.cent !== undefined) {box.cent.setValue(fields.cent)}
+            if (fields.duration !== undefined) {box.duration.setValue(fields.duration)}
+            if (fields.chance !== undefined) {box.chance.setValue(fields.chance)}
+            if (fields.playCount !== undefined) {box.playCount.setValue(fields.playCount)}
+        }))
+        if (fields.velocity !== undefined) {lastVelocity = fields.velocity}
+        propagateRow(pitch)
     }
     const setRowChance = (pitch: int, chance: int): void => {
         const row = notes().filter(note => note.pitch === pitch)
@@ -216,6 +321,10 @@ export const StepSequencer = ({lifecycle, service, reader}: Construct) => {
         state.resolution = resolution
         // the pattern length is the region's loop: the region repeats it, the engine plays it as is
         editing.modify(() => {reader.contentDuration = steps * resolution})
+        // short rows (polymeter) fill the new length with their repeats
+        gestureOpen = false
+        state.rowSteps.forEach((_, pitch) => propagateRow(pitch))
+        gestureOpen = false
         render()
     }
     const renderHeader = (): void => {
@@ -248,6 +357,12 @@ export const StepSequencer = ({lifecycle, service, reader}: Construct) => {
                 String(state.resolution), value => applyLength(state.steps, parseFloat(value)), "step-resolution"),
             <span className="info">{`Loop ${Number.isInteger(bars) ? bars : bars.toFixed(2)} bar${bars === 1 ? "" : "s"}`}</span>,
             <div className="modes">{modeButton("note", "Note")}{modeButton("velocity", "Velocity")}</div>,
+            select("Graph", [["off", "Off"], ...(Object.keys(Model.Lanes) as Array<Model.Lane>)
+                    .map(lane => [lane, Model.Lanes[lane].label] as [string, string])], state.lane, value => {
+                state.lane = value as Model.Lane | "off"
+                savePersisted(key, state)
+                renderGraph()
+            }, "step-graph-lane"),
             addRow
         )
     }
@@ -279,19 +394,48 @@ export const StepSequencer = ({lifecycle, service, reader}: Construct) => {
                     {knob(row.sample.namedParameter.volume, 0.0, "Volume")}
                 </div>
                 : <div className="knobs"/>
+            // polymeter: this row's own step count (FL: per-channel pattern length)
+            const length = rowLength(row.pitch)
+            const lengthSelect: HTMLSelectElement = <select className="row-len" data-logic="step-row-length"
+                                                            data-tip="Row steps"/>
+            for (let count = state.steps; count >= 1; count--) {
+                lengthSelect.appendChild(<option value={String(count)}>{count === state.steps ? `${count}` : `${count}`}</option>)
+            }
+            lengthSelect.value = String(length)
+            lengthSelect.classList.toggle("poly", length < state.steps)
+            lengthSelect.onchange = () => setRowLength(row.pitch, parseInt(lengthSelect.value))
+            lengthSelect.onpointerdown = (event: PointerEvent) => event.stopPropagation()
             const steps = Array.from({length: state.steps}, (_, step) => {
                 const cell: HTMLElement = <div className="step" data-pitch={String(row.pitch)} data-step={String(step)}/>
                 if (Math.floor(step / beat) % 2 === 1) {cell.classList.add("odd-beat")}
+                if (step >= length) {cell.classList.add("echo")}
                 cells.set(`${row.pitch}:${step}`, cell)
                 columnCells[step].push(cell)
                 return cell
             })
             return (
-                <div className="row" data-pitch={String(row.pitch)}>
+                <div className={Html.buildClassList("row", row.pitch === selectedRow() && "selected")}
+                     data-pitch={String(row.pitch)}>
                     <div className={Html.buildClassList("row-header", row.pad && "pad")}>
                         {mute}
                         {knobs}
-                        <span className="name" title={row.label}>{row.label}</span>
+                        <span className="name" title={row.label} data-tip="Select channel"
+                              onclick={() => selectRow(row.pitch)}
+                              onInit={(name: HTMLElement) => rowLifecycle.own(ContextMenu.subscribe(name, collector => {
+                                  selectRow(row.pitch)
+                                  collector.addItems(
+                                      MenuItem.default({label: "Fill each 2 steps"}).setTriggerProcedure(() => fillRow(row.pitch, 2)),
+                                      MenuItem.default({label: "Fill each 4 steps"}).setTriggerProcedure(() => fillRow(row.pitch, 4)),
+                                      MenuItem.default({label: "Fill each 8 steps"}).setTriggerProcedure(() => fillRow(row.pitch, 8)),
+                                      MenuItem.default({label: "Rotate left", shortcut: "Ctrl+Shift+←", separatorBefore: true})
+                                          .setTriggerProcedure(() => rotateRow(row.pitch, -1)),
+                                      MenuItem.default({label: "Rotate right", shortcut: "Ctrl+Shift+→"})
+                                          .setTriggerProcedure(() => rotateRow(row.pitch, 1)),
+                                      MenuItem.default({label: "Clear steps", separatorBefore: true})
+                                          .setTriggerProcedure(() => clearRow(row.pitch))
+                                  )
+                              }))}>{row.label}</span>
+                        {lengthSelect}
                         {solo}
                     </div>
                     <div className="steps">{steps}</div>
@@ -316,10 +460,76 @@ export const StepSequencer = ({lifecycle, service, reader}: Construct) => {
             row.querySelector(".mute")?.classList.toggle("active", isMuted(pitch))
             row.querySelector(".solo")?.classList.toggle("active", isSoloed(pitch))
         })
+        updateGraph()
+    }
+
+    // ---------- graph editor (FL: the Channel Rack's graph editor for the selected channel) ----------
+    const graph: HTMLElement = <div className="graph" data-logic="step-graph"/>
+    const graphBars: Array<HTMLElement> = []
+    let graphLabel: HTMLElement | null = null
+    const selectedRow = (): int | null => {
+        const rows = rowsOf()
+        if (state.selectedRow !== null && rows.some(row => row.pitch === state.selectedRow)) {return state.selectedRow}
+        const withNotes = rows.find(row => notes().some(note => note.pitch === row.pitch))
+        return withNotes?.pitch ?? rows[0]?.pitch ?? null
+    }
+    const selectRow = (pitch: int): void => {
+        state.selectedRow = pitch
+        grid.querySelectorAll<HTMLElement>(".row").forEach(row =>
+            row.classList.toggle("selected", parseInt(row.dataset.pitch ?? "-1") === pitch))
+        renderGraph()
+    }
+    const renderGraph = (): void => {
+        graphBars.length = 0
+        graph.classList.toggle("hidden", state.lane === "off")
+        if (state.lane === "off") {
+            graph.replaceChildren()
+            return
+        }
+        const info = Model.Lanes[state.lane]
+        graphLabel = <span className="graph-value"/>
+        const bars = Array.from({length: state.steps}, (_, step) => {
+            const bar: HTMLElement = <div className={Html.buildClassList("bar", info.bipolar && "bipolar")}
+                                          data-step={String(step)}/>
+            graphBars.push(bar)
+            return bar
+        })
+        graph.style.setProperty("--steps", String(state.steps))
+        graph.replaceChildren(
+            <div className="graph-header">
+                <span className="graph-title">{info.label}</span>
+                <span className="graph-row"/>
+                {graphLabel}
+            </div>,
+            <div className="bars" data-tip={info.tip}>{bars}</div>
+        )
+        updateGraph()
+    }
+    const updateGraph = (): void => {
+        if (state.lane === "off" || graphBars.length === 0) {return}
+        const info = Model.Lanes[state.lane]
+        const pitch = selectedRow()
+        const rowName = rowsOf().find(row => row.pitch === pitch)?.label ?? "—"
+        const title = graph.querySelector(".graph-row")
+        if (title !== null) {title.textContent = rowName}
+        const length = pitch === null ? state.steps : rowLength(pitch)
+        graphBars.forEach((bar, step) => {
+            const note = pitch === null ? undefined : notesIn(pitch, step)[0]
+            bar.classList.toggle("on", isDefined(note))
+            bar.classList.toggle("echo", step >= length)
+            const value = isDefined(note) ? info.read(note, state.resolution) : 0
+            bar.style.setProperty("--value", value.toFixed(3))
+            if (info.bipolar) {
+                bar.style.setProperty("--from", Math.min(value, 0.5).toFixed(3))
+                bar.style.setProperty("--to", Math.max(value, 0.5).toFixed(3))
+            }
+            bar.title = isDefined(note) ? info.format(note, state.resolution) : ""
+        })
     }
     const render = (): void => {
         renderHeader()
         renderGrid()
+        renderGraph()
     }
 
     // ---------- gestures ----------
@@ -333,7 +543,50 @@ export const StepSequencer = ({lifecycle, service, reader}: Construct) => {
         const {top, height} = element.getBoundingClientRect()
         return Model.clampVelocity(1.0 - (event.clientY - top) / height)
     }
+    const barAt = (event: PointerEvent): HTMLElement | null => {
+        const target = document.elementFromPoint(event.clientX, event.clientY)
+        const element = target instanceof HTMLElement ? target.closest<HTMLElement>(".bar") : null
+        return isDefined(element) && graph.contains(element) ? element : null
+    }
+    const barValue = (event: PointerEvent, element: HTMLElement): number => {
+        const {top, height} = element.getBoundingClientRect()
+        return Math.max(0, Math.min(1, 1.0 - (event.clientY - top) / height))
+    }
     lifecycle.ownAll(
+        Events.subscribe(graph, "contextmenu", (event: Event) => event.preventDefault()),
+        // draw values: left-drag sets the value from the pointer height, right-click (or drag) resets
+        Events.subscribe(graph, "pointerdown", (event: PointerEvent) => {
+            if (state.lane === "off" || (event.button !== 0 && event.button !== 2)) {return}
+            const lane = state.lane
+            const pitch = selectedRow()
+            const hit = barAt(event)
+            if (pitch === null || !isDefined(hit)) {return}
+            event.preventDefault()
+            event.stopPropagation()
+            gestureOpen = false
+            const reset = event.button === 2
+            const apply = (moveEvent: PointerEvent, bar: HTMLElement) => {
+                const step = parseInt(bar.dataset.step!)
+                const value = reset ? Model.Lanes[lane].reset : barValue(moveEvent, bar)
+                setLaneValue(lane, pitch, step, value)
+                if (graphLabel !== null) {
+                    const note = notesIn(pitch, sourceStep(pitch, step))[0]
+                    graphLabel.textContent = isDefined(note) ? `Step ${step + 1}: ${Model.Lanes[lane].format(note, state.resolution)}` : ""
+                }
+            }
+            apply(event, hit)
+            const move = (moveEvent: PointerEvent) => {
+                const bar = barAt(moveEvent)
+                if (isDefined(bar)) {apply(moveEvent, bar)}
+            }
+            const up = () => {
+                gestureOpen = false
+                window.removeEventListener("pointermove", move)
+                window.removeEventListener("pointerup", up)
+            }
+            window.addEventListener("pointermove", move)
+            window.addEventListener("pointerup", up)
+        }),
         Events.subscribe(grid, "contextmenu", (event: Event) => event.preventDefault()),
         // FL Studio Channel Rack clicks: left-click (or drag) adds steps, right-click (or drag) removes them.
         // In velocity mode (or with Alt) dragging sets the velocity from the pointer height.
@@ -419,10 +672,47 @@ export const StepSequencer = ({lifecycle, service, reader}: Construct) => {
     )
     render()
     rowsKey = rowsOf().map(row => row.pitch).join(",")
-    return (
-        <div className={className} data-logic="step-sequencer" style={{"--hue": String(reader.hue)}}>
+    // read-only state for the headless tests
+    ;(window as any).drippyStepSeq = {
+        steps: () => state.steps, resolution: () => state.resolution, lane: () => state.lane, selected: () => selectedRow(),
+        rowLength: (pitch: int) => rowLength(pitch),
+        notes: () => notes().map(note => ({
+            step: note.position / state.resolution, pitch: note.pitch, velocity: note.velocity, cent: note.cent,
+            length: note.duration / state.resolution, chance: note.chance, playCount: note.playCount
+        }))
+    }
+    const root: HTMLElement = (
+        <div className={className} data-logic="step-sequencer" tabIndex={-1} style={{"--hue": String(reader.hue)}}>
             {header}
             {grid}
+            {graph}
         </div>
     )
+    lifecycle.ownAll(
+        // keep keyboard focus here after clicks so the channel keys below work
+        Events.subscribe(root, "pointerdown", (event: PointerEvent) => {
+            if (!(event.target instanceof HTMLSelectElement) && !(event.target instanceof HTMLInputElement)) {root.focus({preventScroll: true})}
+        }),
+        Events.subscribe(root, "keydown", (event: KeyboardEvent) => {
+            const pitch = selectedRow()
+            if (pitch === null) {return}
+            const ctrl = event.ctrlKey || event.metaKey
+            if (ctrl && event.shiftKey && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+                event.preventDefault()
+                event.stopPropagation()
+                rotateRow(pitch, event.key === "ArrowLeft" ? -1 : 1)
+            } else if (!ctrl && !event.altKey && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+                // FL: up/down arrows select the previous/next channel
+                const rows = rowsOf()
+                const index = rows.findIndex(row => row.pitch === pitch)
+                const next = rows[index + (event.key === "ArrowUp" ? -1 : 1)]
+                if (isDefined(next)) {
+                    event.preventDefault()
+                    event.stopPropagation()
+                    selectRow(next.pitch)
+                }
+            }
+        })
+    )
+    return root
 }

@@ -46,7 +46,13 @@ FL Studio's window keys work alongside the Logic ones wherever they don't clash.
 | Playlist | `F5` | back to the arrange window |
 | Channel Rack | `F6` | opens or closes the step sequencer (Channel Rack) for the selected pattern/region |
 | Piano Roll | `F7` | opens or closes the piano roll |
+| Plugin picker / Browser | `F8` | shows or hides the library |
 | Mixer | `F9` | shows or hides the mixer pane |
+| Rename | `F2` | renames the selected track |
+| Duplicate selection | `Ctrl+B` | piano roll: duplicates the selected notes after themselves; playlist: the selected regions |
+| Quick quantize | `Alt+Q` | piano roll: snaps the selected notes (or all) to the grid. FL uses `Ctrl+Q`, which quits the browser on macOS |
+| Channel Rack: select channel | `↑` / `↓` | moves the graph editor's channel |
+| Channel Rack: shift steps | `Ctrl+Shift+←` / `→` | rotates the selected channel's steps |
 | Play / Stop | `Space` | same as Logic |
 | Save | `Ctrl+S` | saves the project (⌘S on macOS) |
 
@@ -67,6 +73,8 @@ This table is generated from `GlobalShortcuts.ts`.
 | `F5` | Show the arrange window / playlist (FL Studio: F5) | `fl-arrange` |
 | `F6` | Open or close the Channel Rack / Step Sequencer (FL Studio: F6) | `fl-channel-rack` |
 | `F7` | Open or close the Piano Roll (FL Studio: F7) | `fl-piano-roll` |
+| `F8` | Show or hide the library / browser (FL Studio: F8 plugin picker, Alt+F8 browser) | `fl-browser` |
+| `F2` | Rename the selected track (FL Studio: F2) | `fl-rename` |
 | `F9` | Show or hide the mixer pane (FL Studio: F9) | `fl-mixer` |
 | `Ctrl/⌘+Alt/⌥+S` | Open or close the selected track stack | `toggle-track-stack` |
 | `Ctrl/⌘+Shift+G` | Remove the selected group buses (keep tracks) | `ungroup-tracks` |

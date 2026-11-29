@@ -54,6 +54,7 @@ The tour has nine steps:
 |---|---|
 | Make your first beat | Add kicks in the Channel Rack, paint hi-hats, set velocity, play, make a longer pattern, save |
 | Using the Channel Rack | Rows, mute light and knobs, solo, patterns, length and resolution, velocity, the Piano Roll and Step Seq tabs |
+| Graph editor, polymeter & ghost notes | The graph editor and its lanes, selecting a channel and the channel menu, per-channel step counts, ghost notes, Ctrl+B and Alt+Q |
 | Piano roll & 808 glide | The 808 pattern, slides by overlapping notes, the Slide and Punch knobs, the mono-glide preset |
 | Record a freestyle | The 🎤 Freestyle button, beat and loop, mic and level, monitoring and latency, the big record button, takes, comping, Drippy Vocal, bounce and invite (9 steps) |
 | Mixing & sidechain | The mixer pane, the kick sidechain on the pad and 808, devices and the Drippy presets, the master limiter, export |

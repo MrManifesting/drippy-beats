@@ -48,6 +48,7 @@ import {Browser, deferNextFrame, Html, ShortcutManager} from "@opendaw/lib-dom"
 import {ContentEditorShortcuts} from "@/ui/shortcuts/ContentEditorShortcuts"
 import {RegionModifyContext} from "@/ui/timeline/editors/RegionModifyContext.ts"
 import {StepSequencer} from "@/ui/logic/step-sequencer/StepSequencer"
+import {GhostNotes} from "@/ui/logic/ghost/GhostNotes"
 import {StepSequencerModel} from "@/ui/logic/step-sequencer/StepSequencerModel"
 
 const className = Html.adoptStyleSheet(css, "ContentEditor")
@@ -106,12 +107,19 @@ export const ContentEditor = ({lifecycle, service}: Construct) => {
     )
     const markTabs = () => editorTabs.querySelectorAll<HTMLElement>("button").forEach(button =>
         button.classList.toggle("active", button.dataset.editorTab === editorMode.getValue()))
+    // FL-style ghost notes toggle (piano roll only)
+    const ghostToggle: HTMLButtonElement = (
+        <button className="ghost-toggle" data-logic="ghost-notes" data-tip="Ghost notes"
+                onclick={() => GhostNotes.toggle()}>👻 Ghosts</button>
+    )
+    lifecycle.own(GhostNotes.enabled.catchupAndSubscribe(owner => ghostToggle.classList.toggle("active", owner.getValue())))
     const element: HTMLElement = (
         <div className={className} tabIndex={-1}>
             <div className="generic">
                 <div className="tool">
                     <SnapSelector lifecycle={lifecycle} snapping={snapping}/>
                     {editorTabs}
+                    {ghostToggle}
                     <FlexSpacer/>
                     <div className="menu">
                         <MenuButton root={menu.viewMenu}
@@ -199,6 +207,7 @@ export const ContentEditor = ({lifecycle, service}: Construct) => {
         some: (vertex: Vertex) => {
             const isNotes = vertex.box instanceof NoteRegionBox || vertex.box instanceof NoteClipBox
             editorTabs.classList.toggle("hidden", !isNotes)
+            ghostToggle.classList.toggle("hidden", !isNotes || editorMode.getValue() === "step-sequencer")
             element.classList.toggle("step-mode", isNotes && editorMode.getValue() === "step-sequencer")
             markTabs()
             const {project: {boxAdapters, timelineBoxAdapter}} = service

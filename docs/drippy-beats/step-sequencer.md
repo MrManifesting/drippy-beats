@@ -50,6 +50,44 @@ show grey. While the song plays, a white outline follows the current step.
   repeats the pattern for its whole length in the arrange window. For example, 16 steps at 1/16 is a one-bar loop.
 - The **Loop** readout shows the pattern length in bars.
 
+## Graph editor (per-step values)
+
+![Graph editor and a 3-step hi-hat](../../assets/drippy-beats/graph-polymeter.png)
+
+Under the rack sits FL's graph editor. It shows the **selected channel** (click a channel name, or `↑`/`↓`); its name
+is highlighted. Pick the lane with **Graph**:
+
+| Lane | Writes the note's | Range | Right-click resets to |
+|---|---|---|---|
+| Velocity | velocity | 1–100 % | 80 % |
+| Fine pitch | cent | −50 … +50 ct | 0 |
+| Release (length) | duration | 0.1 – 4 steps | 1 step |
+| Chance | chance | 0 – 100 % | 100 % |
+| Ratchet (rolls) | play count | ×1 – ×8 | ×1 |
+
+Drag up and down across the bars to draw; each drag is one undo step. Steps without a note have no bar. **Off**
+hides the graph. FL's graph also has *Pan*; openDAW notes have no pan, so use the pad's pan knob or automation.
+Ratchet is the quickest way to hi-hat rolls: draw ×2, ×3 or ×4 on the last steps of a bar.
+
+## Polymeter (per-channel length)
+
+The small number next to each channel name is that channel's **step count**. Set it lower than the pattern length and
+the first *N* steps repeat until the pattern ends: a 3-step hat against a 16-step kick shifts every bar, like FL's
+per-channel pattern length or an Elektron polymeter. The number turns orange, and the repeated steps are striped.
+
+- Edit the first *N* steps; clicks on a striped step edit the step it repeats, and the repeats follow.
+- The repeats are real notes, so playback, export, the piano roll and collaborators all hear them.
+- Row lengths are remembered per pattern in this browser. Elsewhere the repeats simply show as normal steps.
+- Patterns are polymetric too: each pattern (region) keeps its own **Length**, and loops on its own.
+
+## Channel tools
+
+Right-click a channel name:
+
+- **Fill each 2 / 4 / 8 steps** replaces the row with a step every 2, 4 or 8 steps (FL's channel menu).
+- **Rotate left / right** shifts the row by a step, wrapping around (also `Ctrl+Shift+←` / `→`).
+- **Clear steps** empties the row.
+
 ## Patterns
 
 The **Pattern** menu lists the MIDI regions on this track as *Pattern 1, 2, 3 …* with their bar positions. Pick one
@@ -75,4 +113,5 @@ like any other notes.
 
 - Notes that are off the grid show on the step they start in. Removing that step deletes them.
 - Volume and pan knobs exist only for Playfield pads. For a pitched instrument, use the track's mixer strip.
-- There is no per-row step count (polymeter) and no swing per row yet. Use the project shuffle in the LCD.
+- There is no swing per row yet. Use the project shuffle in the LCD.
+- There is no per-step pan (see above).

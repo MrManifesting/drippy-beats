@@ -4,6 +4,7 @@ import {NoteEventBoxAdapter} from "@opendaw/studio-adapters"
 import {EventCollection} from "@opendaw/lib-dsp"
 import {PitchPositioner} from "@/ui/timeline/editors/notes/pitch/PitchPositioner.ts"
 
+import {GhostNotes} from "@/ui/logic/ghost/GhostNotes"
 import {NoteEventOwnerReader} from "@/ui/timeline/editors/EventOwnerReader.ts"
 
 const NoteSizes = {
@@ -18,6 +19,8 @@ export const installNoteViewMenu = (range: TimelineRange,
                                     pitchPositioner: PitchPositioner,
                                     events: EventCollection<NoteEventBoxAdapter>): Procedure<MenuCollector> => {
     return (collector) => collector.addItems(
+        MenuItem.default({label: "Ghost Notes (other patterns)", checked: GhostNotes.enabled.getValue()})
+            .setTriggerProcedure(() => GhostNotes.toggle()),
         MenuItem.default({label: "Set Note Height"})
             .setRuntimeChildrenProcedure(parent => {
                 Object.entries(NoteSizes).forEach(([key, value]) => parent

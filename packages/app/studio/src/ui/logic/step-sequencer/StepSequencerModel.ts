@@ -69,4 +69,78 @@ export namespace StepSequencerModel {
     }
 
     export const clampVelocity = (value: number): number => Math.max(0.01, Math.min(1.0, value))
+
+    // ---------- graph lanes (FL Studio's Channel Rack graph editor) ----------
+    // Each lane edits one property of the notes on the selected row, per step. Values are shown as 0…1 bars.
+    export type Lane = "velocity" | "fine" | "release" | "chance" | "ratchet"
+    export type LaneNote = {
+        readonly velocity: number, readonly cent: number, readonly duration: ppqn, readonly chance: int, readonly playCount: int
+    }
+    export type LaneInfo = {
+        readonly label: string, readonly tip: string, readonly bipolar: boolean
+        readonly read: (note: LaneNote, resolution: ppqn) => number // → 0…1
+        readonly write: (value: number, resolution: ppqn) => Partial<{ velocity: number, cent: number, duration: ppqn, chance: int, playCount: int }>
+        readonly reset: number // the value a right-click restores (0…1)
+        readonly format: (note: LaneNote, resolution: ppqn) => string
+    }
+    const clamp01 = (value: number): number => Math.max(0.0, Math.min(1.0, value))
+    export const MinRelease = 0.1 // gate length in steps
+    export const MaxRelease = 4.0
+    export const MaxRatchet = 8
+    export const Lanes: Readonly<Record<Lane, LaneInfo>> = {
+        velocity: {
+            label: "Velocity", tip: "Step velocity", bipolar: false, reset: DefaultVelocity,
+            read: note => note.velocity, write: value => ({velocity: clampVelocity(value)}),
+            format: note => `${Math.round(note.velocity * 100)}%`
+        },
+        fine: {
+            label: "Fine pitch", tip: "Step fine pitch", bipolar: true, reset: 0.5,
+            read: note => clamp01((note.cent + 50.0) / 100.0),
+            write: value => ({cent: Math.round((clamp01(value) - 0.5) * 100.0)}),
+            format: note => `${note.cent > 0 ? "+" : ""}${Math.round(note.cent)} ct`
+        },
+        release: {
+            label: "Release (length)", tip: "Step release", bipolar: false,
+            reset: (1.0 - MinRelease) / (MaxRelease - MinRelease),
+            read: (note, resolution) => clamp01((note.duration / resolution - MinRelease) / (MaxRelease - MinRelease)),
+            write: (value, resolution) => ({
+                duration: Math.max(1, Math.round(resolution * (MinRelease + clamp01(value) * (MaxRelease - MinRelease))))
+            }),
+            format: (note, resolution) => `${(note.duration / resolution).toFixed(2)} steps`
+        },
+        chance: {
+            label: "Chance", tip: "Step chance", bipolar: false, reset: 1.0,
+            read: note => note.chance / 100.0, write: value => ({chance: Math.round(clamp01(value) * 100)}),
+            format: note => `${note.chance}%`
+        },
+        ratchet: {
+            label: "Ratchet (rolls)", tip: "Step ratchet", bipolar: false, reset: 0.0,
+            read: note => (note.playCount - 1) / (MaxRatchet - 1),
+            write: value => ({playCount: 1 + Math.round(clamp01(value) * (MaxRatchet - 1))}),
+            format: note => `×${note.playCount}`
+        }
+    }
+
+    // ---------- polymeter ----------
+    // A row shorter than the pattern repeats its first `rowSteps` steps until the pattern ends (FL/Elektron-style
+    // polymeter). The repeats are written as real notes, so playback, export and the piano roll all hear them.
+    export type SourceNote = { readonly position: ppqn }
+    export const repeatsOf = <N extends SourceNote>(source: ReadonlyArray<N>, rowSteps: int, steps: int, resolution: ppqn)
+        : ReadonlyArray<{ note: N, position: ppqn }> => {
+        if (rowSteps <= 0 || rowSteps >= steps) {return []}
+        const span = rowSteps * resolution
+        const end = steps * resolution
+        const result: Array<{ note: N, position: ppqn }> = []
+        for (let offset = span; offset < end; offset += span) {
+            for (const note of source) {
+                if (note.position < 0 || note.position >= span) {continue}
+                const position = note.position + offset
+                if (position < end) {result.push({note, position})}
+            }
+        }
+        return result
+    }
+    // the step a click on a repeated (echo) cell edits
+    export const sourceStepOf = (step: int, rowSteps: int, steps: int): int =>
+        rowSteps > 0 && rowSteps < steps ? step % rowSteps : step
 }

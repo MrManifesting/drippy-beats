@@ -60,6 +60,26 @@ component
             background-color: hsl(0, 0%, 36%)
             color: var(--color-bright)
 
+      > button.ghost-toggle
+        height: 20px
+        padding: 0 8px
+        border: 1px solid rgba(black, 0.6)
+        border-radius: 4px
+        background-color: hsl(0, 0%, 24%)
+        color: var(--color-gray)
+        font-size: 10px
+        cursor: pointer
+        white-space: nowrap
+        opacity: 0.7
+
+        &.active
+          background-color: hsl(0, 0%, 36%)
+          color: var(--color-bright)
+          opacity: 1
+
+        &.hidden
+          display: none
+
       > div.menu
         font-size: 10px
         display: flex

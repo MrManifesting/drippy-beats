@@ -13,6 +13,7 @@ import {
 } from "@opendaw/lib-std"
 import {createElement} from "@opendaw/lib-jsx"
 import {StudioService} from "@/service/StudioService.ts"
+import {PPQN} from "@opendaw/lib-dsp"
 import {PitchEditor} from "@/ui/timeline/editors/notes/pitch/PitchEditor.tsx"
 import {PitchPositioner} from "@/ui/timeline/editors/notes/pitch/PitchPositioner.ts"
 import {CaptureMidi, ClipboardManager, NotesClipboard, TimelineRange} from "@opendaw/studio-core"
@@ -231,17 +232,32 @@ export const NoteEditor =
             boxGraph,
             boxAdapters
         })
+        const duplicateSelected = (): boolean => {
+            const selected = selection.selected()
+            if (selected.length === 0) {return false}
+            const copies = editing.modify(() => project.api.duplicateNotes(selected)).unwrap("duplicateNotes")
+            if (copies.length === 0) {return false}
+            selection.deselectAll()
+            copies.forEach(adapter => selection.select(adapter))
+            return true
+        }
         lifecycle.ownAll(
             shortcuts,
             shortcuts.register(NoteEditorShortcuts["toggle-step-recording"].shortcut,
                 () => stepRecording.setValue(!stepRecording.getValue())),
-            shortcuts.register(NoteEditorShortcuts["duplicate-notes"].shortcut, () => {
+            shortcuts.register(NoteEditorShortcuts["duplicate-notes"].shortcut, () => duplicateSelected()),
+            // FL Studio muscle memory: Ctrl+B duplicates, Alt+Q quick-quantizes
+            shortcuts.register(NoteEditorShortcuts["fl-duplicate-notes"].shortcut, () => duplicateSelected()),
+            shortcuts.register(NoteEditorShortcuts["fl-quantize"].shortcut, () => {
                 const selected = selection.selected()
-                if (selected.length === 0) {return false}
-                const copies = editing.modify(() => project.api.duplicateNotes(selected)).unwrap("duplicateNotes")
-                if (copies.length === 0) {return false}
-                selection.deselectAll()
-                copies.forEach(adapter => selection.select(adapter))
+                const targets = selected.length > 0 ? selected : reader.content.events.asArray()
+                if (targets.length === 0) {return false}
+                editing.modify(() => targets.forEach(note => {
+                    const absolute = note.position + reader.offset
+                    const grid = Math.max(snapping.value(absolute), PPQN.SemiQuaver / 2)
+                    const quantized = Math.round(absolute / grid) * grid - reader.offset
+                    if (quantized !== note.position && quantized >= 0) {note.box.position.setValue(quantized)}
+                }))
                 return true
             }),
             stepRecording.catchupAndSubscribe(owner => document.querySelectorAll("[data-component='cursor']")

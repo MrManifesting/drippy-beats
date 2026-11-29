@@ -174,6 +174,33 @@ export namespace DrippyGuides {
         ]
     }
 
+    export const GraphPolymeter: CoachTour = {
+        id: "graph-polymeter", name: "Graph editor, polymeter & ghost notes", steps: [
+            {
+                title: "Graph editor", before: openRack, target: () => q("[data-logic=step-graph]"),
+                text: "Under the rack, the graph editor shows the selected channel step by step, like FL's. Drag up and down to draw, right-click to reset."
+            },
+            {
+                title: "Pick a lane", target: () => q("[data-logic=step-graph-lane]")?.parentElement ?? null,
+                text: "Velocity, Fine pitch (±50 cents), Release (note length), Chance (does the step play?) and Ratchet (rolls up to ×8, great for hi-hats)."
+            },
+            {
+                title: "Pick a channel", target: () => q("[data-logic=step-sequencer] .row.selected .name") ?? rackRow(0)(),
+                text: "Click a channel name to edit it in the graph; ↑ / ↓ move between channels. Right-click a name to fill each 2, 4 or 8 steps, rotate or clear. Ctrl+Shift+← / → rotates.",
+                keys: [k("↑ ↓", true), k("Ctrl+Shift+← →", true)]
+            },
+            {
+                title: "Polymeter", target: () => q("[data-logic=step-row-length]"),
+                text: "Each channel can have its own step count. Set the hi-hat to 3 or 5 steps against a 16-step kick and it repeats across the pattern (orange = shorter row, striped steps are the repeats)."
+            },
+            {
+                title: "Ghost notes", target: () => q("[data-logic=ghost-notes]"), before: service => openPianoRoll(service, "808"),
+                text: "In the piano roll, 👻 Ghosts shows the other patterns playing at the same time, faintly, so the 808 lines up with the kick and the chords. Ctrl+B duplicates the selection, Alt+Q quantizes.",
+                keys: [k("Ctrl+B", true), k("Alt+Q", true)]
+            }
+        ]
+    }
+
     export const PianoGlide: CoachTour = {
         id: "piano-glide", name: "Piano roll & 808 glide", steps: [
             {
@@ -269,7 +296,7 @@ export namespace DrippyGuides {
         ]
     }
 
-    export const Walkthroughs: ReadonlyArray<CoachTour> = [FirstBeat, ChannelRack, PianoGlide, MixingSidechain, RecordFreestyle]
+    export const Walkthroughs: ReadonlyArray<CoachTour> = [FirstBeat, ChannelRack, GraphPolymeter, PianoGlide, MixingSidechain, RecordFreestyle]
 
     export const run = (service: StudioService, tour: CoachTour): void => {
         DrippyCoach.start(service, tour)

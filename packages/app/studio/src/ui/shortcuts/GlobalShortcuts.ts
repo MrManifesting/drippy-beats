@@ -42,6 +42,14 @@ export const GlobalShortcutsFactory = ShortcutValidator.validate({
         shortcut: Shortcut.of(Key.F7),
         description: "Open or close the Piano Roll (FL Studio: F7)"
     },
+    "fl-browser": {
+        shortcut: Shortcut.of(Key.F8),
+        description: "Show or hide the library / browser (FL Studio: F8 plugin picker, Alt+F8 browser)"
+    },
+    "fl-rename": {
+        shortcut: Shortcut.of(Key.F2),
+        description: "Rename the selected track (FL Studio: F2)"
+    },
     "fl-mixer": {
         shortcut: Shortcut.of(Key.F9),
         description: "Show or hide the mixer pane (FL Studio: F9)"

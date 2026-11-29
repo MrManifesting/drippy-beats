@@ -185,8 +185,8 @@ The full map, the details of each device and the sample licensing are in
 - **First launch.** A welcome dialog offers **Take the tour** or **Skip**, and the choice is remembered.
 - **Studio tour.** Coach marks cover the transport, Channel Rack, piano roll, mixer, library and export, with Back,
   Next and Skip.
-- **Walkthroughs.** *Make your first beat*, *Using the Channel Rack*, *Piano roll & 808 glide* and *Mixing &
-  sidechain* run anytime from the **Help** button in the header.
+- **Walkthroughs.** *Make your first beat*, *Using the Channel Rack*, *Graph editor, polymeter & ghost notes*,
+  *Piano roll & 808 glide*, *Mixing & sidechain* and *Record a freestyle* run anytime from the **Help** button in the header.
 - More in [docs/drippy-beats/help-and-tooltips.md](docs/drippy-beats/help-and-tooltips.md).
 
 <p align="center"><img src="assets/drippy-beats/tour.png" width="900" alt="Studio tour"/></p>
@@ -213,7 +213,19 @@ The full map, the details of each device and the sample licensing are in
 - It reads and writes the **same notes as the piano roll**, so the two views stay in sync, and every edit can be
   undone.
 - Works for drum machines (Playfield pads) and for pitched instruments (one row per pitch).
+- **Graph editor** under the rack, like FL's: draw **velocity, fine pitch, release (note length), chance or ratchet
+  (rolls up to ×8)** per step for the selected channel. Right-click resets a step.
+- **Polymeter:** every channel has its own step count. A 3-step hi-hat over a 16-step kick repeats across the pattern;
+  the repeats are real notes, so playback, export and the piano roll hear them. Patterns keep their own lengths too.
+- **Channel tools:** right-click a channel name to *Fill each 2/4/8 steps*, *Rotate* or *Clear*. `↑`/`↓` select a
+  channel, `Ctrl+Shift+←/→` rotates its steps (FL keys).
 - See [docs/drippy-beats/step-sequencer.md](docs/drippy-beats/step-sequencer.md).
+
+### Piano roll extras (FL muscle memory)
+- **Ghost notes** (👻 *Ghosts* in the editor bar, or *View → Ghost Notes*): every other pattern that plays at the
+  same time, on any track, is drawn faintly behind the notes you edit, so the 808 lines up with the kick and chords.
+- `Ctrl+B` duplicates the selection after itself (piano roll and playlist), `Alt+Q` quick-quantizes to the grid.
+- See [docs/drippy-beats/fl-power-tools.md](docs/drippy-beats/fl-power-tools.md).
 
 <p align="center"><img src="assets/drippy-beats/channel-rack.png" width="900" alt="Channel Rack"/></p>
 
@@ -272,7 +284,12 @@ On macOS, `Ctrl` in openDAW shortcuts means `⌘`, and `Alt` means `⌥`.
 | `F5` | Playlist | arrange window |
 | `F6` | Channel Rack | step sequencer |
 | `F7` | Piano Roll | piano roll |
+| `F8` | Plugin picker / browser | library |
 | `F9` | Mixer | mixer pane |
+| `F2` | Rename | rename the selected track |
+| `Ctrl+B` | Duplicate selection | piano roll notes, playlist regions |
+| `Alt+Q` | Quick quantize | piano roll (`Ctrl+Q` would quit the browser on macOS) |
+| `↑` `↓` / `Ctrl+Shift+←→` | Channel Rack: select channel / rotate steps | same |
 | `Space` | play / stop | play / stop |
 | `Ctrl+S` | save | save |
 
@@ -381,6 +398,7 @@ For details, see [docs/drippy-beats/architecture.md](docs/drippy-beats/architect
 - [Track management](docs/drippy-beats/track-management.md)
 - [Instruments & Effects (FL → Drippy map, sample licensing)](docs/drippy-beats/instruments-and-effects.md)
 - [Freestyle mode](docs/drippy-beats/freestyle.md)
+- [FL power tools (graph editor, polymeter, ghost notes, FL keys)](docs/drippy-beats/fl-power-tools.md)
 - [Drippy Cloud setup (Supabase accounts, cloud projects, video rooms, TURN)](docs/drippy-beats/cloud-setup.md)
 - [Help, tour and tooltips](docs/drippy-beats/help-and-tooltips.md)
 - [Contributing](docs/drippy-beats/contributing.md)
@@ -399,7 +417,13 @@ For details, see [docs/drippy-beats/architecture.md](docs/drippy-beats/architect
 - **The docked mixer** uses openDAW's full-size channel strips, so on short screens the faders are compact. Make the
   pane taller by dragging its divider.
 - **Step Sequencer:** volume and pan knobs exist only for drum pads. Mute and solo on pitched rows work through note
-  chance. There is no per-row polymeter yet.
+  chance. There is no per-step pan in the graph editor: openDAW notes have no pan field, and adding one would change
+  the engine and the file format. Use the pad's pan knob (or automation) instead.
+- **Polymeter row lengths** are remembered per pattern in this browser. The repeated notes are saved in the project,
+  so the song sounds the same everywhere; on another computer the row shows full length with the repeats as normal
+  steps.
+- **Ghost notes** show other patterns at the same time in the arrangement (FL shows other channels of the same
+  pattern; in a linear arrangement that is the same idea). They are not shown for clips.
 - **Slides are overlapping notes.** There is no separate slide flag on notes, because that would change the saved
   format. Drip 808 and the mono-glide preset slide on overlaps.
 - **Drip 808, Tri-Osc and Drip SuperSaw are JavaScript (Apparat) instruments.** They use more CPU than the built-in
@@ -440,8 +464,8 @@ For details, see [docs/drippy-beats/architecture.md](docs/drippy-beats/architect
 
 1. A folder (non-summing) stack, which needs a model field and an engine-neutral grouping flag.
 2. A persistent track colour field, with new regions inheriting the track colour.
-3. A real slide flag on notes, and ghost notes (other patterns shown greyed) in the piano roll.
-4. A hi-hat roll helper (1/32 and triplet rolls) in the Channel Rack, and more Drippy kits.
+3. A real slide flag on notes.
+4. More Drippy kits, and a per-row swing in the Channel Rack.
 5. Smart Controls: macro knobs mapped to instrument parameters.
 6. Logic-style region and marker tools (the tool menu on `T`, marquee, scissors, glue).
 7. Track alternatives, take folders and quick swipe comping.

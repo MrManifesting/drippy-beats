@@ -20,6 +20,7 @@ import {PitchPositioner} from "./PitchPositioner.ts"
 import {Snapping} from "@/ui/timeline/Snapping.ts"
 import {Scroller} from "@/ui/components/Scroller.tsx"
 import {createNotePitchPainter} from "@/ui/timeline/editors/notes/pitch/PitchPainter.ts"
+import {GhostNotes} from "@/ui/logic/ghost/GhostNotes"
 import {installCursor} from "@/ui/hooks/cursor.ts"
 import {SelectionRectangle} from "@/ui/timeline/SelectionRectangle.tsx"
 import {installAutoScroll} from "@/ui/AutoScroll.ts"
@@ -76,8 +77,17 @@ export const PitchEditor = ({
     const canvas: HTMLCanvasElement = <canvas tabIndex={-1}/>
     const capturing = createPitchEventCapturing(canvas, positioner, range, reader)
     const locator = createPitchSelectionLocator(reader, range, positioner.valueAxis, capturing)
+    // ghost notes: the source regions are looked up lazily and refreshed when the project's regions change
+    let ghostSources: ReadonlyArray<GhostNotes.Source> | null = null
+    const ghosts = (from: ppqn, to: ppqn) => GhostNotes.collect(ghostSources ??= GhostNotes.sources(project, reader.content), from, to)
+    // read-only state for the headless tests
+    ;(window as any).drippyPianoRoll = {
+        notes: () => reader.content.events.asArray().length,
+        ghosts: () => GhostNotes.enabled.getValue() ? ghosts(range.unitMin - range.unitPadding, range.unitMax).length : 0,
+        positions: () => reader.content.events.asArray().map(note => note.position)
+    }
     const pitchPainter = createNotePitchPainter(
-        {canvas, modifyContext, positioner, scale, range, snapping, reader})
+        {canvas, modifyContext, positioner, scale, range, snapping, reader, ghosts})
     const renderer = lifecycle.own(new CanvasPainter(canvas, painter => {
         if (isNotNull(previewNote)) {
             const position = previewNote.position
@@ -92,6 +102,11 @@ export const PitchEditor = ({
         }
         pitchPainter(painter)
     }))
+    lifecycle.ownAll(
+        GhostNotes.enabled.subscribe(() => renderer.requestUpdate()),
+        // any edit elsewhere in the project may move or change ghost notes: re-read them on the next paint
+        project.editing.subscribe(() => {ghostSources = null; renderer.requestUpdate()})
+    )
     const auditionNote = (pitch: byte, duration: ppqn, velocity: unitValue) => {
         if (!StudioPreferences.settings.engine["note-audition-while-editing"]) {return}
         project.engine.noteSignal({

@@ -116,6 +116,16 @@ export const RegionsArea = ({lifecycle, service, manager, scrollModel, scrollCon
             editing.modify(() => selected.forEach(({box: {mute}}) => mute.toggle()))
             return true
         }),
+        shortcuts.register(RegionsShortcuts["duplicate-regions"].shortcut, () => {
+            const selected = regionSelection.selected()
+            if (selected.length === 0) {return false}
+            const copies = editing.modify(() => selected.flatMap(region => service.project.api.duplicateRegion(region)
+                .mapOr(copy => [copy], []))).unwrapOrElse([])
+            if (copies.length === 0) {return false}
+            regionSelection.deselectAll()
+            regionSelection.select(...copies)
+            return true
+        }),
         shortcuts.register(RegionsShortcuts["loop-selection"].shortcut, () =>
             loopRegionSelection(editing, timelineBox, regionSelection)),
         shortcuts.register(RegionsShortcuts["snapping-finer"].shortcut, () => snapping.stepFiner(), {allowRepeat: true}),

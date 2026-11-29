@@ -89,7 +89,12 @@ export namespace SharePanel {
             document.body.appendChild(this.#root)
             document.querySelector("[data-logic=share-button]")?.classList.add("active")
             const comments = ShareComments.get(service)
-            this.#subscriptions.push(comments.state.subscribe(() => this.#render()))
+            this.#subscriptions.push(comments.state.subscribe(() => {
+                // new comments arrived: re-render, unless that would wipe a reply being typed (the next check shows them)
+                const reply = this.#root.querySelector<HTMLInputElement>("input[data-tip='Reply']")
+                if (reply !== null && (reply.value !== "" || document.activeElement === reply)) {return}
+                this.#render()
+            }))
             this.#subscriptions.push(DrippyCloud.get().state.subscribe(() => this.#render()))
             let shownRevision: number | null = null
             this.#subscriptions.push(CloudSync.get(service).status.subscribe(owner => {

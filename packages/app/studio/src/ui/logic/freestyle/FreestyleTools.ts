@@ -10,24 +10,30 @@ import {Mixdowns} from "@/service/Mixdowns"
 import {AudioFormats} from "@/audio/AudioFormats"
 import {DrippyContent} from "@/ui/logic/drippy/DrippyContent"
 import {FreestyleSession} from "./FreestyleSession"
+import {chainLabels, VocalPreset, VocalPresets} from "./VocalPresets"
 
 export namespace FreestyleTools {
     // ---- Drippy Vocal
 
-    export const ChainLabels = ["Drip Vocal EQ", "Drip Vocal Comp", "Drip De-Esser", "Drip Autotune"]
+    export const ChainLabels = chainLabels(VocalPresets[0])
 
-    export const hasChain = (project: Project, vocalLabel: string): boolean => {
+    export const effectLabels = (project: Project, vocalLabel: string): ReadonlyArray<string> => {
         const unit = FreestyleSession.findVocal(project, vocalLabel)
-        if (unit === undefined) {return false}
-        const labels = unit.audioEffects.pointerHub.incoming()
+        if (unit === undefined) {return []}
+        return unit.audioEffects.pointerHub.incoming()
             .map(({box}) => (box as unknown as { label?: { getValue(): string } }).label?.getValue() ?? "")
-        return ChainLabels.every(label => labels.includes(label))
     }
 
-    // high-pass + EQ, compressor, de-esser, autotune in the project key, reverb and delay sends
-    export const applyVocalChain = async (service: StudioService, vocalLabel: string): Promise<boolean> => {
+    export const hasChain = (project: Project, vocalLabel: string, preset: VocalPreset = VocalPresets[0]): boolean => {
+        const labels = effectLabels(project, vocalLabel)
+        return chainLabels(preset).every(label => labels.includes(label))
+    }
+
+    // high-pass + EQ, compressor, de-esser, tuning in the project key, reverb and delay sends (settings per preset)
+    export const applyVocalChain = async (service: StudioService, vocalLabel: string,
+                                          preset: VocalPreset = VocalPresets[0]): Promise<boolean> => {
         const {status, error} = await Promises.tryCatch(createStudioScriptHost(service)
-            .executeScript(DrippyContent.vocalChainSource(vocalLabel), {
+            .executeScript(DrippyContent.vocalChainSource(vocalLabel, preset), {
                 sampleRate: service.audioContext.sampleRate,
                 baseFrequency: 440.0
             }))
@@ -37,10 +43,10 @@ export namespace FreestyleTools {
             return false
         }
         for (let attempt = 0; attempt < 40; attempt++) {
-            if (service.hasProfile && hasChain(service.project, vocalLabel)) {return true}
+            if (service.hasProfile && hasChain(service.project, vocalLabel, preset)) {return true}
             await new Promise(resolve => setTimeout(resolve, 50))
         }
-        return service.hasProfile && hasChain(service.project, vocalLabel)
+        return service.hasProfile && hasChain(service.project, vocalLabel, preset)
     }
 
     // ---- Bounce song

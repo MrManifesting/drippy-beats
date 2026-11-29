@@ -132,10 +132,21 @@ export const TipCatalog: Record<string, TipEntry> = {
     "take name": e("Rename the take.", {fl: "–"}),
     "comp": e("Click or swipe across a take's row to use that take for those beats. The comp plays instead of the takes.", {fl: "–"}),
     "listen to comp": e("Mute the takes and play the comp.", {fl: "–"}),
-    "auto comp": e("Start the comp from the newest take everywhere, then swipe to fix lines.", {fl: "–"}),
+    "auto comp": e("Picks the best take for every bar: the most words, no clipping, a healthy level, and as few cuts as possible. Hover the grid to see why; swipe to fix lines.", {fl: "–"}),
     "clear comp": e("Remove the comp and hear the takes again.", {fl: "–"}),
-    "drippy vocal": e("One click: high-pass + EQ, compressor, de-esser, autotune in the project key, reverb and delay sends.", {fl: "–"}),
+    "drippy vocal": e("One click: the chosen preset's high-pass + EQ, compressor, JS de-esser, tuning in the project key, reverb and delay sends. Click again to swap presets.", {fl: "–"}),
+    "vocal preset": e("Drippy Vocal (all-round), Hard Tune (trap snap), Smooth (R&B), Ad-libs (phone voice, JS Drip Tune) or Raw (no tuning).", {fl: "–"}),
+    "make it a song": e("Turns the loop into a song: Intro, Verse, Hook, Verse, Hook, Outro after your music (or follows markers named Intro/Verse/Hook/Bridge/Outro). Drums, 808 and the comp drop in and out per section. One undo.", {fl: "Playlist → patterns"}),
     "bounce song": e("Export the song as WAV (and MP3), plus Beat and Vocals stems, in one zip.", {fl: "–"}),
     "bounce range": e("Bounce the whole song or only the loop.", {fl: "–"}),
-    "invite a friend": e("Open a live room and share its link: a friend joins from their browser and records on their own track.", {fl: "–"})
+    "invite a friend": e("Open a live room and share its link: a friend joins from their browser and records on their own track.", {fl: "–"}),
+    // live co-producing
+    "start co-producing": e("Make a co-producing room from the beat you have open and copy its invite link. Everyone signed in with the link edits the same beat live.", {fl: "–"}),
+    "session name": e("A name for the co-producing room (you see it in your room list).", {fl: "–"}),
+    "open co-producing room": e("Rejoin one of your rooms. If nobody is online, the beat loads from the room's saved snapshot.", {fl: "–"}),
+    "invite link": e("Anyone signed in who has this link can join and edit. Share it only with people you trust.", {fl: "–"}),
+    "copy invite link": e("Copy the co-producing invite link.", {fl: "–"}),
+    "leave co-producing room": e("Saves the room for late joiners, then leaves. The beat stays open here as your own copy.", {fl: "–"}),
+    "co-producing status": e("Live = every edit syncs instantly. Syncing / Reconnecting = catching up; your edits are kept and sent when the connection is back. Click for who's here and where they are.", {fl: "–"}),
+    "co-produce settings": e("Open the co-producing room settings in the account drawer.", {fl: "–"})
 }

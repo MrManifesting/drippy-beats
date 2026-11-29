@@ -4,6 +4,8 @@ import DripSuperSaw from "./drip-supersaw.js?raw"
 import TriOsc from "./tri-osc.js?raw"
 import TrapTemplate from "./trap-template.js?raw"
 import DripDeEsser from "./drip-deesser.js?raw"
+import DripTune from "./drip-tune.js?raw"
+import {VocalPreset, VocalPresets} from "@/ui/logic/freestyle/VocalPresets"
 import VocalChain from "./vocal-chain.js?raw"
 import {CommunityScript} from "@/opendaw-api/CommunityIndex"
 
@@ -23,9 +25,11 @@ export namespace DrippyContent {
     ].join("\n")
 
     // the "Drippy Vocal" chain for a vocal track (see vocal-chain.js)
-    export const vocalChainSource = (vocalLabel: string): string => [
+    export const vocalChainSource = (vocalLabel: string, preset: VocalPreset = VocalPresets[0]): string => [
         `const VOCAL_LABEL = ${JSON.stringify(vocalLabel)}`,
         `const DEESSER_CODE = ${JSON.stringify(DripDeEsser)}`,
+        `const TUNE_CODE = ${JSON.stringify(DripTune)}`,
+        `const PRESET = ${JSON.stringify(preset)}`,
         VocalChain
     ].join("\n")
 
@@ -60,7 +64,10 @@ export namespace DrippyContent {
             "project", ["template", "trap"]), templateSource),
         register(entry("d1a0b808-0000-4000-8000-0000000de55e", "drippy-de-esser", "Drip De-Esser",
             "Split-band de-esser for vocals: turns down only the hiss band when an 's' gets loud.",
-            "werkstatt", ["vocal", "de-esser", "dynamics"]), () => DripDeEsser)
+            "werkstatt", ["vocal", "de-esser", "dynamics"]), () => DripDeEsser),
+        register(entry("d1a0b808-0000-4000-8000-0000000d7e1e", "drippy-tune", "Drip Tune",
+            "Basic pitch correction in plain JS: YIN pitch detection, snap to the key and scale, delay-line pitch shifter.",
+            "werkstatt", ["vocal", "autotune", "pitch"]), () => DripTune)
     ]
 
     export const isDrippy = (script: CommunityScript): boolean => sources.has(script.uuid)

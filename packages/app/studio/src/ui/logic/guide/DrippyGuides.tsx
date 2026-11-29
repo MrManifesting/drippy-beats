@@ -10,6 +10,7 @@ import {LogicViews} from "@/ui/logic/LogicViews"
 import {DrippyTemplate} from "@/ui/logic/drippy/DrippyTemplate"
 import {DrippyTips} from "@/ui/logic/tips/DrippyTips"
 import {FreestylePanel} from "@/ui/logic/freestyle/FreestylePanel"
+import {AccountPanel} from "@/cloud/AccountPanel"
 import {DrippyMidi} from "@/ui/logic/midi/DrippyMidi"
 import {AiPanel} from "@/ui/logic/ai/AiPanel"
 import {CoachStep, CoachTour, DrippyCoach} from "./DrippyCoach"
@@ -335,11 +336,11 @@ export namespace DrippyGuides {
             },
             {
                 title: "Comp the best lines", target: fsSection("comp"),
-                text: "Each row is a take, each box a beat. Click or swipe across a row to use that take there. The comp plays instead of the takes. Auto comp starts from the newest take."
+                text: "Each row is a take, each box a beat. Click or swipe across a row to use that take there. The comp plays instead of the takes. Auto comp picks the best take per bar for you."
             },
             {
                 title: "Drippy Vocal", target: fs("vocal-chain"),
-                text: "One click adds a high-pass and EQ, a compressor, a de-esser, autotune in the song's key, and reverb and delay sends."
+                text: "Pick a preset and one click adds a high-pass and EQ, a compressor, a de-esser, tuning in the song's key, and reverb and delay sends."
             },
             {
                 title: "Bounce the song", target: fsSection("bounce"),
@@ -348,7 +349,64 @@ export namespace DrippyGuides {
         ]
     }
 
-    export const Walkthroughs: ReadonlyArray<CoachTour> = [FirstBeat, ChannelRack, GraphPolymeter, MidiPads, AiProducer, PianoGlide, MixingSidechain, RecordFreestyle]
+    export const FreestyleToSong: CoachTour = {
+        id: "freestyle-to-song", name: "Freestyle to song", steps: [
+            {
+                title: "From takes to a song", target: fsSection("comp"), before: openFreestyle,
+                text: "Record a few passes over the loop first. Then three clicks turn them into a finished song: Auto comp, a vocal preset, Make it a song."
+            },
+            {
+                title: "Auto comp, per bar", target: fs("auto-comp"),
+                text: "Auto comp listens to every take and picks the best one for each bar: the most words, no clipping, a healthy level, and as few cuts as possible. Hover the grid to read why; swipe a row to overrule it."
+            },
+            {
+                title: "Vocal chain presets", target: fs("vocal-preset"),
+                text: "Drippy Vocal is the all-rounder, Hard Tune snaps like trap autotune, Smooth is gentle R&B, Ad-libs is a thin phone voice with the JS Drip Tune, Raw has no tuning. Apply it; apply another to swap."
+            },
+            {
+                title: "Make it a song", target: fs("arrange"),
+                text: "Copies the loop into Intro, Verse 1, Hook, Verse 2, Hook and Outro after your music. The intro is just the melody, verses add drums and 808, hooks add the comp, the outro strips down. Ctrl+Z undoes it in one step.",
+                keys: [k("⌘Z")]
+            },
+            {
+                title: "Your own structure", target: fs("song-plan"),
+                text: "Double-click the marker lane to add markers and name them Intro, Verse, Hook, Bridge or Outro: Make it a song follows them instead. Note clips stay linked to the loop's pattern, so editing one edits every copy."
+            }
+        ]
+    }
+
+    const openAccount = async (service: StudioService): Promise<void> => {
+        await ensureBeat(service)
+        AccountPanel.open(service, "collab")
+        await new Promise(resolve => setTimeout(resolve, 300))
+    }
+
+    export const CoProduce: CoachTour = {
+        id: "co-produce", name: "Co-produce live", steps: [
+            {
+                title: "Make beats together", target: () => q("[data-logic=account-button]"), before: ensureBeat,
+                text: "Sign in with 👤 (a magic link to your email). Co-producing needs an account so only people you invite can get in."
+            },
+            {
+                title: "Start a room", target: () => q("[data-section=collab]"), before: openAccount,
+                text: "Name the session and press Start: the beat you have open becomes the room's beat and the invite link is copied. Send it to a friend; they sign in and land in the same beat."
+            },
+            {
+                title: "Everything syncs", target: () => q("[data-logic=collab-status]") ?? q("[data-section=collab]"),
+                text: "Notes, patterns, the mixer, devices and recordings sync instantly. The pill at the top says Live, Syncing or Reconnecting (your edits are kept and sent when you're back) and shows who's here."
+            },
+            {
+                title: "See each other", target: () => q("[data-logic=collab-status]") ?? q("[data-section=collab]"),
+                text: "Coloured cursors show where the others point, and each panel header shows who's working in it. Chat and video are in the chat tab on the right edge."
+            },
+            {
+                title: "Come back any time", target: () => q("[data-section=collab]"),
+                text: "The room is saved in the cloud as you go, so anyone can open it later, even when nobody else is online. Recorded and imported samples are uploaded to the room too."
+            }
+        ]
+    }
+
+    export const Walkthroughs: ReadonlyArray<CoachTour> = [FirstBeat, ChannelRack, GraphPolymeter, MidiPads, AiProducer, PianoGlide, MixingSidechain, RecordFreestyle, FreestyleToSong, CoProduce]
 
     export const run = (service: StudioService, tour: CoachTour): void => {
         DrippyCoach.start(service, tour)

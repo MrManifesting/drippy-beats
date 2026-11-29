@@ -7,6 +7,8 @@ if (localStorage.getItem("opendaw-suppress-unload-guard") !== null) {
 }
 import {AccountPanel} from "@/cloud/AccountPanel"
 import {DrippyCloud} from "@/cloud/DrippyCloud"
+import {CollabOverlay} from "@/cloud/collab/CollabOverlay"
+import {DrippyCollab} from "@/cloud/collab/DrippyCollab"
 import {App} from "@/ui/App.tsx"
 import {EmptyExec, isDefined, panic, Progress, RuntimeNotification, RuntimeNotifier, UUID} from "@opendaw/lib-std"
 import {StudioService} from "@/service/StudioService"
@@ -201,6 +203,21 @@ export const boot = async ({workersUrl, workletsUrl, wasmProcessorUrl, wasmOffli
     DrippyGuides.installWelcome(service)
     // Drippy Cloud (accounts, cloud projects, rooms): guest mode unless Supabase is configured
     DrippyCloud.get().init().then(() => AccountPanel.handleRoomLink(service), console.warn)
+    CollabOverlay.install(service, () => AccountPanel.open(service, "collab"))
+    // read-only hook for the end-to-end tests
+    Object.defineProperty(window, "drippyCollab", {configurable: true, get: () => {
+        const collab = DrippyCollab.current.getValue()
+        if (collab === null) {return null}
+        return {
+            room: collab.room.name, status: collab.status.getValue(), isLeader: collab.isLeader, isOwner: collab.isOwner,
+            peers: collab.peers.getValue().map(({name, panel, self, cursor}) => ({name, panel, self, cursor})),
+            sent: collab.transport?.sentBytes ?? 0, received: collab.transport?.receivedBytes ?? 0,
+            boxes: collab.project?.boxGraph.boxes().length ?? 0,
+            notes: collab.project?.boxGraph.boxes().filter(box => box.name === "NoteEventBox").length ?? 0,
+            bpm: collab.project?.timelineBox.bpm.getValue() ?? 0,
+            current: collab.project !== null && service.hasProfile && service.project === collab.project
+        }
+    }})
     {
         const providers = new WeakMap<Element, () => {clientX: number, clientY: number, text: string}>()
         DrippyTips.install(document, (element, text) => {

@@ -8,6 +8,7 @@ import wasmOfflineWorkerUrl from "@opendaw/studio-core-wasm/wasm-offline-worker.
 import {boot} from "@/boot"
 import {initializeColors} from "@opendaw/studio-enums"
 import {DisplayPaint} from "@/ui/devices/DisplayPaint"
+import {installDrippyWallpaper} from "@/ui/DrippyWallpaper"
 import {Browser, Html} from "@opendaw/lib-dom"
 import {mountMobileContestPage} from "@/ui/pages/contest/MobileContestPage"
 
@@ -45,3 +46,5 @@ if (Browser.isMobile() && mobileContest !== null) {
 } else {
     alert("crossOriginIsolated must be enabled")
 }
+
+installDrippyWallpaper()

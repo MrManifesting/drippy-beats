@@ -15,3 +15,12 @@ component
   &:after
     content: attr(unit)
     opacity: 0.3
+  &.labelled
+    flex-wrap: wrap
+    max-width: 16em
+    &:before
+      content: attr(data-label)
+      font-weight: 600
+      color: var(--color-bright, white)
+      margin-right: auto
+      padding-right: 0.75em

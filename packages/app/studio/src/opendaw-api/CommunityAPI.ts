@@ -5,6 +5,7 @@ import {HttpStatus, retryTransient} from "./HttpRetry"
 import {OpenDAWHeaders} from "./OpenDAWHeaders"
 import {CommunityIndex, CommunityScript, CommunityScriptIndex, CommunityScriptTarget} from "./CommunityIndex"
 import {WclapIndex} from "./WclapIndex"
+import {DrippyContent} from "@/ui/logic/drippy/DrippyContent"
 
 export class CommunityAPI {
     static readonly FileRoot = "https://assets.opendaw.studio/community"
@@ -38,17 +39,24 @@ export class CommunityAPI {
     }
 
     // a missing or broken index is an empty catalogue, the editors work without it
-    scripts(): Promise<CommunityScriptIndex> {return this.#scripts().catch(() => CommunityIndex.EmptyScripts)}
+    // Drippy Beats' bundled scripts come first and are available offline
+    scripts(): Promise<CommunityScriptIndex> {
+        return this.#scripts().catch(() => CommunityIndex.EmptyScripts)
+            .then(index => ({...index, scripts: [...DrippyContent.Scripts, ...index.scripts]}))
+    }
 
     async scriptsFor(target: CommunityScriptTarget): Promise<ReadonlyArray<CommunityScript>> {
         return (await this.scripts()).scripts.filter(entry => entry.target === target)
     }
 
     screenshotOf(entry: CommunityScript): Option<string> {
+        if (DrippyContent.isDrippy(entry)) {return Option.None}
         return Option.wrap(entry.screenshot).map(name => `${CommunityAPI.FileRoot}/scripts/${name}`)
     }
 
     loadSource(entry: CommunityScript): Promise<string> {
+        const bundled = DrippyContent.sourceOf(entry)
+        if (bundled !== undefined) {return Promise.resolve(bundled)}
         return retryTransient(() => fetch(`${CommunityAPI.FileRoot}/scripts/${entry.url}`, OpenDAWHeaders)
             .then(response => response.ok ? response.text() : Promise.reject(new HttpStatus(response.status))), 4)
             .then(source => entry.target === "project" ? ScriptPreamble.strip(source) : source)

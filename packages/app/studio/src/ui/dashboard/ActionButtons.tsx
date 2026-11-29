@@ -7,6 +7,7 @@ import {Icon} from "@/ui/components/Icon"
 import {StudioService} from "@/service/StudioService"
 import {connectRoom} from "@/service/StudioLiveRoomConnect"
 import {NeuralDemux} from "@/service/NeuralDemux.tsx"
+import {DrippyTemplate} from "@/ui/logic/drippy/DrippyTemplate"
 
 const className = Html.adoptStyleSheet(css, "ActionButtons")
 
@@ -17,6 +18,11 @@ type Construct = {
 
 export const ActionButtons = ({service}: Construct) => (
     <div className={className}>
+        <button className="action drippy" data-logic="drippy-new-beat"
+                title="Default template: Drippy Trap Kit, Drip 808 with slides, SuperSaw pad and Tri-Osc lead. Opens in the Channel Rack."
+                onclick={() => DrippyTemplate.create(service).catch(EmptyExec)}>
+            <Icon symbol={IconSymbol.Play}/><span>New Drippy Beat</span>
+        </button>
         <button className="action" title="Empty timeline, start from a clean slate."
                 onclick={() => service.newProject()}>
             <Icon symbol={IconSymbol.New}/><span>New Project</span>

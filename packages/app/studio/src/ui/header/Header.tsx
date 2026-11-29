@@ -24,6 +24,7 @@ import {CaptureMidiButton} from "@/ui/header/CaptureMidiButton"
 import {MidiAccessButton} from "@/ui/header/MidiAccessButton"
 import {TourAnchors} from "@/ui/tour/TourAnchors"
 import {Checkbox} from "@/ui/components/Checkbox"
+import {DrippyGuides} from "@/ui/logic/guide/DrippyGuides"
 import {LogicLocateButtons, LogicTypingButton, LogicViewButtons} from "@/ui/logic/LogicControls"
 
 const className = Html.adoptStyleSheet(css, "Header")
@@ -97,6 +98,12 @@ export const Header = ({lifecycle, service}: Construct) => {
                         onInit={element => TourAnchors.register(lifecycle, element, "menu")}
                         appearance={{color: Colors.gray, activeColor: Colors.bright, tinyTriangle: true}}>
                 <h5 title="Drippy Beats is based on openDAW by André Michelle">Drippy Beats</h5>
+            </MenuButton>
+            <MenuButton root={DrippyGuides.helpRoot(service)}
+                        onInit={element => element.setAttribute("data-logic", "help-button")}
+                        appearance={{color: Colors.gray, activeColor: Colors.bright, tinyTriangle: true,
+                            tooltip: "Help\nTour, walkthroughs and tooltip settings."}}>
+                <h5>Help</h5>
             </MenuButton>
             <LogicViewButtons lifecycle={lifecycle} service={service}/>
             <Group onInit={element => StudioPreferences.catchupAndSubscribe(enabled =>

@@ -124,3 +124,10 @@ This table is generated from `GlobalShortcuts.ts`.
 
 Panels have their own contexts as well (note editor, regions, device panel, software MIDI keyboard). See
 `packages/app/studio/src/ui/shortcuts/*.ts`.
+
+## Help and tooltips
+
+- **Keys on hover.** Hover any control to see its keys as **Logic** and **FL** chips.
+- **Tour keys.** In the tour and the walkthroughs, `→` / `Enter` goes to the next step, `←` goes back and `Esc` skips.
+- **Help menu.** The header's **Help** button has the tour, the walkthroughs and the tooltip switch. See
+  [help-and-tooltips.md](help-and-tooltips.md).

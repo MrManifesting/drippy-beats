@@ -53,6 +53,9 @@ All changes are in the UI layer or in UI-facing enums. There are **no changes** 
 | Track management | `ui/logic/LogicTracks.ts`, `ui/timeline/tracks/audio-unit/headers/AudioUnitTrackHeader.tsx`, `headers/TrackHeader.sass`, `headers/TrackHeaderMenu.ts`, `UnitLane.tsx`, `TrackGrouping.ts` (menu label) |
 | Step Sequencer / Channel Rack | `ui/logic/step-sequencer/StepSequencer.tsx/.sass`, `StepSequencerModel.ts`, `ui/timeline/editors/ContentEditor.tsx/.sass` (Piano Roll / Step Seq tabs) |
 | Mixer pane | `ui/workspace/Default.ts` (Mixer docked at the bottom of the arrange screen), `ui/logic/LogicViews.ts` (X/F9, one bottom pane at a time) |
+| Drippy instruments and template | `ui/logic/drippy/` (`kit-dsp.js`, `drip-808.js`, `tri-osc.js`, `drip-supersaw.js`, `trap-template.js`, `DrippyContent.ts`, `DrippyPresets.ts`, `DrippyTemplate.ts`), `opendaw-api/CommunityAPI.ts` + `OpenPresetAPI.ts` (bundled entries listed first), `service/StudioScriptHost.ts` (script host shared with the code editor), `scripts/render-drippy-kit.mjs`, `public/drippy/kit/` |
+| Tooltips | `ui/logic/tips/`, `ui/surface/TextTooltip.*`, `ui/surface/ValueTooltip.*`, `boot.ts` (install) |
+| Guided help | `ui/logic/guide/` (coach marks, welcome, tour, walkthroughs, Help menu), `ui/header/Header.tsx` (Help button), `service/StudioMenu.ts` |
 | Branding | `app/studio/index.html`, `ui/header/Header.tsx`, `service/StudioMenu.ts`, `ui/dashboard/Dashboard.tsx`, `main.ts`, root `package.json` |
 | Docs | `README.md`, `README.openDAW.md` (the original), `docs/drippy-beats/*` |
 

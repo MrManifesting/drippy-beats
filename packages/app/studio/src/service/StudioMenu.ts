@@ -1,3 +1,5 @@
+import {DrippyTemplate} from "@/ui/logic/drippy/DrippyTemplate"
+import {DrippyGuides} from "@/ui/logic/guide/DrippyGuides"
 import {EmptyExec} from "@opendaw/lib-std"
 import {Browser, Files} from "@opendaw/lib-dom"
 import {RouteLocation} from "@opendaw/lib-jsx"
@@ -24,8 +26,11 @@ export const populateStudioMenu = (service: StudioService) => {
                         shortcut: Global["workspace-screen-dashboard"].shortcut.format()
                     }).setTriggerProcedure(() => service.closeProject()),
                     MenuItem.default({
-                        label: "New",
+                        label: "New Drippy Trap Beat",
                         separatorBefore: true
+                    }).setTriggerProcedure(() => DrippyTemplate.create(service).catch(EmptyExec)),
+                    MenuItem.default({
+                        label: "New (empty)"
                     }).setTriggerProcedure(() => service.newProject()),
                     MenuItem.default({
                         label: "Open...",
@@ -160,6 +165,7 @@ export const populateStudioMenu = (service: StudioService) => {
                         label: "Statistics",
                         icon: IconSymbol.Charts
                     }).setTriggerProcedure(() => RouteLocation.get().navigateTo("/stats")),
+                    DrippyGuides.helpMenu(service),
                     createDebugMenu(service)
                 )
             }

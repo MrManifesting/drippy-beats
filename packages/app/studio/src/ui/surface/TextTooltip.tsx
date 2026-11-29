@@ -4,6 +4,7 @@ import {createElement} from "@opendaw/lib-jsx"
 import {getOrProvide, Provider, Terminable, ValueOrProvider} from "@opendaw/lib-std"
 import {AbstractTooltip} from "@/ui/surface/AbstractTooltip.ts"
 import {Events, Html} from "@opendaw/lib-dom"
+import {DrippyTips} from "@/ui/logic/tips/DrippyTips"
 
 export interface Data {
     text: ValueOrProvider<string>
@@ -13,6 +14,7 @@ export interface Data {
 
 export class TextTooltip extends AbstractTooltip<Data> {
     static simple(element: Element, provider: Provider<Data>): Terminable {
+        element.setAttribute("data-has-tip", "") // Drippy tips: this control shows its own tooltip
         return Terminable.many(
             Events.subscribe(element, "pointerdown", () => {
                 if (!this.enabled) {return}
@@ -41,7 +43,9 @@ export class TextTooltip extends AbstractTooltip<Data> {
         })
     }
 
-    static enabled: boolean = true
+    // Drippy Beats: tooltips can be turned off in Help > Tooltips (remembered)
+    static get enabled(): boolean {return DrippyTips.enabled.getValue()}
+    static set enabled(value: boolean) {DrippyTips.enabled.setValue(value)}
 
     // DO NOT INLINE: This sheet needs to be initialized upfront to be copied over to new documents
     static readonly #CLASS_NAME = Html.adoptStyleSheet(css, "TextTooltip")
@@ -51,8 +55,8 @@ export class TextTooltip extends AbstractTooltip<Data> {
     }
 
     protected createElement(): HTMLElement {return (<div className={TextTooltip.#CLASS_NAME}/>)}
-    protected showDelayInFrames(): number {return 45}
-    protected hideDelayInFrames(): number {return 15}
+    protected showDelayInFrames(): number {return 24} // ~0.4s
+    protected hideDelayInFrames(): number {return 8}
 
-    update({text}: Data): void {this.element.textContent = getOrProvide(text)}
+    update({text}: Data): void {DrippyTips.renderInto(this.element, getOrProvide(text))}
 }

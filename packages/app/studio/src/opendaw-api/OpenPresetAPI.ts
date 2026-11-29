@@ -5,6 +5,7 @@ import {network, Promises} from "@opendaw/lib-runtime"
 import {AccessKey} from "./AccessKey"
 import {base64Credentials, OpenDAWHeaders} from "./OpenDAWHeaders"
 import {PresetMeta} from "@opendaw/studio-core"
+import {DrippyPresets} from "@/ui/logic/drippy/DrippyPresets"
 
 export class OpenPresetAPI {
     static readonly ApiRoot = "https://api.opendaw.studio/presets"
@@ -20,21 +21,27 @@ export class OpenPresetAPI {
         const url = `${OpenPresetAPI.FileRoot}/index.json?t=${Date.now()}`
         const result = await Promises.tryCatch(Promises.retry(() =>
             network.defaultFetch(url, OpenDAWHeaders).then(response => response.json())))
+        // the Drippy preset pack is bundled and listed first, also offline
+        const drippy = DrippyPresets.list()
         if (result.status === "rejected") {
             console.warn("OpenPresetAPI.list fetch failed", url, result.error)
-            return []
+            return drippy
         }
         if (!Array.isArray(result.value)) {
             console.warn("OpenPresetAPI.list unexpected payload", result.value)
-            return []
+            return drippy
         }
         console.info(`OpenPresetAPI.list loaded ${result.value.length} cloud preset(s)`)
-        return result.value as ReadonlyArray<PresetMeta>
+        return [...drippy, ...result.value as ReadonlyArray<PresetMeta>]
     }
 
     async load(uuid: UUID.Bytes,
                progress?: Procedure<unitValue>,
                signal?: AbortSignal): Promise<ArrayBuffer> {
+        if (DrippyPresets.has(uuid)) {
+            progress?.(1.0)
+            return DrippyPresets.load(uuid)
+        }
         const url = `${OpenPresetAPI.FileRoot}/${UUID.toString(uuid)}.odp`
         // Cancellable fetches skip the auto-retry: a user-cancelled download
         // must not silently retry after the dialog has already closed.

@@ -1,0 +1,57 @@
+import KitDsp from "./kit-dsp.js?raw"
+import Drip808 from "./drip-808.js?raw"
+import DripSuperSaw from "./drip-supersaw.js?raw"
+import TriOsc from "./tri-osc.js?raw"
+import TrapTemplate from "./trap-template.js?raw"
+import {CommunityScript} from "@/opendaw-api/CommunityIndex"
+
+// Drippy Beats' own instruments and template, all original code (AGPL-3.0-or-later like the rest of the studio).
+// They are listed next to the community scripts, so they show up in the device browser, the Spotlight and the
+// script browsers of Apparat and the code editor, and they work offline.
+export namespace DrippyContent {
+    export const Author = {name: "Drippy Beats", url: "https://github.com/MrManifesting/drippy-beats"}
+    export const Repository = "https://github.com/MrManifesting/drippy-beats/tree/track-management/packages/app/studio/src/ui/logic/drippy"
+
+    export const templateSource = (): string => [
+        KitDsp,
+        `const DRIP_808_CODE = ${JSON.stringify(Drip808)}`,
+        `const DRIP_SUPERSAW_CODE = ${JSON.stringify(DripSuperSaw)}`,
+        `const TRI_OSC_CODE = ${JSON.stringify(TriOsc)}`,
+        TrapTemplate
+    ].join("\n")
+
+    const created = Date.UTC(2026, 10, 28)
+
+    const entry = (uuid: string, slug: string, name: string, description: string,
+                   target: CommunityScript["target"], tags: ReadonlyArray<string>): CommunityScript => ({
+        uuid, slug, name, description, author: Author, tags: ["drippy", ...tags], license: "AGPL-3.0-or-later",
+        url: `${slug}.js`, size: 0, created, modified: created, source: Repository, minApi: 1, target,
+        language: "js"
+    })
+
+    const sources = new Map<string, () => string>()
+
+    const register = (script: CommunityScript, source: () => string): CommunityScript => {
+        sources.set(script.uuid, source)
+        return {...script, size: source().length}
+    }
+
+    export const Scripts: ReadonlyArray<CommunityScript> = [
+        register(entry("d1a0b808-0000-4000-8000-000000000808", "drippy-808", "Drip 808",
+            "Punchy 808 bass with drive and FL-style slides: overlapping notes glide without retriggering.",
+            "apparat", ["bass", "808", "trap", "glide"]), () => Drip808),
+        register(entry("d1a0b808-0000-4000-8000-0000000003c5", "drippy-tri-osc", "Tri-Osc",
+            "Three-oscillator synth (sine, triangle, saw, square, noise) with coarse/fine tune, filter and ADSR.",
+            "apparat", ["synth", "lead", "bass"]), () => TriOsc),
+        register(entry("d1a0b808-0000-4000-8000-000000005a55", "drippy-supersaw", "Drip SuperSaw",
+            "Seven-voice supersaw lead and pad with stereo spread, a saw-to-square wave morph and a resonant filter.",
+            "apparat", ["synth", "lead", "pad", "supersaw"]), () => DripSuperSaw),
+        register(entry("d1a0b808-0000-4000-8000-00000000bea7", "drippy-trap-starter", "Drippy Trap Starter",
+            "New 140 bpm trap project: Drippy Trap Kit, Drip 808 with slides, sidechained SuperSaw pad, Tri-Osc lead, sends and a limiter.",
+            "project", ["template", "trap"]), templateSource)
+    ]
+
+    export const isDrippy = (script: CommunityScript): boolean => sources.has(script.uuid)
+
+    export const sourceOf = (script: CommunityScript): string | undefined => sources.get(script.uuid)?.()
+}

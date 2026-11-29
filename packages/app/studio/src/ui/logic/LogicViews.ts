@@ -16,7 +16,7 @@ export namespace LogicViews {
         return service.panelLayout.getByType(type).isVisible
     }
 
-    const ensureArrange = (service: StudioService): boolean => {
+    export const ensureArrange = (service: StudioService): boolean => {
         if (service.layout.screen.getValue() === ArrangeScreen) {return false}
         service.switchScreen(ArrangeScreen)
         return true
@@ -103,6 +103,17 @@ export namespace LogicViews {
             project.editing.modify(() => timeline.edit(region.box))
         }
         mode.setValue(target)
+        ensureArrange(service)
+        service.panelLayout.showIfAvailable(PanelType.ContentEditor)
+        closeIfOpen(service, PanelType.Mixer)
+    }
+    // Opens the Channel Rack (step sequencer) on a given note region, used by the Drippy templates
+    export const openChannelRack = (service: StudioService, region: NoteRegionBox,
+                                    mode: StepSequencerModel.EditorMode = "step-sequencer"): void => {
+        if (!service.hasProfile) {return}
+        const {project} = service
+        project.editing.modify(() => project.userEditingManager.timeline.edit(region), false)
+        StepSequencerModel.editorMode.setValue(mode)
         ensureArrange(service)
         service.panelLayout.showIfAvailable(PanelType.ContentEditor)
         closeIfOpen(service, PanelType.Mixer)

@@ -44,6 +44,8 @@ import {IconSymbol, initializeColors, setColorScheme} from "@opendaw/studio-enum
 import {SampleGarbage, StudioPreferences, WclapStorage} from "@opendaw/studio-core"
 import {StudioShortcutManager} from "@/service/StudioShortcutManager"
 import {Tour} from "@/ui/tour/Tour"
+import {DrippyTips} from "@/ui/logic/tips/DrippyTips"
+import {DrippyGuides} from "@/ui/logic/guide/DrippyGuides"
 import {Menu} from "@/ui/components/Menu"
 import {TouchContextMenu} from "@/ui/TouchContextMenu"
 import {WasmEngine} from "@opendaw/studio-core-wasm"
@@ -193,7 +195,22 @@ export const boot = async ({workersUrl, workletsUrl, wasmProcessorUrl, wasmOffli
     })
     StorageFull.install(service.assetCache, () => StorageUsage.refresh().finally())
     replaceChildren(surface.ground, App(service))
-    Tour.install(service)
+    void Tour // the openDAW tour offer is replaced by the Drippy Beats welcome (Help > Take the Studio Tour)
+    DrippyGuides.installWelcome(service)
+    {
+        const providers = new WeakMap<Element, () => {clientX: number, clientY: number, text: string}>()
+        DrippyTips.install(document, (element, text) => {
+            let provider = providers.get(element)
+            if (provider === undefined) {
+                provider = () => {
+                    const {left, bottom} = element.getBoundingClientRect()
+                    return {clientX: left, clientY: bottom + 8, text: text()}
+                }
+                providers.set(element, provider)
+            }
+            Layers.get(element).textTooltip.show(provider)
+        }, element => Layers.get(element).textTooltip.hide())
+    }
     AnimationFrame.start(window)
     installCursors()
     const opfsProbe = await Promises.tryCatch(Workers.Opfs.isAvailable())

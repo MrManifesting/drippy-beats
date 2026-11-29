@@ -39,6 +39,11 @@ The AGPL means:
 
 Some ported plugins (Compressor, Mastering) carry their own licenses. See `licenses/` and `README.openDAW.md`.
 
+The **Drippy Trap Kit** sounds (`packages/app/studio/public/drippy/kit/`) are original synthesized sounds, dedicated
+to the public domain under **CC0 1.0**. See the
+[kit LICENSE](packages/app/studio/public/drippy/kit/LICENSE.md). Drippy Beats contains no Image-Line or FL Studio code,
+samples, names or artwork. FL Studio is a trademark of Image-Line and is named only to compare features.
+
 ---
 
 ## Features
@@ -53,6 +58,49 @@ All openDAW features are kept. These include:
 - Live collaboration rooms and the openDAW project format.
 
 This fork adds the following.
+
+### 💧 New Drippy Beat: start making a beat right away
+
+**New Drippy Beat** on the dashboard (or *Drippy Beats menu → New Drippy Trap Beat*) builds a 140 bpm trap project
+and opens straight into the Channel Rack. It contains:
+
+- the original **Drippy Trap Kit**, nine synthesized CC0 drums;
+- the **Drip 808** with slides, ducking under the kick through a sidechain;
+- a **Drip SuperSaw** pad that pumps from the kick;
+- a **Tri-Osc** lead;
+- reverb and delay sends, and a limiter on the master.
+
+<p align="center"><img src="assets/drippy-beats/trap-template.png" width="900" alt="Drippy Trap Starter"/></p>
+
+### Instruments & effects (FL Studio equivalents)
+
+| If you used… in FL | …use this in Drippy Beats |
+|---|---|
+| FPC | Playfield with the **Drippy Trap Kit** (new) |
+| 3xOSC | **Tri-Osc** (new) |
+| Sytrus / Harmor | **Drip SuperSaw** (new), Vaporisateur with the **Drip** presets, Tubular (FM) |
+| Slicex / Fruity Slicer | Playfield **Chop** (slices onto pads by transients or grid) |
+| 808 + slide notes | **Drip 808**: overlapping notes glide (new). Also the *Drip Sub 808 (mono glide)* preset |
+| Parametric EQ 2 / Limiter / Delay 3 / Reeverb 2 | Revamp / Maximizer / Delay / Reverb, with **Drip** presets |
+| Sidechain (Fruity Limiter) | Compressor with **Side Chain** set to the kick pad (*Drip Sidechain Pump*) |
+
+The full map, the details of each device and the sample licensing are in
+[docs/drippy-beats/instruments-and-effects.md](docs/drippy-beats/instruments-and-effects.md).
+
+<p align="center"><img src="assets/drippy-beats/device-drip-808.png" width="900" alt="Drip 808 with a sidechained compressor"/></p>
+
+### Tooltips, tour and walkthroughs
+
+- **Tooltips.** Hover any button, knob, fader, tab or panel to see its name, a one-line description and its **Logic**
+  and **FL** keys. You can turn them off in *Help → Tooltips*.
+- **First launch.** A welcome dialog offers **Take the tour** or **Skip**, and the choice is remembered.
+- **Studio tour.** Coach marks cover the transport, Channel Rack, piano roll, mixer, library and export, with Back,
+  Next and Skip.
+- **Walkthroughs.** *Make your first beat*, *Using the Channel Rack*, *Piano roll & 808 glide* and *Mixing &
+  sidechain* run anytime from the **Help** button in the header.
+- More in [docs/drippy-beats/help-and-tooltips.md](docs/drippy-beats/help-and-tooltips.md).
+
+<p align="center"><img src="assets/drippy-beats/tour.png" width="900" alt="Studio tour"/></p>
 
 ### Logic Pro skin
 - **Logic Pro 11 dark theme.** The neutral greys of the new `logic` colour scheme (now the default, and selectable
@@ -242,6 +290,8 @@ For details, see [docs/drippy-beats/architecture.md](docs/drippy-beats/architect
 - [Logic skin UI guide](docs/drippy-beats/logic-skin-ui.md)
 - [Keyboard shortcuts](docs/drippy-beats/keyboard-shortcuts.md)
 - [Track management](docs/drippy-beats/track-management.md)
+- [Instruments & Effects (FL → Drippy map, sample licensing)](docs/drippy-beats/instruments-and-effects.md)
+- [Help, tour and tooltips](docs/drippy-beats/help-and-tooltips.md)
 - [Contributing](docs/drippy-beats/contributing.md)
 
 ---
@@ -259,6 +309,14 @@ For details, see [docs/drippy-beats/architecture.md](docs/drippy-beats/architect
   pane taller by dragging its divider.
 - **Step Sequencer:** volume and pan knobs exist only for drum pads. Mute and solo on pitched rows work through note
   chance. There is no per-row polymeter yet.
+- **Slides are overlapping notes.** There is no separate slide flag on notes, because that would change the saved
+  format. Drip 808 and the mono-glide preset slide on overlaps.
+- **Drip 808, Tri-Osc and Drip SuperSaw are JavaScript (Apparat) instruments.** They use more CPU than the built-in
+  devices.
+- **Effect presets do not save a sidechain source.** After loading *Drip Sidechain Pump*, pick the kick yourself (the
+  template wires it up).
+- **Tooltips** cover controls that have a name (a title, text, icon or catalog entry). A few canvas-drawn areas (the
+  timeline grid, waveforms) have no hover tooltip.
 - **Smart Controls (`B`)** is a placeholder. For now, use the Devices panel to tweak an instrument.
 - **Caps Lock** on macOS only sends a key event when it turns on, so closing Musical Typing can take two presses.
 - **Rewind and forward** always jump one 4/4 bar.
@@ -272,8 +330,8 @@ For details, see [docs/drippy-beats/architecture.md](docs/drippy-beats/architect
 
 1. A folder (non-summing) stack, which needs a model field and an engine-neutral grouping flag.
 2. A persistent track colour field, with new regions inheriting the track colour.
-3. Slide/glide notes and ghost notes (other patterns shown greyed) in the piano roll.
-4. A "Drippy" starter kit: trap drums, 808s with glide, and a hi-hat roll helper in the Channel Rack.
+3. A real slide flag on notes, and ghost notes (other patterns shown greyed) in the piano roll.
+4. A hi-hat roll helper (1/32 and triplet rolls) in the Channel Rack, and more Drippy kits.
 5. Smart Controls: macro knobs mapped to instrument parameters.
 6. Logic-style region and marker tools (the tool menu on `T`, marquee, scissors, glue).
 7. Track alternatives, take folders and quick swipe comping.

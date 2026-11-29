@@ -7,4 +7,6 @@ Drippy Beats is based on openDAW by André Michelle.
 - [Keyboard shortcuts](keyboard-shortcuts.md)
 - [Track management](track-management.md)
 - [Step Sequencer / Channel Rack](step-sequencer.md)
+- [Instruments & Effects (FL → Drippy map, sample licensing)](instruments-and-effects.md)
+- [Help, tour and tooltips](help-and-tooltips.md)
 - [Contributing](contributing.md)

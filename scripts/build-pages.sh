@@ -32,6 +32,6 @@ if [ -n "${DRIPPY_SUPABASE_URL:-}" ] && [ -n "${DRIPPY_SUPABASE_ANON_KEY:-}" ]; 
         if (payload.role === "service_role") {console.error("Refusing to publish a service_role key"); process.exit(1)}
         require("fs").writeFileSync(process.argv[1], JSON.stringify(config, null, 2))
     ' "$OUT/drippy-config.json"
-    echo "Drippy Cloud config written ($DRIPPY_SUPABASE_URL)"
+    echo "Drippy Cloud config written (drippy-config.json)"
 fi
 echo "Pages site in $OUT ($(du -sh "$OUT" | cut -f1))"

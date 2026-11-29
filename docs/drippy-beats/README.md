@@ -12,6 +12,7 @@ Drippy Beats is based on openDAW by André Michelle.
 - [MIDI pads and the MIDI check](midi-and-pads.md)
 - [AI producer (bring your own key)](ai-assistant.md)
 - [Freestyle mode (record vocals, takes, comping, bounce, friends)](freestyle.md)
+- [Phone companion (hum a melody or record a freestyle on your phone)](phone-companion.md)
 - [Help, tour and tooltips](help-and-tooltips.md)
 - [Drippy Cloud setup (Supabase accounts, cloud projects, video rooms, TURN)](cloud-setup.md)
 - [Contributing](contributing.md)

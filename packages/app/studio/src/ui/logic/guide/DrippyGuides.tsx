@@ -426,7 +426,7 @@ export namespace DrippyGuides {
             },
             {
                 title: "Know the cost first", target: lab("stem-estimate"),
-                text: "Before anything starts you see the one-time model download (about 250 MB), the memory it needs and how long it takes. Red means it may run out of memory: trim the song or close tabs. The graphics card (WebGPU) is fastest; if it fails, the processor takes over by itself."
+                text: "Before anything starts you see the one-time model download (about 290 MB), the memory it needs and how long it takes. Red means it may run out of memory: trim the song or close tabs. The graphics card (WebGPU) is fastest; if it fails, the processor takes over by itself."
             },
             {
                 title: "Progress and cancel", target: lab("stem-split"),

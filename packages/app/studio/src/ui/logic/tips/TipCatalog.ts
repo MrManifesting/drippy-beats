@@ -143,7 +143,7 @@ export const TipCatalog: Record<string, TipEntry> = {
     "stem vocals": e("The voice on its own: an acapella. Untick the others for just vocals."),
     "stem other": e("Everything else: keys, guitars, pads, synths. Untick Vocals and keep the rest for an instrumental."),
     "stem engine": e("Graphics card (WebGPU) is about 5x faster. If it fails, the split finishes on the processor (CPU) by itself."),
-    "stem model": e("Two exports of the same htdemucs v4 network. Standard is a 250 MB one-time download, the alternative 304 MB."),
+    "stem model": e("Two exports of the same htdemucs v4 network. Each is a one-time download of about 290 MB; Standard is the one tested here."),
     "mute the original": e("Mutes the region you split so the stems play in its place. Ctrl+Z brings it back."),
     "split stems now": e("Starts the split. Watch the time left; Cancel stops it at any point and adds nothing."),
     "cancel stem split": e("Stops the download or the split. Nothing is added to your project."),

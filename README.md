@@ -425,6 +425,7 @@ For details, see [docs/drippy-beats/architecture.md](docs/drippy-beats/architect
 - [Freestyle mode](docs/drippy-beats/freestyle.md)
 - [Freestyle to song](docs/drippy-beats/freestyle-to-song.md)
 - [Co-producing live](docs/drippy-beats/co-producing.md)
+- [Sampling: split stems, chop and stretch](docs/drippy-beats/sampling.md)
 - [FL power tools (graph editor, polymeter, ghost notes, FL keys)](docs/drippy-beats/fl-power-tools.md)
 - [Drippy Cloud setup (Supabase accounts, cloud projects, video rooms, TURN)](docs/drippy-beats/cloud-setup.md)
 - [Help, tour and tooltips](docs/drippy-beats/help-and-tooltips.md)

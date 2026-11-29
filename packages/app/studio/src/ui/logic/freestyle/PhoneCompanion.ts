@@ -1,7 +1,7 @@
 import type {RealtimeChannel} from "@supabase/supabase-js"
 import {asInstanceOf, UUID} from "@opendaw/lib-std"
 import {PPQN, TimeBase} from "@opendaw/lib-dsp"
-import {AudioFileBox, AudioRegionBox, TrackBox, ValueEventCollectionBox} from "@opendaw/studio-boxes"
+import {AudioFileBox, AudioRegionBox, AudioUnitBox, TrackBox, ValueEventCollectionBox} from "@opendaw/studio-boxes"
 import {
     AudioUnitBoxAdapter,
     ColorCodes,
@@ -10,7 +10,7 @@ import {
     Sample,
     TrackType
 } from "@opendaw/studio-adapters"
-import {AudioUnitBox, Project} from "@opendaw/studio-core"
+import {Project} from "@opendaw/studio-core"
 import {StudioService} from "@/service/StudioService"
 import {Bucket, DrippyCloud} from "@/cloud/DrippyCloud"
 import {FreestyleSession} from "./FreestyleSession"

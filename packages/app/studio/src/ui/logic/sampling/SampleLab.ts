@@ -101,6 +101,7 @@ export namespace SampleLab {
         readonly #cancelButton: HTMLButtonElement
         readonly #stemResult: HTMLElement
         #stemFile: File | null = null
+        #webgpu = false
         #stemSeconds = 0
         #stemChannels: 1 | 2 = 2
         #abort: AbortController | null = null
@@ -152,11 +153,18 @@ export namespace SampleLab {
                 check.checked = true
                 check.onchange = () => this.#refreshStems()
             })
-            const webgpu = StemSplitter.webgpuAvailable()
+            const autoOption = h("option", {value: "auto"}, "Auto (checking for a graphics card…)")
+            const gpuOption = h("option", {value: "webgpu"}, "Graphics card (WebGPU)")
             this.#engine = h("select", {"data-logic": "stem-engine", "data-tip": "Stem engine"},
-                h("option", {value: "auto"}, `Auto (${webgpu ? "graphics card" : "processor, no WebGPU here"})`),
-                Object.assign(h("option", {value: "webgpu"}, `Graphics card (WebGPU)${webgpu ? "" : " – not available"}`), {disabled: !webgpu}),
-                h("option", {value: "wasm"}, "Processor (CPU, works everywhere)"))
+                autoOption, gpuOption, h("option", {value: "wasm"}, "Processor (CPU, works everywhere)"))
+            StemSplitter.webgpuUsable().then(ok => {
+                this.#webgpu = ok
+                autoOption.textContent = `Auto (${ok ? "graphics card, CPU if it fails" : "processor: no usable WebGPU here"})`
+                gpuOption.textContent = `Graphics card (WebGPU)${ok ? "" : " – not available"}`
+                gpuOption.disabled = !ok
+                if (!ok && this.#engine.value === "webgpu") {this.#engine.value = "auto"}
+                this.#refreshStems()
+            })
             this.#engine.onchange = () => this.#refreshStems()
             this.#model = h("select", {"data-logic": "stem-model", "data-tip": "Stem model"},
                 ...StemSplitter.Models.map(model => h("option", {value: model.key}, model.label)))
@@ -275,7 +283,19 @@ export namespace SampleLab {
                     this.#refreshSources()
                 }, 250)
             }))
-            ;(window as any).drippySampling = {state: () => this.state(), facts: () => SampleLab.facts(service), card: () => SampleImportWatcher.lastCard()}
+            ;(window as any).drippySampling = {
+                state: () => this.state(), facts: () => SampleLab.facts(service), card: () => SampleImportWatcher.lastCard(),
+                // RMS of each audio region's file in time windows (seconds), to check what landed in each stem
+                levels: async (windows: ReadonlyArray<[number, number]>) => Promise.all(this.#options().map(async option => {
+                    const audio = await SampleTools.loadAudio(service, option.uuid)
+                    const mono = SampleAnalysis.toMono(audio.frames, audio.numberOfFrames)
+                    return {label: option.region.label.getValue(), rms: windows.map(([from, to]) => {
+                        let sum = 0, n = 0
+                        for (let i = Math.floor(from * audio.sampleRate); i < Math.min(mono.length, to * audio.sampleRate); i++) {sum += mono[i] * mono[i]; n++}
+                        return n > 0 ? Math.sqrt(sum / n) : 0
+                    })}
+                }))
+            }
         }
 
         state() {
@@ -285,7 +305,7 @@ export namespace SampleLab {
                 stemSource: this.#stemSource.value, stemSeconds: this.#stemSeconds, stems: this.#chosenStems(),
                 estimate: Array.from(this.#estimate.querySelectorAll("li")).map(li => li.className + ":" + li.textContent),
                 busy: this.#abort !== null, progress: this.#progressText.textContent, result: this.#stemResult.textContent,
-                lastSplit: this.#lastSplit,
+                lastSplit: this.#lastSplit, webgpu: this.#webgpu, engine: this.#chosenEngine(),
                 chop: c === null ? null : {
                     name: c.info.name, duration: c.info.duration, importBpm: c.info.importBpm,
                     detectedBpm: c.analysis.tempo.bpm, bpm: Number(this.#bpm.value), key: this.#key.value,
@@ -424,7 +444,7 @@ export namespace SampleLab {
         }
 
         #chosenEngine(): "webgpu" | "wasm" {
-            return StemPlanner.pickEngine(this.#engine.value as StemPlanner.Engine, StemSplitter.webgpuAvailable())
+            return StemPlanner.pickEngine(this.#engine.value as StemPlanner.Engine, this.#webgpu)
         }
 
         async #refreshStems(): Promise<void> {
@@ -462,7 +482,7 @@ export namespace SampleLab {
                 }
                 const [from, to] = share[state.stage] ?? [0, 1]
                 this.#progressBar.style.width = `${Math.round((from + (to - from) * state.progress) * 100)}%`
-                const engine = state.engine === undefined ? "" : state.engine === "webgpu" ? " · graphics card" : " · CPU"
+                const engine = state.engine === undefined ? "" : state.engine === "webgpu" ? " · graphics card (CPU if it can't)" : " · CPU"
                 const eta = state.eta !== undefined && state.eta !== null ? ` · about ${StemPlanner.formatDuration(state.eta)} left` : ""
                 const percent = state.stage === "separate" || state.stage === "download" ? ` ${Math.round(state.progress * 100)}%` : ""
                 this.#progressText.textContent = `${names[state.stage]}${percent}${engine}${eta}`
@@ -494,7 +514,7 @@ export namespace SampleLab {
                     this.#service.project.editing.modify(() => region.mute.setValue(false), false)
                 }
                 this.#lastSplit = {engine: result.engine, fellBack: result.fellBack, seconds: result.seconds, stems: result.regions.length}
-                this.#stemResult.textContent = `✅ ${result.regions.length} stem tracks added (${result.engine === "webgpu" ? "graphics card" : "CPU"}, ${StemPlanner.formatDuration(result.seconds)}).`
+                this.#stemResult.textContent = `✅ ${result.regions.length} stem track${result.regions.length === 1 ? "" : "s"} added (${result.engine === "webgpu" ? "graphics card" : "CPU"}, ${StemPlanner.formatDuration(result.seconds)}).`
                     + (result.fellBack ? " The graphics card failed, so it finished on the processor." : "")
                     + " Ctrl+Z removes them."
                 this.#stemResult.className = "result ok"
@@ -552,6 +572,8 @@ export namespace SampleLab {
                 return
             }
             const uuid = region.file.targetVertex.mapOr(vertex => UUID.toString(vertex.box.address.uuid), "")
+            this.#chopStatus.textContent = ""
+            this.#chopStatus.className = "result"
             this.#analysisText.textContent = "Listening for tempo, key and hits…"
             await new Promise(resolve => setTimeout(resolve, 20))
             const {info, audio} = await SampleTools.info(this.#service, uuid, region.label.getValue())
@@ -616,7 +638,7 @@ export namespace SampleLab {
             const ratio = bpm > 0 ? projectBpm / bpm : 0
             this.#matchText.textContent = bpm > 0
                 ? `Your beat: ${Math.round(projectBpm * 10) / 10} BPM, ${SampleAnalysis.keyName(projectKey)}. `
-                + `Stretch ×${ratio.toFixed(2)}${Math.abs(ratio - 1) < 0.005 ? " (already in time)" : ratio > 1.35 || ratio < 0.75 ? " (big change: try ½ or ×2)" : ""}`
+                + `Stretch ×${ratio.toFixed(2)}${Math.abs(ratio - 1) < 0.005 ? " (already in time)" : ratio > 1.35 || ratio < 0.75 ? " (a big stretch: it sounds most natural within ±15%)" : ""}`
                 + `, key ${shift === 0 ? "already fits" : `${shift > 0 ? "+" : ""}${shift} semitones to fit`}.`
                 : `Your beat: ${Math.round(projectBpm * 10) / 10} BPM. Type the sample's tempo to stretch it.`
             this.#matchText.setAttribute("data-shift", String(shift))

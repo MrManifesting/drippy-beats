@@ -1,4 +1,5 @@
 import {Errors, isDefined, UUID} from "@opendaw/lib-std"
+import {BoxEditing} from "@opendaw/lib-box"
 import {AudioData, TimeBase, WavFile} from "@opendaw/lib-dsp"
 import {AudioContentFactory, Project} from "@opendaw/studio-core"
 import {InstrumentFactories, Sample} from "@opendaw/studio-adapters"
@@ -52,6 +53,14 @@ export namespace StemSplitter {
     }
 
     export const webgpuAvailable = (): boolean => isDefined((navigator as Navigator & {gpu?: unknown}).gpu)
+    // navigator.gpu can exist without a usable adapter (headless, blocklisted drivers): ask for one, once
+    let usable: Promise<boolean> | null = null
+    export const webgpuUsable = (): Promise<boolean> => usable ??= (async () => {
+        const gpu = (navigator as Navigator & {gpu?: {requestAdapter(): Promise<unknown>}}).gpu
+        if (!isDefined(gpu)) {return false}
+        try {return isDefined(await Promise.race([gpu.requestAdapter(), new Promise(resolve => setTimeout(() => resolve(null), 3000))]))}
+        catch {return false}
+    })()
     export const deviceMemoryGB = (): number | undefined => (navigator as Navigator & {deviceMemory?: number}).deviceMemory
 
     export const modelInfo = async (key: ModelKey): Promise<{bytes: number, cached: boolean}> => {
@@ -178,51 +187,62 @@ export namespace StemSplitter {
         return {regions, engine, fellBack, seconds}
     }
 
-    // new audio tracks, one per stem; when the source was a region, copy its placement, trim and warp, and mute it
+    // new audio tracks, one per stem; when the source was a region, copy its placement, trim and warp, and mute it.
+    // Each track is its own transaction (creating several instruments in one transaction trips the mixer's
+    // channel-strip bookkeeping), and an editing checkpoint folds them into ONE undo step.
     export const placeStems = (project: Project, source: Source,
                                stems: ReadonlyArray<{name: StemPlanner.StemName, sample: Sample}>): Array<AudioRegionBox> => {
         const {boxGraph, editing, api} = project
         const regions: Array<AudioRegionBox> = []
-        editing.modify(() => {
+        // (a custom Editing without checkpoints, e.g. a host's, simply gets one undo step per stem)
+        const checkpoint = editing instanceof BoxEditing ? editing.checkpoint() : {commit: () => {}, rollback: () => {}}
+        try {
             for (const {name, sample} of stems) {
-                const label = `${source.name} · ${StemPlanner.StemLabels[name]}`.slice(0, 48)
-                const {trackBox, instrumentBox} = api.createInstrument(InstrumentFactories.Tape, {name: label})
-                instrumentBox.label.setValue(label)
-                const uuid = UUID.parse(sample.uuid)
-                const audioFileBox = boxGraph.findBox<AudioFileBox>(uuid).unwrapOrElse(() => AudioFileBox.create(boxGraph, uuid, box => {
-                    box.fileName.setValue(sample.name)
-                    box.startInSeconds.setValue(0)
-                    box.endInSeconds.setValue(sample.duration)
-                }))
-                const from = source.region
-                const mode = from?.playMode.targetVertex.map(vertex => vertex.box).unwrapOrNull()
-                const markers = isDefined(mode) && (mode instanceof AudioTimeStretchBox || mode instanceof AudioSignalsmithBox)
-                    ? mode.warpMarkers.pointerHub.incoming().map(({box}) => box)
-                        .filter((box): box is WarpMarkerBox => box instanceof WarpMarkerBox)
-                        .map(box => ({position: box.position.getValue(), seconds: box.seconds.getValue()}))
-                    : []
-                const props = {boxGraph, sample, audioFileBox, targetTrack: trackBox, position: from?.position.getValue() ?? 0, name: label}
-                const region = mode instanceof AudioSignalsmithBox && markers.length > 1
-                    ? AudioContentFactory.createSignalsmithRegion({...props, warpMarkers: markers, transpose: mode.transpose.getValue()})
-                    : mode instanceof AudioTimeStretchBox && markers.length > 1
-                        ? AudioContentFactory.createTimeStretchedRegion({...props, warpMarkers: markers})
-                        : AudioContentFactory.createNotStretchedRegion(props)
-                if (isDefined(from)) {
-                    const sameBase = from.timeBase.getValue() === region.timeBase.getValue()
-                        || (from.timeBase.getValue() === TimeBase.Seconds && markers.length === 0)
-                    if (sameBase) {
-                        region.duration.setValue(from.duration.getValue())
-                        region.loopOffset.setValue(from.loopOffset.getValue())
-                        region.loopDuration.setValue(from.loopDuration.getValue())
+                editing.modify(() => {
+                    const label = `${source.name} · ${StemPlanner.StemLabels[name]}`.slice(0, 48)
+                    const {trackBox, instrumentBox} = api.createInstrument(InstrumentFactories.Tape, {name: label})
+                    instrumentBox.label.setValue(label)
+                    const uuid = UUID.parse(sample.uuid)
+                    const audioFileBox = boxGraph.findBox<AudioFileBox>(uuid).unwrapOrElse(() => AudioFileBox.create(boxGraph, uuid, box => {
+                        box.fileName.setValue(sample.name)
+                        box.startInSeconds.setValue(0)
+                        box.endInSeconds.setValue(sample.duration)
+                    }))
+                    const from = source.region
+                    const mode = from?.playMode.targetVertex.map(vertex => vertex.box).unwrapOrNull()
+                    const markers = isDefined(mode) && (mode instanceof AudioTimeStretchBox || mode instanceof AudioSignalsmithBox)
+                        ? mode.warpMarkers.pointerHub.incoming().map(({box}) => box)
+                            .filter((box): box is WarpMarkerBox => box instanceof WarpMarkerBox)
+                            .map(box => ({position: box.position.getValue(), seconds: box.seconds.getValue()}))
+                        : []
+                    const props = {boxGraph, sample, audioFileBox, targetTrack: trackBox, position: from?.position.getValue() ?? 0, name: label}
+                    const region = mode instanceof AudioSignalsmithBox && markers.length > 1
+                        ? AudioContentFactory.createSignalsmithRegion({...props, warpMarkers: markers, transpose: mode.transpose.getValue()})
+                        : mode instanceof AudioTimeStretchBox && markers.length > 1
+                            ? AudioContentFactory.createTimeStretchedRegion({...props, warpMarkers: markers})
+                            : AudioContentFactory.createNotStretchedRegion(props)
+                    if (isDefined(from)) {
+                        const sameBase = from.timeBase.getValue() === region.timeBase.getValue()
+                            || (from.timeBase.getValue() === TimeBase.Seconds && markers.length === 0)
+                        if (sameBase) {
+                            region.duration.setValue(from.duration.getValue())
+                            region.loopOffset.setValue(from.loopOffset.getValue())
+                            region.loopDuration.setValue(from.loopDuration.getValue())
+                        }
+                        region.waveformOffset.setValue(from.waveformOffset.getValue())
+                        region.gain.setValue(from.gain.getValue())
                     }
-                    region.waveformOffset.setValue(from.waveformOffset.getValue())
-                    region.gain.setValue(from.gain.getValue())
-                }
-                region.hue.setValue(StemPlanner.StemHues[name])
-                regions.push(region)
+                    region.hue.setValue(StemPlanner.StemHues[name])
+                    regions.push(region)
+                })
             }
-            source.region?.mute.setValue(true)
-        })
+            const original = source.region
+            if (isDefined(original)) {editing.modify(() => original.mute.setValue(true))}
+            checkpoint.commit()
+        } catch (error) {
+            checkpoint.rollback()
+            throw error
+        }
         return regions
     }
 }

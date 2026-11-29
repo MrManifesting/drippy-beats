@@ -38,6 +38,7 @@ export class CloudSync {
     #timer: ReturnType<typeof setTimeout> | null = null
     #retryTimer: ReturnType<typeof setTimeout> | null = null
     #saving: Promise<SaveOutcome | null> | null = null
+    #flushing: Promise<void> | null = null
     #lastCheck = 0
     #conflictBytes: { projectUuid: string, bytes: ArrayBuffer, kind: SyncPlanner.SaveKind, label: string | null } | null = null
     #installed = false
@@ -317,8 +318,16 @@ export class CloudSync {
         }, CloudSync.fast ? 2000 : SyncPlanner.retryDelay(attempts))
     }
 
-    // upload what waited offline
-    async flush(): Promise<void> {
+    // upload what waited offline (one run at a time: start-up, the online event and the retry timer can overlap,
+    // and two runs would upload the same entry twice and make the second look like a conflict)
+    flush(): Promise<void> {
+        if (this.#flushing !== null) {return this.#flushing}
+        const run = this.#flush().finally(() => {this.#flushing = null})
+        this.#flushing = run
+        return run
+    }
+
+    async #flush(): Promise<void> {
         const user = this.#userId()
         if (user === null) {return}
         const queue = this.#queueFor(user)

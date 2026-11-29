@@ -60,18 +60,19 @@ export namespace PhoneCompanion {
     const isUuid = (value: unknown): value is string => typeof value === "string"
         && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
 
-    const validateNotes = (notes: unknown): ReadonlyArray<TakeNote> | null => {
-        if (notes === null || notes === undefined) {return null}
-        if (!Array.isArray(notes) || notes.length > 256) {return undefined as unknown as null}
+    type NotesResult = {readonly valid: true, readonly notes: ReadonlyArray<TakeNote> | null} | {readonly valid: false}
+    const validateNotes = (notes: unknown): NotesResult => {
+        if (notes === null || notes === undefined) {return {valid: true, notes: null}}
+        if (!Array.isArray(notes) || notes.length > 256) {return {valid: false}}
         for (const note of notes) {
-            if (!isRecord(note)) {return undefined as unknown as null}
+            if (!isRecord(note)) {return {valid: false}}
             const {pitch, start, length, velocity} = note
-            if (!Number.isInteger(pitch) || pitch < 0 || pitch > 127) {return undefined as unknown as null}
-            if (typeof start !== "number" || start < 0) {return undefined as unknown as null}
-            if (typeof length !== "number" || length < 1) {return undefined as unknown as null}
-            if (typeof velocity !== "number" || velocity <= 0 || velocity > 1) {return undefined as unknown as null}
+            if (!Number.isInteger(pitch) || pitch < 0 || pitch > 127) {return {valid: false}}
+            if (typeof start !== "number" || start < 0) {return {valid: false}}
+            if (typeof length !== "number" || length < 1) {return {valid: false}}
+            if (typeof velocity !== "number" || velocity <= 0 || velocity > 1) {return {valid: false}}
         }
-        return notes as ReadonlyArray<TakeNote>
+        return {valid: true, notes: notes as ReadonlyArray<TakeNote>}
     }
 
     // strict: the path must be exactly this session's file — no traversal, no other user's folder
@@ -83,9 +84,9 @@ export namespace PhoneCompanion {
         if (path !== `${storagePrefix(userId, code)}/${id}.wav`) {return null}
         if (typeof durationSec !== "number" || !(durationSec > 0) || durationSec > 3600) {return null}
         if (typeof sampleRate !== "number" || sampleRate < 8000 || sampleRate > 192000) {return null}
-        const validNotes = validateNotes(notes)
-        if (validNotes === (undefined as unknown as null)) {return null}
-        return {id, name, kind, path, durationSec, sampleRate, notes: validNotes}
+        const result = validateNotes(notes)
+        if (!result.valid) {return null}
+        return {id, name, kind, path, durationSec, sampleRate, notes: result.notes}
     }
 
     export const validateTakeMeta = (value: unknown): TakeMeta | null => {
@@ -95,9 +96,9 @@ export namespace PhoneCompanion {
         if (kind !== "take" && kind !== "melody") {return null}
         if (typeof durationSec !== "number" || !(durationSec > 0) || durationSec > 3600) {return null}
         if (typeof sampleRate !== "number" || sampleRate < 8000 || sampleRate > 192000) {return null}
-        const validNotes = validateNotes(notes)
-        if (validNotes === (undefined as unknown as null)) {return null}
-        return {version: 1, id, name, kind, durationSec, sampleRate, notes: validNotes}
+        const result = validateNotes(notes)
+        if (!result.valid) {return null}
+        return {version: 1, id, name, kind, durationSec, sampleRate, notes: result.notes}
     }
 
     export const nextTakeNumber = (labels: ReadonlyArray<string>): number => {

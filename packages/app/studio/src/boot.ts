@@ -9,6 +9,7 @@ import {AccountPanel} from "@/cloud/AccountPanel"
 import {CloudSync} from "@/cloud/sync/CloudSync"
 import {ShareComments} from "@/cloud/share/ShareComments"
 import {CommentPins} from "@/cloud/share/CommentPins"
+import {ResponsiveLayout} from "@/ui/layout/ResponsiveLayout"
 import {DrippyCloud} from "@/cloud/DrippyCloud"
 import {CollabOverlay} from "@/cloud/collab/CollabOverlay"
 import {SampleImportWatcher} from "@/ui/logic/sampling/SampleImportWatcher"
@@ -206,6 +207,8 @@ export const boot = async ({workersUrl, workletsUrl, wasmProcessorUrl, wasmOffli
     replaceChildren(surface.ground, App(service))
     void Tour // the openDAW tour offer is replaced by the Drippy Beats welcome (Help > Take the Studio Tour)
     DrippyGuides.installWelcome(service)
+    // fit the studio to the window (small laptop screens): panel sizes, side panels, compact header
+    ResponsiveLayout.install(service)
     // Drippy Cloud (accounts, cloud projects, rooms): guest mode unless Supabase is configured
     DrippyCloud.get().init().then(() => AccountPanel.handleRoomLink(service), console.warn)
     CollabOverlay.install(service, () => AccountPanel.open(service, "collab"))

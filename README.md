@@ -445,12 +445,15 @@ For details, see [docs/drippy-beats/architecture.md](docs/drippy-beats/architect
 - [FL power tools (graph editor, polymeter, ghost notes, FL keys)](docs/drippy-beats/fl-power-tools.md)
 - [Drippy Cloud setup (Supabase accounts, cloud projects, video rooms, TURN)](docs/drippy-beats/cloud-setup.md)
 - [Help, tour and tooltips](docs/drippy-beats/help-and-tooltips.md)
+- [Small screens (fits laptops at 100% zoom, Fit to Window)](docs/drippy-beats/small-screens.md)
 - [Contributing](docs/drippy-beats/contributing.md)
 
 ---
 
 ## Known limitations
 
+- **Small screens:** below 1024x560 some panels get very short. On a 1280 px wide window the header uses two
+  rows. Use *Fit to Window* or browser zoom (90%) for more room.
 - **Folder stacks don't exist.** openDAW groups are routing-based, so every Track Stack is a summing stack: its
   children are summed into a group bus. A folder that doesn't sum would need a change to the data model.
 - **Track colour lives on regions and clips.** The model has no track colour field, so the header colour comes from

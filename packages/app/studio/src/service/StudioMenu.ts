@@ -1,5 +1,6 @@
 import {DrippyTemplate} from "@/ui/logic/drippy/DrippyTemplate"
 import {SharePanel} from "@/cloud/share/SharePanel"
+import {ResponsiveLayout} from "@/ui/layout/ResponsiveLayout"
 import {AccountPanel} from "@/cloud/AccountPanel"
 import {DrippyCloud} from "@/cloud/DrippyCloud"
 import {FreestylePanel} from "@/ui/logic/freestyle/FreestylePanel"
@@ -46,6 +47,9 @@ export const populateStudioMenu = (service: StudioService) => {
                         shortcut: GlobalShortcuts["toggle-ai-assistant"].shortcut.format(),
                         selectable: service.hasProfile
                     }).setTriggerProcedure(() => AiPanel.toggle(service)),
+                    MenuItem.default({
+                        label: "Fit to Window (small screens)"
+                    }).setTriggerProcedure(() => ResponsiveLayout.fit()),
                     MenuItem.default({
                         label: "Drippy Cloud (account, cloud projects, rooms)",
                         selectable: DrippyCloud.get().state.getValue().status !== "off"

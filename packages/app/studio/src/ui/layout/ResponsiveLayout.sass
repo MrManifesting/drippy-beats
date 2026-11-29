@@ -1,0 +1,54 @@
+// global responsive rules (the "component" class itself is unused)
+component
+  display: contents
+
+// the Devices panel scrolls instead of cutting the device off when it is shorter than the device editors
+[data-panel-type="Devices"] > div:not(:first-child)
+  overflow-y: auto
+  overflow-x: hidden
+
+  > [class^="DevicePanel"]
+    min-height: 240px
+
+header[class^="Header"]
+  &[data-compact="1"], &[data-compact="2"], &[data-compact="3"], &[data-compact="4"], &[data-compact="5"]
+    column-gap: 0.4em
+
+    > a.contest
+      display: none
+
+  &[data-compact="3"], &[data-compact="4"], &[data-compact="5"]
+    padding: 0 0.35em
+
+    [class^="AbsoluteUnitDisplay"]
+      display: none
+
+    .logic-lcd
+      --unit-display-size: 16px
+
+    > .drippy-sync-chip
+      max-width: 7.5em
+
+  &[data-compact="4"], &[data-compact="5"]
+    font-size: 14px
+    column-gap: 0.3em
+
+    > [class^="PeakVolumeSlider"], > [class^="HorizontalPeakMeter"], a.manuals, .logic-modes [class^="BaseFrequencyControl"]
+      display: none
+
+    .panel-selector label
+      padding-left: 0.3em
+      padding-right: 0.3em
+
+  // last resort: two rows
+  &[data-compact="5"]
+    flex-wrap: wrap
+    height: auto
+    min-height: 3.25em
+    row-gap: 4px
+    padding-top: 3px
+    padding-bottom: 3px
+    justify-content: center
+
+    > .spacer
+      display: none

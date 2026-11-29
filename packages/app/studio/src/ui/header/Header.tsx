@@ -96,7 +96,7 @@ export const Header = ({lifecycle, service}: Construct) => {
             <MenuButton root={service.menu}
                         onInit={element => TourAnchors.register(lifecycle, element, "menu")}
                         appearance={{color: Colors.gray, activeColor: Colors.bright, tinyTriangle: true}}>
-                <h5>openDAW</h5>
+                <h5 title="Drippy Beats is based on openDAW by André Michelle">Drippy Beats</h5>
             </MenuButton>
             <LogicViewButtons lifecycle={lifecycle} service={service}/>
             <Group onInit={element => StudioPreferences.catchupAndSubscribe(enabled =>

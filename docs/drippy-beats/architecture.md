@@ -1,6 +1,6 @@
 # Architecture overview
 
-Logic DAW is openDAW with an extra UI layer. To understand the fork, first understand how openDAW is layered.
+Drippy Beats is based on openDAW by André Michelle. It is openDAW with an extra UI layer. To understand the fork, first understand how openDAW is layered.
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
@@ -51,7 +51,10 @@ All changes are in the UI layer or in UI-facing enums. There are **no changes** 
 | View toggles | `ui/logic/LogicViews.ts`, `ui/logic/LogicControls.tsx` |
 | Shortcuts | `ui/shortcuts/GlobalShortcuts.ts`, `service/StudioShortcutManager.ts`, `lib/dom/src/shortcut-manager.ts` (falls back to the physical key code so ⌥ combinations work on macOS) |
 | Track management | `ui/logic/LogicTracks.ts`, `ui/timeline/tracks/audio-unit/headers/AudioUnitTrackHeader.tsx`, `headers/TrackHeader.sass`, `headers/TrackHeaderMenu.ts`, `UnitLane.tsx`, `TrackGrouping.ts` (menu label) |
-| Docs | `README.md`, `README.openDAW.md` (the original), `docs/logic-daw/*` |
+| Step Sequencer / Channel Rack | `ui/logic/step-sequencer/StepSequencer.tsx/.sass`, `StepSequencerModel.ts`, `ui/timeline/editors/ContentEditor.tsx/.sass` (Piano Roll / Step Seq tabs) |
+| Mixer pane | `ui/workspace/Default.ts` (Mixer docked at the bottom of the arrange screen), `ui/logic/LogicViews.ts` (X/F9, one bottom pane at a time) |
+| Branding | `app/studio/index.html`, `ui/header/Header.tsx`, `service/StudioMenu.ts`, `ui/dashboard/Dashboard.tsx`, `main.ts`, root `package.json` |
+| Docs | `README.md`, `README.openDAW.md` (the original), `docs/drippy-beats/*` |
 
 ### How the Logic features map onto openDAW
 
@@ -65,3 +68,6 @@ All changes are in the UI layer or in UI-facing enums. There are **no changes** 
 | Track colour | the `hue` field of every region and clip on the unit |
 | Duplicate track | `project.grouping.duplicate` |
 | Delete track | `project.api.deleteAudioUnit` for each selected root, inside one `modify` |
+| Step Sequencer steps | `NoteEventCollectionBoxAdapter.createEvent` / `NoteEventBox.delete`, the same collection the piano roll edits |
+| Channel Rack pad knobs and mute light | `PlayfieldSampleBox` `volume`, `panning`, `mute`, `solo` parameters |
+| Patterns | the track's `NoteRegionBox`es, created with `project.api.createNoteRegion` |

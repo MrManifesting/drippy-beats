@@ -37,7 +37,7 @@ package and restart the dev server.
 - [ ] A demo project plays (Demos → *Orange 3*).
 - [ ] **Export → Mixdown** still produces a non-silent WAV.
 - [ ] New shortcuts are listed in `GlobalShortcuts.ts` and in [keyboard-shortcuts.md](keyboard-shortcuts.md).
-- [ ] The docs are updated (README feature list, the relevant `docs/logic-daw/*.md`).
+- [ ] The docs are updated (README feature list, the relevant `docs/drippy-beats/*.md`).
 
 ## Headless checks
 

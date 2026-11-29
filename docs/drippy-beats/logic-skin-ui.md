@@ -1,12 +1,12 @@
 # Logic skin UI guide
 
-![Arrange window](../../assets/logic-daw/arrange.png)
+![Arrange window](../../assets/drippy-beats/arrange.png)
 
 ## Control bar
 
 From left to right:
 
-1. **openDAW menu.** File, Edit, Export (Mixdown/Stems) and so on.
+1. **Drippy Beats menu.** File, Edit, Export (Mixdown/Stems) and so on.
 2. **View buttons.** Library (`Y`), Inspector (`I`), Smart Controls (`B`), Mixer (`X`), Editors (`E`). The active
    views are highlighted.
 3. **Undo / Redo.**
@@ -56,9 +56,21 @@ Each header shows:
 Lanes that belong to the same track (extra note lanes, automation) are indented under the track and use a muted label.
 For stacks, colours and the context menu, see [track-management.md](track-management.md).
 
-## Mixer (`X`)
+## Mixer pane (`X` / `F9`)
 
-`X` switches to openDAW's Mixer screen and back. Stacks fold there too, using the arrow on their channel strip.
+![Mixer pane](../../assets/drippy-beats/mixer-pane.png)
+
+`X` (or FL's `F9`) toggles a mixer docked at the bottom of the arrange window. Drag the divider above it to resize it.
+As in Logic, the bottom area shows one pane at a time, so opening the mixer closes the editor and the other way
+round. The full mixer screen is still available with `Shift+2` or the screen selector on the right of the control
+bar. Pressing `X` there returns to the arrange window with the pane open. Stacks fold in the mixer as well, using the
+arrow on their channel strip.
+
+## Editor tabs
+
+For MIDI regions, the editor's tab bar switches between **Piano Roll** and **Step Seq**. Step Seq is the
+Channel Rack-style step sequencer; see [step-sequencer.md](step-sequencer.md). Its keys are `⌘U` (Logic) and `F6`
+(FL). `F7` opens the piano roll.
 
 ## Theme
 

@@ -1,0 +1,182 @@
+component
+  grid-column: 1 / -1
+  display: flex
+  flex-direction: column
+  min-height: 0
+  overflow: hidden
+  font-size: 11px
+  color: var(--color-gray)
+  background-color: hsl(0, 0%, 14%)
+  user-select: none
+
+  > .pattern
+    display: flex
+    align-items: center
+    column-gap: 14px
+    padding: 6px 10px
+    background: linear-gradient(hsl(0, 0%, 22%), hsl(0, 0%, 18%))
+    border-bottom: 1px solid rgba(black, 0.6)
+
+    > .title
+      color: var(--color-bright)
+      font-weight: 500
+
+    > .info
+      color: var(--color-shadow)
+
+    label
+      display: flex
+      align-items: center
+      column-gap: 6px
+
+    select
+      height: 20px
+      border-radius: 4px
+      border: 1px solid rgba(black, 0.6)
+      background-color: hsl(0, 0%, 12%)
+      color: var(--color-bright)
+      font: inherit
+
+    > .modes
+      display: flex
+
+      > button
+        height: 20px
+        padding: 0 10px
+        border: 1px solid rgba(black, 0.6)
+        background-color: hsl(0, 0%, 26%)
+        color: var(--color-gray)
+        font: inherit
+        cursor: pointer
+
+        &:first-child
+          border-radius: 4px 0 0 4px
+
+        &:last-child
+          border-radius: 0 4px 4px 0
+
+        &.active
+          background-color: hsl(212, 70%, 45%)
+          color: white
+
+  > .grid
+    flex: 1 0 0
+    overflow: auto
+    padding: 4px 0 12px
+
+    > .row
+      display: grid
+      grid-template-columns: 260px 1fr
+      height: 28px
+      align-items: stretch
+
+      > .row-header
+        display: flex
+        align-items: center
+        column-gap: 6px
+        padding: 0 6px 0 8px
+        background: linear-gradient(hsl(0, 0%, 23%), hsl(0, 0%, 18%))
+        border-bottom: 1px solid rgba(black, 0.5)
+
+        &.pad > .name
+          color: var(--color-bright)
+
+        // FL-style channel button look for the name
+        > .name
+          flex: 1
+          height: 20px
+          line-height: 20px
+          padding: 0 8px
+          border-radius: 3px
+          background: linear-gradient(hsl(0, 0%, 30%), hsl(0, 0%, 25%))
+          border: 1px solid rgba(black, 0.5)
+          overflow: hidden
+          text-overflow: ellipsis
+          white-space: nowrap
+
+        > .knobs
+          display: flex
+          column-gap: 2px
+          width: 44px
+          font-size: 9px
+
+          > .knob
+            width: 20px
+            height: 20px
+            display: grid
+            place-items: center
+
+            svg
+              width: 20px
+              height: 20px
+
+        // the channel "light": green = playing, dark = muted
+        > button.mute
+          width: 10px
+          height: 10px
+          padding: 0
+          border-radius: 50%
+          border: 1px solid rgba(black, 0.7)
+          background-color: hsl(120, 80%, 50%)
+          box-shadow: 0 0 6px hsla(120, 80%, 50%, 0.6)
+          cursor: pointer
+
+          &.active
+            background-color: hsl(0, 0%, 22%)
+            box-shadow: none
+
+        > button.solo
+          width: 18px
+          height: 16px
+          padding: 0
+          border-radius: 3px
+          border: 1px solid rgba(black, 0.6)
+          background-color: hsl(0, 0%, 28%)
+          color: var(--color-gray)
+          font-size: 9px
+          font-weight: 600
+          cursor: pointer
+
+          &.active
+            background-color: hsl(50, 95%, 55%)
+            color: black
+
+      > .steps
+        display: grid
+        grid-template-columns: repeat(var(--steps), minmax(14px, 1fr))
+        gap: 2px
+        padding: 2px 4px
+
+        > .step
+          position: relative
+          border-radius: 3px
+          background-color: hsl(0, 0%, 24%)
+          cursor: pointer
+          overflow: hidden
+
+          &.odd-beat
+            background-color: hsl(0, 0%, 20%)
+
+          // velocity is the height of the lit part, like Logic's step sequencer
+          &::after
+            content: ""
+            position: absolute
+            left: 0
+            right: 0
+            bottom: 0
+            height: calc(var(--velocity, 0) * 100%)
+            background-color: hsl(var(--hue, 120), 70%, 55%)
+            opacity: 0
+
+          &.on
+            background-color: hsl(var(--hue, 120), 40%, 28%)
+
+            &::after
+              opacity: 1
+
+          &.muted::after
+            background-color: hsl(0, 0%, 45%)
+
+          &.playing
+            outline: 1px solid rgba(white, 0.7)
+            outline-offset: -1px

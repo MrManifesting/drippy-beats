@@ -26,6 +26,26 @@ export const GlobalShortcutsFactory = ShortcutValidator.validate({
         shortcut: Shortcut.of(Key.KeyC, {alt}),
         description: "Open the track color palette (Logic: ⌥C)"
     },
+    "toggle-step-sequencer": {
+        shortcut: Shortcut.of(Key.KeyU, {ctrl}),
+        description: "Open or close the Step Sequencer for the selected region (Logic: ⌘U)"
+    },
+    "fl-arrange": {
+        shortcut: Shortcut.of(Key.F5),
+        description: "Show the arrange window / playlist (FL Studio: F5)"
+    },
+    "fl-channel-rack": {
+        shortcut: Shortcut.of(Key.F6),
+        description: "Open or close the Channel Rack / Step Sequencer (FL Studio: F6)"
+    },
+    "fl-piano-roll": {
+        shortcut: Shortcut.of(Key.F7),
+        description: "Open or close the Piano Roll (FL Studio: F7)"
+    },
+    "fl-mixer": {
+        shortcut: Shortcut.of(Key.F9),
+        description: "Show or hide the mixer pane (FL Studio: F9)"
+    },
     "toggle-track-stack": {
         shortcut: Shortcut.of(Key.KeyS, {ctrl, alt}),
         description: "Open or close the selected track stack"
@@ -105,7 +125,7 @@ export const GlobalShortcutsFactory = ShortcutValidator.validate({
     },
     "toggle-mixer": {
         shortcut: Shortcut.of(Key.KeyX),
-        description: "Show or hide the mixer (Logic: X)"
+        description: "Show or hide the mixer pane at the bottom of the arrange window (Logic: X)"
     },
     "toggle-smart-controls": {
         shortcut: Shortcut.of(Key.KeyB),

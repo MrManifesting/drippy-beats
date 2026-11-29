@@ -45,7 +45,7 @@ export const LogicViewButtons = ({lifecycle, service}: Construct) => {
         {
             key: "mixer", icon: IconSymbol.Mixing, label: "Mixer", shortcut: "toggle-mixer",
             action: () => LogicViews.toggleMixer(service),
-            isActive: () => service.hasProfile && LogicViews.isMixer(service)
+            isActive: () => service.hasProfile && (LogicViews.isMixerPaneOpen(service) || LogicViews.isMixer(service))
         },
         {
             key: "editors", icon: IconSymbol.Pencil, label: "Editors", shortcut: "toggle-content-editor-panel",

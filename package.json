@@ -1,5 +1,6 @@
 {
-  "name": "opendaw",
+  "name": "drippy-beats",
+  "description": "Drippy Beats: a Logic Pro-style DAW in the browser. Drippy Beats is based on openDAW by André Michelle (AGPL-3.0-or-later).",
   "version": "0.0.0",
   "private": true,
   "license": "AGPL-3.0-or-later",

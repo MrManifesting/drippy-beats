@@ -1,0 +1,78 @@
+# Step Sequencer (Channel Rack)
+
+![Channel Rack](../../assets/drippy-beats/channel-rack.png)
+
+The Step Sequencer combines Logic's Step Sequencer with FL Studio's Channel Rack. It is another view of the same
+notes the piano roll shows: every lit step is a note in the region. **The two views always stay in sync.** Edit in one
+and switch to the other.
+
+## Opening it
+
+| How | |
+|---|---|
+| `F6` | FL Studio's Channel Rack key |
+| `⌘U` / `Ctrl+U` | Logic's Step Sequencer key |
+| **Step Seq** tab | in the editor's tab bar (next to **Piano Roll**) |
+
+If no MIDI region is open in the editor, the selected region opens. Press the key again, or click **Piano Roll**, to
+go back to the piano roll. `F7` opens the piano roll directly.
+
+## Rows (channels)
+
+- **Drum machines (Playfield):** one row per pad, named after its sample. Each row has:
+  - **Mute light.** Green means the pad plays. Click it to mute the pad, as in FL. This mutes the pad itself, so the
+    pad is silent in every pattern and also in the Playfield device.
+  - **Pan and volume knobs.** These are the pad's own parameters. Drag to change them. They can be automated.
+  - **Name**, and **S** to solo the pad.
+- **Pitched instruments:** one row per pitch that has notes. An empty region shows C3–C4. Use **Add row** to add
+  any pitch. Mute and solo on these rows set the notes' *chance* to 0, so muted notes stay in the region but never
+  play. Pitched rows have no volume or pan knobs, because they share one instrument channel.
+
+## Steps
+
+| Action | Mouse |
+|---|---|
+| Add a step | **left-click** |
+| Add several | left-click and **drag** across the row |
+| Remove a step | **right-click** |
+| Remove several | right-click and drag |
+| Set velocity | **Velocity** mode (or hold `Alt`), then click or drag; the height of the click sets the velocity |
+| Nudge velocity | mouse **wheel** over a step |
+
+Each drag is one undo step (`⌘Z`). A step's velocity is shown as the height of its lit bar. Steps of a muted row
+show grey. While the song plays, a white outline follows the current step.
+
+## Pattern length, resolution and loop
+
+- **Length:** 4–64 steps. The default is 16, or whatever fits the region's existing loop.
+- **Resolution:** 1/4, 1/8, 1/8T, 1/16 (the default), 1/16T or 1/32.
+- **Pattern length = steps × resolution.** Changing either one sets the region's **loop length**, so the region
+  repeats the pattern for its whole length in the arrange window. For example, 16 steps at 1/16 is a one-bar loop.
+- The **Loop** readout shows the pattern length in bars.
+
+## Patterns
+
+The **Pattern** menu lists the MIDI regions on this track as *Pattern 1, 2, 3 …* with their bar positions. Pick one
+to edit it. **+ New pattern** creates an empty region (named *Pattern N*) after the last one on the track and opens it.
+
+## How it works
+
+The code is in `packages/app/studio/src/ui/logic/step-sequencer/`:
+
+- `StepSequencerModel.ts` holds the pure helpers: step mapping, resolutions, and how the resolution is guessed.
+- `StepSequencer.tsx` is the view.
+
+The view reads `reader.content`, the region's `NoteEventCollectionBoxAdapter`, which the piano roll also uses:
+
+- A step is added with `collection.createEvent({position: step × resolution, duration: resolution, …})`.
+- A step is removed with `note.box.delete()`.
+- All changes go through `project.editing`.
+
+There is no separate pattern data, so the engine, saving, export and collaboration all handle step-sequenced notes
+like any other notes.
+
+## Limitations
+
+- Notes that are off the grid show on the step they start in. Removing that step deletes them.
+- Volume and pan knobs exist only for Playfield pads. For a pitched instrument, use the track's mixer strip.
+- There is no per-row step count (polymeter) and no swing per row yet. Use the project shuffle in the LCD.

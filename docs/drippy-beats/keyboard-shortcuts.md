@@ -1,6 +1,6 @@
 # Keyboard shortcuts
 
-Logic DAW maps Logic Pro's default key commands onto openDAW wherever the feature exists. On macOS, `Ctrl` means `⌘`
+Drippy Beats maps Logic Pro's default key commands onto openDAW wherever the feature exists. On macOS, `Ctrl` means `⌘`
 and `Alt` means `⌥`.
 
 Shortcuts are defined in `packages/app/studio/src/ui/shortcuts/GlobalShortcuts.ts` and their handlers are registered in
@@ -16,7 +16,7 @@ Remaps are stored in `localStorage` and take precedence over the defaults.
 | Cycle Mode | `C` | toggles the loop area |
 | Metronome | `K` | |
 | Record | `R` | openDAW's record (count-in follows preferences) |
-| Mixer | `X` | switches between the Arrange and Mixer screens |
+| Mixer | `X` | mixer pane docked at the bottom of the arrange window (full mixer screen: `Shift+2`) |
 | Piano Roll | `P` | opens the editor area |
 | Editors | `E` | opens the editor area |
 | Inspector | `I` | |
@@ -30,11 +30,27 @@ Remaps are stored in `localStorage` and take precedence over the defaults.
 | Delete Track | `⌘⌫` | one undo step |
 | Name Track | `⇧N` | |
 | Track Color | `⌥C` | 12-colour palette |
+| Step Sequencer | `⌘U` | Channel Rack-style grid in the editor area; press again for the piano roll |
 | Undo / Redo | `⌘Z` / `⇧⌘Z` | |
 | Mute / Solo track | `M` / `S` | |
 
 Musical Typing takes over plain letter keys while its keyboard is open. This happens through openDAW's shortcut
 context priority, as in Logic.
+
+## FL Studio keys
+
+FL Studio's window keys work alongside the Logic ones wherever they don't clash.
+
+| FL Studio | Key | What it does in Drippy Beats |
+|---|---|---|
+| Playlist | `F5` | back to the arrange window |
+| Channel Rack | `F6` | opens or closes the step sequencer (Channel Rack) for the selected pattern/region |
+| Piano Roll | `F7` | opens or closes the piano roll |
+| Mixer | `F9` | shows or hides the mixer pane |
+| Play / Stop | `Space` | same as Logic |
+| Save | `Ctrl+S` | saves the project (⌘S on macOS) |
+
+Where an FL key clashes with a Logic key, the Logic meaning wins. For example, `R` is record, as in Logic.
 
 ## All global shortcuts
 
@@ -47,6 +63,11 @@ This table is generated from `GlobalShortcuts.ts`.
 | `Ctrl/⌘+Backspace/Delete` | Delete the selected tracks (Logic: ⌘⌫) | `delete-track` |
 | `Shift+N` | Rename the selected track (Logic: ⇧N) | `rename-track` |
 | `Alt/⌥+C` | Open the track color palette (Logic: ⌥C) | `track-color` |
+| `Ctrl/⌘+U` | Open or close the Step Sequencer for the selected region (Logic: ⌘U) | `toggle-step-sequencer` |
+| `F5` | Show the arrange window / playlist (FL Studio: F5) | `fl-arrange` |
+| `F6` | Open or close the Channel Rack / Step Sequencer (FL Studio: F6) | `fl-channel-rack` |
+| `F7` | Open or close the Piano Roll (FL Studio: F7) | `fl-piano-roll` |
+| `F9` | Show or hide the mixer pane (FL Studio: F9) | `fl-mixer` |
 | `Ctrl/⌘+Alt/⌥+S` | Open or close the selected track stack | `toggle-track-stack` |
 | `Ctrl/⌘+Shift+G` | Remove the selected group buses (keep tracks) | `ungroup-tracks` |
 | `Ctrl/⌘+Z` | Undo last action | `project-undo` |
@@ -66,7 +87,7 @@ This table is generated from `GlobalShortcuts.ts`.
 | `Y` | Show or hide the library (Logic: Y) | `toggle-browser-panel` |
 | `I` | Show or hide the inspector (Logic: I) | `toggle-inspector-panel` |
 | `P` | Show or hide the piano roll (Logic: P) | `toggle-piano-roll` |
-| `X` | Show or hide the mixer (Logic: X) | `toggle-mixer` |
+| `X` | Show or hide the mixer pane at the bottom of the arrange window (Logic: X) | `toggle-mixer` |
 | `B` | Show or hide Smart Controls (Logic: B, placeholder) | `toggle-smart-controls` |
 | `Ctrl/⌘+Alt/⌥+N` | New software instrument track (Logic: ⌥⌘N) | `new-track` |
 | `Shift+T` | Show or hide tempo track | `toggle-tempo-track` |

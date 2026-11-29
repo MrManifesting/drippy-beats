@@ -103,18 +103,19 @@ export const DefaultWorkspace = Object.freeze({
                             constrains: {type: "flex", minSize: 248, flex: 1},
                             minimized: true
                         }),
+                        // Logic-style mixer docked at the bottom of the arrange window (toggle with X, drag the divider to resize)
+                        PanelState.create({
+                            type: "panel",
+                            name: "Mixer",
+                            icon: IconSymbol.Mixing,
+                            panelType: PanelType.Mixer,
+                            constrains: {type: "flex", minSize: 340, flex: 1.5},
+                            minimized: true
+                        }),
                         DevicesPanel
                     ],
                     constrains: {type: "flex", minSize: 0, flex: 1}
-                },
-                PanelState.create({
-                    type: "panel",
-                    name: "Mixer",
-                    icon: IconSymbol.Mixing,
-                    panelType: PanelType.Mixer,
-                    constrains: {type: "flex", minSize: 20, maxSize: 480, flex: 0.25},
-                    minimized: true
-                })
+                }
             ],
             constrains: {type: "flex", minSize: 0, flex: 1}
         }

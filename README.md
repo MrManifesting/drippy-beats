@@ -1,18 +1,26 @@
-# Logic DAW: a Logic Pro-style fork of openDAW
+# 💧 Drippy Beats
 
-**Logic DAW** is a browser-based digital audio workstation that looks and works like Apple Logic Pro 11. It is a fork of
-[openDAW](https://github.com/andremichelle/openDAW) by André Michelle and the openDAW contributors. All of the audio
-engine, devices, file formats and most of the studio UI come from openDAW. This fork adds a **Logic Pro skin and
-workflow layer** on top: the colour scheme, the control bar and LCD, the Inspector, the Library, Logic key commands and
-Logic-style track management.
+**A Logic Pro-style DAW with an FL Studio Channel Rack, running in your browser.**
 
-> **Attribution.** This is a modified version of openDAW (upstream commit `9be7212`, 25 Nov 2026).
+**Drippy Beats is based on openDAW by André Michelle.** It is a browser-based digital audio workstation that looks and
+works like Apple Logic Pro 11, and it borrows FL Studio's fastest habits: the Channel Rack step sequencer and the F5–F9
+window keys. All of the audio engine, devices, file formats and most of the studio UI come from
+[openDAW](https://github.com/andremichelle/openDAW) by André Michelle and the openDAW contributors. Drippy Beats adds a
+**Logic and FL workflow layer** on top:
+
+- the colour scheme, the control bar and LCD
+- the Inspector and the Library
+- the Channel Rack / Step Sequencer and a docked mixer
+- Logic-style track management
+- Logic and FL key commands
+
+> **Attribution.** Drippy Beats is based on openDAW by André Michelle. It is a modified version of openDAW (upstream commit `9be7212`, 25 Nov 2026).
 > openDAW is © André Michelle and contributors and is licensed under the GNU AGPL v3 or later.
 > The original openDAW README is kept unchanged in [`README.openDAW.md`](README.openDAW.md), and the original
 > [`LICENSE`](LICENSE) and the third-party notices in [`licenses/`](licenses) are unchanged.
-> "Logic Pro" is a trademark of Apple Inc. This project is not affiliated with or endorsed by Apple or by openDAW.
+> "Logic Pro" is a trademark of Apple Inc. "FL Studio" is a trademark of Image-Line. This project is not affiliated with or endorsed by Apple, Image-Line or openDAW.
 
-<p align="center"><img src="assets/logic-daw/arrange.png" width="900" alt="Logic DAW arrange window"/></p>
+<p align="center"><img src="assets/drippy-beats/arrange.png" width="900" alt="Drippy Beats arrange window"/></p>
 
 ---
 
@@ -26,8 +34,8 @@ The AGPL means:
 - You may use, study, modify and share this code.
 - If you distribute it, **or let people use a modified version over a network** (for example by hosting it on a
   website), you must offer them the complete corresponding source code under the same license.
-- Modified files must keep their copyright notices. Changes made in this fork are listed in
-  [docs/logic-daw/architecture.md](docs/logic-daw/architecture.md#what-this-fork-changes).
+- Modified files must keep their copyright notices. Changes made in Drippy Beats are listed in
+  [docs/drippy-beats/architecture.md](docs/drippy-beats/architecture.md#what-this-fork-changes).
 
 Some ported plugins (Compressor, Mastering) carry their own licenses. See `licenses/` and `README.openDAW.md`.
 
@@ -58,6 +66,27 @@ This fork adds the following.
 - **Library** (`Y`). Instruments, Patches (stock and user presets) and Soundfonts for the selected track. Click an entry
   to load it, and use undo to revert. The Samples and Soundfonts browsers from openDAW are also there.
 
+### Channel Rack / Step Sequencer (`F6` or `⌘U`)
+- A row per instrument pad, showing the pad's name, its **volume and pan knobs**, a **mute light** and a solo button.
+- **16 steps by default**, with an adjustable length (4–64) and resolution (1/4 to 1/32, including triplets).
+- **Left-click adds** steps and **right-click removes** them; you can drag to paint either way.
+- Per-step **velocity**: use Velocity mode, Alt-drag, or the mouse wheel.
+- A **pattern selector**: the MIDI regions on the track, plus *New pattern*.
+- The pattern length sets the region's **loop**.
+- It reads and writes the **same notes as the piano roll**, so the two views stay in sync, and every edit can be
+  undone.
+- Works for drum machines (Playfield pads) and for pitched instruments (one row per pitch).
+- See [docs/drippy-beats/step-sequencer.md](docs/drippy-beats/step-sequencer.md).
+
+<p align="center"><img src="assets/drippy-beats/channel-rack.png" width="900" alt="Channel Rack"/></p>
+
+### Docked mixer (`X` / `F9`)
+- A mixer docked at the bottom of the arrange window, as in Logic. You can resize it by dragging its divider.
+- As in Logic, the bottom of the window shows one pane at a time: opening the mixer closes the editor, and opening
+  the editor closes the mixer.
+- The full-screen mixer is still available with `Shift+2` or the screen selector. From there, `X` brings you back
+  with the pane open.
+
 ### Track management (Logic style)
 - **Track Stacks.** Summing stacks (openDAW group buses) that sum their child tracks. Fold them open or closed with the
   disclosure triangle or `Ctrl+Alt+S`.
@@ -68,7 +97,7 @@ This fork adds the following.
   palette).
 - **Cleaner headers.** A colour bar on the left edge, Logic-style track numbers, and a bolder track name.
 
-See [docs/logic-daw/track-management.md](docs/logic-daw/track-management.md).
+See [docs/drippy-beats/track-management.md](docs/drippy-beats/track-management.md).
 
 ### Keyboard shortcuts (Logic key commands)
 
@@ -81,9 +110,10 @@ On macOS, `Ctrl` in openDAW shortcuts means `⌘`, and `Alt` means `⌥`.
 | `C` | Cycle on/off |
 | `K` | Metronome on/off |
 | `R` | Record |
-| `X` | Mixer |
+| `X` | Mixer pane (full mixer screen: `Shift+2`) |
 | `P` | Piano roll |
 | `E` | Editor |
+| `⌘U` / `Ctrl+U` | Step Sequencer |
 | `I` | Inspector |
 | `Y` | Library |
 | `B` | Smart Controls (placeholder) |
@@ -98,7 +128,18 @@ On macOS, `Ctrl` in openDAW shortcuts means `⌘`, and `Alt` means `⌥`.
 | `⌘Z` / `⇧⌘Z` | Undo / redo |
 | `M` / `S` | Mute / solo |
 
-For the full list, see [docs/logic-daw/keyboard-shortcuts.md](docs/logic-daw/keyboard-shortcuts.md). You can change
+**FL Studio keys** work as well:
+
+| Key | FL Studio window | Drippy Beats |
+|---|---|---|
+| `F5` | Playlist | arrange window |
+| `F6` | Channel Rack | step sequencer |
+| `F7` | Piano Roll | piano roll |
+| `F9` | Mixer | mixer pane |
+| `Space` | play / stop | play / stop |
+| `Ctrl+S` | save | save |
+
+For the full list, see [docs/drippy-beats/keyboard-shortcuts.md](docs/drippy-beats/keyboard-shortcuts.md). You can change
 any of these in **Preferences → Shortcuts**.
 
 ---
@@ -129,7 +170,7 @@ rustup component add rust-src --toolchain nightly
 ## Install, build and run
 
 ```bash
-git clone <this-repo-url> logic-daw && cd logic-daw
+git clone https://github.com/MrManifesting/drippy-beats.git && cd drippy-beats
 npm install
 
 # HTTPS certificate for https://localhost:8080 (see the note below)
@@ -180,28 +221,28 @@ packages/
     adapters/     typed adapters over boxes (tracks, regions, audio units, devices)
     enums/        colours, icons, enums (the "logic" colour scheme lives here)
     core/         Project, engine facade, editing/undo, grouping, export
-    core-wasm/    the Rust/WASM audio engine (unchanged by this fork)
+    core-wasm/    the Rust/WASM audio engine (unchanged by Drippy Beats)
     core-processors, core-workers   AudioWorklet and worker glue (unchanged)
   app/studio/   the web studio (UI)
-    src/ui/logic/   ← everything Logic-specific added by this fork
+    src/ui/logic/   ← everything Logic/FL-specific added by Drippy Beats
       LogicViews.ts        panel and screen toggles (Inspector, Library, Mixer, Editor, Smart Controls)
       LogicControls.tsx    control-bar view buttons, locate buttons, Musical Typing button
       LogicInspector.tsx   the Inspector panel
       LogicLibrary.tsx     the Library's Instruments tab
       LogicTracks.ts       track stacks, rename, duplicate, delete, colours, header decoration
-docs/logic-daw/   documentation for this fork
+docs/drippy-beats/   documentation for Drippy Beats
 README.openDAW.md the original openDAW README
 ```
 
-For details, see [docs/logic-daw/architecture.md](docs/logic-daw/architecture.md).
+For details, see [docs/drippy-beats/architecture.md](docs/drippy-beats/architecture.md).
 
 ## Documentation
 
-- [Architecture overview](docs/logic-daw/architecture.md)
-- [Logic skin UI guide](docs/logic-daw/logic-skin-ui.md)
-- [Keyboard shortcuts](docs/logic-daw/keyboard-shortcuts.md)
-- [Track management](docs/logic-daw/track-management.md)
-- [Contributing](docs/logic-daw/contributing.md)
+- [Architecture overview](docs/drippy-beats/architecture.md)
+- [Logic skin UI guide](docs/drippy-beats/logic-skin-ui.md)
+- [Keyboard shortcuts](docs/drippy-beats/keyboard-shortcuts.md)
+- [Track management](docs/drippy-beats/track-management.md)
+- [Contributing](docs/drippy-beats/contributing.md)
 
 ---
 
@@ -212,8 +253,12 @@ For details, see [docs/logic-daw/architecture.md](docs/logic-daw/architecture.md
 - **Track colour lives on regions and clips.** The model has no track colour field, so the header colour comes from
   the track's regions and clips. An empty track keeps its colour for the current session only. New regions use the
   default colour for their track type.
-- **`X` opens the full mixer screen**, not a mixer pane at the bottom. **`P` and `E`** both toggle the same editor,
-  because openDAW has one editor area.
+- **`P` and `E`** both toggle the same editor area. Inside it, the tab bar switches between the Piano Roll and the
+  Step Sequencer.
+- **The docked mixer** uses openDAW's full-size channel strips, so on short screens the faders are compact. Make the
+  pane taller by dragging its divider.
+- **Step Sequencer:** volume and pan knobs exist only for drum pads. Mute and solo on pitched rows work through note
+  chance. There is no per-row polymeter yet.
 - **Smart Controls (`B`)** is a placeholder. For now, use the Devices panel to tweak an instrument.
 - **Caps Lock** on macOS only sends a key event when it turns on, so closing Musical Typing can take two presses.
 - **Rewind and forward** always jump one 4/4 bar.
@@ -227,15 +272,16 @@ For details, see [docs/logic-daw/architecture.md](docs/logic-daw/architecture.md
 
 1. A folder (non-summing) stack, which needs a model field and an engine-neutral grouping flag.
 2. A persistent track colour field, with new regions inheriting the track colour.
-3. A mixer pane docked at the bottom of the arrange window (`X`), and a separate step editor next to the piano roll.
-4. Smart Controls: macro knobs mapped to instrument parameters.
-5. Logic-style region and marker tools (the tool menu on `T`, marquee, scissors, glue).
-6. Track alternatives, take folders and quick swipe comping.
-7. Logic key-command presets in Preferences, with an import of Logic's `.logikcs` file.
-8. A desktop wrapper (Tauri) for an offline app.
+3. Slide/glide notes and ghost notes (other patterns shown greyed) in the piano roll.
+4. A "Drippy" starter kit: trap drums, 808s with glide, and a hi-hat roll helper in the Channel Rack.
+5. Smart Controls: macro knobs mapped to instrument parameters.
+6. Logic-style region and marker tools (the tool menu on `T`, marquee, scissors, glue).
+7. Track alternatives, take folders and quick swipe comping.
+8. Logic key-command presets in Preferences, with an import of Logic's `.logikcs` file.
+9. A desktop wrapper (Tauri) for an offline app.
 
 ## Credits
 
 - **openDAW**: André Michelle and the [openDAW contributors](https://github.com/andremichelle/openDAW/graphs/contributors).
   See [`README.openDAW.md`](README.openDAW.md) for openDAW's credits, supporters and third-party libraries.
-- **Logic-style fork**: Nicholas Kelley.
+- **Drippy Beats** (the Logic and FL workflow layer): Nicholas Kelley.

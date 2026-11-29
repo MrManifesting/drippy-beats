@@ -47,6 +47,8 @@ import {ParameterValueEditing} from "@/ui/timeline/editors/value/ParameterValueE
 import {Browser, deferNextFrame, Html, ShortcutManager} from "@opendaw/lib-dom"
 import {ContentEditorShortcuts} from "@/ui/shortcuts/ContentEditorShortcuts"
 import {RegionModifyContext} from "@/ui/timeline/editors/RegionModifyContext.ts"
+import {StepSequencer} from "@/ui/logic/step-sequencer/StepSequencer"
+import {StepSequencerModel} from "@/ui/logic/step-sequencer/StepSequencerModel"
 
 const className = Html.adoptStyleSheet(css, "ContentEditor")
 
@@ -89,11 +91,27 @@ export const ContentEditor = ({lifecycle, service}: Construct) => {
         {terminate: () => {owner = Option.None}},
         snapping.registerSignatureTrackAdapter(service.project.timelineBoxAdapter.signatureTrack)
     )
+    // Logic-style editor tabs for note content: Piano Roll | Step Sequencer (Ctrl/⌘+U)
+    const editorMode = StepSequencerModel.editorMode
+    const tab = (mode: StepSequencerModel.EditorMode, label: string): HTMLButtonElement => {
+        const button: HTMLButtonElement = <button data-editor-tab={mode}>{label}</button>
+        button.onclick = () => editorMode.setValue(mode)
+        return button
+    }
+    const editorTabs: HTMLElement = (
+        <div className="editor-tabs" data-logic="editor-tabs">
+            {tab("piano-roll", "Piano Roll")}
+            {tab("step-sequencer", "Step Seq")}
+        </div>
+    )
+    const markTabs = () => editorTabs.querySelectorAll<HTMLElement>("button").forEach(button =>
+        button.classList.toggle("active", button.dataset.editorTab === editorMode.getValue()))
     const element: HTMLElement = (
         <div className={className} tabIndex={-1}>
             <div className="generic">
                 <div className="tool">
                     <SnapSelector lifecycle={lifecycle} snapping={snapping}/>
+                    {editorTabs}
                     <FlexSpacer/>
                     <div className="menu">
                         <MenuButton root={menu.viewMenu}
@@ -142,7 +160,9 @@ export const ContentEditor = ({lifecycle, service}: Construct) => {
         </Frag>
     )
 
-    const createNoteEditor = (owner: NoteEventOwnerReader) => (
+    const createNoteEditor = (owner: NoteEventOwnerReader) => editorMode.getValue() === "step-sequencer" ? (
+        <StepSequencer lifecycle={runtime} service={service} reader={owner}/>
+    ) : (
         <NoteEditor lifecycle={runtime}
                     service={service}
                     menu={menu}
@@ -177,6 +197,10 @@ export const ContentEditor = ({lifecycle, service}: Construct) => {
 
     const updateEditor = deferNextFrame(() => editingSubject.get().match({
         some: (vertex: Vertex) => {
+            const isNotes = vertex.box instanceof NoteRegionBox || vertex.box instanceof NoteClipBox
+            editorTabs.classList.toggle("hidden", !isNotes)
+            element.classList.toggle("step-mode", isNotes && editorMode.getValue() === "step-sequencer")
+            markTabs()
             const {project: {boxAdapters, timelineBoxAdapter}} = service
             replaceChildren(contentEditor, vertex.box.accept<BoxVisitor<Element>>({
                 visitNoteClipBox: (box: NoteClipBox): Element => {
@@ -233,6 +257,8 @@ export const ContentEditor = ({lifecycle, service}: Construct) => {
         },
         none: () => {
             owner = Option.None
+            editorTabs.classList.add("hidden")
+            element.classList.remove("step-mode")
             element.classList.add("disabled")
             replaceChildren(contentEditor, (
                 <Frag>
@@ -249,6 +275,12 @@ export const ContentEditor = ({lifecycle, service}: Construct) => {
     const shortcuts = ShortcutManager.get().createContext(element, "ContentEditor")
     lifecycle.ownAll(
         updateEditor,
+        editorMode.subscribe(() => {
+            markTabs()
+            runtime.terminate()
+            keepRange = true
+            updateEditor.request()
+        }),
         editingSubject.catchupAndSubscribe(() => {
             element.classList.remove("disabled")
             keepRange = false

@@ -1,9 +1,9 @@
 # Track management
 
-The track management in Logic DAW follows Logic Pro's track model and is built on openDAW's audio units and groups.
+The track management in Drippy Beats follows Logic Pro's track model and is built on openDAW's audio units and groups.
 Every action below is **undoable** (`⌘Z`). An action that touches several tracks is a single undo step.
 
-![A summing Track Stack](../../assets/logic-daw/track-stack.png)
+![A summing Track Stack](../../assets/drippy-beats/track-stack.png)
 
 ## Selecting tracks
 

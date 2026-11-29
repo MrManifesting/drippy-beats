@@ -15,14 +15,16 @@ export const midiToHz = midi => 440 * Math.pow(2, (midi - 69) / 12)
 // Scales arrive as the project's key-track scale mask: bit n set means pitch class n is in the scale
 // (major = 2741, minor = 1453). snapMidi finds the nearest in-scale MIDI note to a float pitch.
 export const snapMidi = (midiFloat, keyRoot, scaleMask) => {
-    const nearest = Math.round(midiFloat)
-    for (let distance = 0; distance <= 6; distance++) {
-        for (const candidate of [nearest + distance, nearest - distance]) {
-            const pc = (((candidate - keyRoot) % 12) + 12) % 12
-            if (((scaleMask >> pc) & 1) === 1) {return candidate}
-        }
+    // nearest in-scale note by true distance (same search as Drip Tune's snap)
+    let best = Math.round(midiFloat), bestDistance = Infinity
+    const base = Math.floor(midiFloat) - 12
+    for (let m = base; m <= base + 24; m++) {
+        const pc = (((m - keyRoot) % 12) + 12) % 12
+        if (((scaleMask >> pc) & 1) !== 1) {continue}
+        const distance = Math.abs(m - midiFloat)
+        if (distance < bestDistance) {bestDistance = distance; best = m}
     }
-    return nearest
+    return best
 }
 
 // 16-bit PCM WAV, mono. The phone records straight to WAV (no phone-codec container), because the

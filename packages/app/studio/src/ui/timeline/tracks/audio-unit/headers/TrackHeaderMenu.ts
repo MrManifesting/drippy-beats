@@ -19,6 +19,7 @@ import {MenuCapture} from "@/ui/timeline/tracks/audio-unit/menu/capture"
 import {MenuChannelMapping} from "@/ui/timeline/tracks/audio-unit/menu/channel-mapping"
 import {GlobalShortcuts} from "@/ui/shortcuts/GlobalShortcuts"
 import {MenuItems} from "@/ui/devices/menu-items"
+import {LogicTracks} from "@/ui/logic/LogicTracks"
 
 // The unit lane and the first notes/audio track carry the unit's entries, every other track only its own.
 export const installTrackHeaderMenu = (service: StudioService,
@@ -46,6 +47,7 @@ export const installTrackHeaderMenu = (service: StudioService,
         procedure(item)
     }
     return parent.addMenuItem(
+        ...LogicTracks.menuItems(service, audioUnitBoxAdapter.box).map(unitOnly),
         ...TrackGrouping.groupingMenuItems(project, audioUnitBoxAdapter.box).map(unitOnly),
         MenuItem.default({
             label: "Enabled",
@@ -76,7 +78,7 @@ export const installTrackHeaderMenu = (service: StudioService,
         })),
         unitOnly(MenuChannelMapping.createItem(captureDevices.get(audioUnitBoxAdapter.uuid), editing, guarded)),
         MenuItem.default({
-            label: "Duplicate AudioUnit",
+            label: "Duplicate Track",
             shortcut: GlobalShortcuts["copy-device"].shortcut.format(),
             separatorBefore: true,
             hidden: !unitLevel || audioUnitBoxAdapter.isOutput,

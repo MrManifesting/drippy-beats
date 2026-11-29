@@ -1,0 +1,105 @@
+# Keyboard shortcuts
+
+Logic DAW maps Logic Pro's default key commands onto openDAW wherever the feature exists. On macOS, `Ctrl` means `⌘`
+and `Alt` means `⌥`.
+
+Shortcuts are defined in `packages/app/studio/src/ui/shortcuts/GlobalShortcuts.ts` and their handlers are registered in
+`packages/app/studio/src/service/StudioShortcutManager.ts`. You can remap any of them in **Preferences → Shortcuts**.
+Remaps are stored in `localStorage` and take precedence over the defaults.
+
+## Logic key commands
+
+| Logic command | Key | Notes |
+|---|---|---|
+| Play / Stop | `Space` | |
+| Go to Beginning | `Return` | |
+| Cycle Mode | `C` | toggles the loop area |
+| Metronome | `K` | |
+| Record | `R` | openDAW's record (count-in follows preferences) |
+| Mixer | `X` | switches between the Arrange and Mixer screens |
+| Piano Roll | `P` | opens the editor area |
+| Editors | `E` | opens the editor area |
+| Inspector | `I` | |
+| Library | `Y` | |
+| Smart Controls | `B` | placeholder message |
+| Musical Typing | `Caps Lock` | the software MIDI keyboard |
+| New Software Instrument Track | `⌥⌘N` | opens the "Add Instrument" dialog |
+| New Track With Duplicate Settings | `⌘D` | duplicates the selected tracks, including stacks |
+| Create Track Stack | `⇧⌘D` | creates a summing stack from the selection |
+| Open/Close Track Stack | `⌥⌘S` | not a Logic default; Logic has no default key for this |
+| Delete Track | `⌘⌫` | one undo step |
+| Name Track | `⇧N` | |
+| Track Color | `⌥C` | 12-colour palette |
+| Undo / Redo | `⌘Z` / `⇧⌘Z` | |
+| Mute / Solo track | `M` / `S` | |
+
+Musical Typing takes over plain letter keys while its keyboard is open. This happens through openDAW's shortcut
+context priority, as in Logic.
+
+## All global shortcuts
+
+This table is generated from `GlobalShortcuts.ts`.
+
+| Shortcut | Description | Id |
+|---|---|---|
+| `Ctrl/⌘+G` | Create a group bus from the selected tracks | `group-tracks` |
+| `Ctrl/⌘+Shift+D` | Create a track stack (summing stack / group bus) from the selected tracks (Logic: ⌘⇧D) | `create-track-stack` |
+| `Ctrl/⌘+Backspace/Delete` | Delete the selected tracks (Logic: ⌘⌫) | `delete-track` |
+| `Shift+N` | Rename the selected track (Logic: ⇧N) | `rename-track` |
+| `Alt/⌥+C` | Open the track color palette (Logic: ⌥C) | `track-color` |
+| `Ctrl/⌘+Alt/⌥+S` | Open or close the selected track stack | `toggle-track-stack` |
+| `Ctrl/⌘+Shift+G` | Remove the selected group buses (keep tracks) | `ungroup-tracks` |
+| `Ctrl/⌘+Z` | Undo last action | `project-undo` |
+| `Ctrl/⌘+Shift+Z` | Redo last action | `project-redo` |
+| `Ctrl/⌘+O` | Open project from local storage | `project-open` |
+| `Ctrl/⌘+S` | Save project to local storage | `project-save` |
+| `Ctrl/⌘+Shift+S` | Save project as new file | `project-save-as` |
+| `Space` | Start or pause playback | `toggle-playback` |
+| `.` | Stop playback | `stop-playback` |
+| `Return` | Go to the beginning of the project (Logic: Return) | `go-to-start` |
+| `R` | Start recording | `start-recording` |
+| `Ctrl/⌘+R` | Restart recording (deletes recordings and starts over) | `restart-recording` |
+| `Shift+R` | Start recording without count-in | `start-recording-direct` |
+| `CapsLock` | Show or hide Musical Typing (Logic: Caps Lock) | `toggle-software-keyboard` |
+| `Shift+D` | Show or hide device panel | `toggle-device-panel` |
+| `E` | Show or hide the editor (Logic: E) | `toggle-content-editor-panel` |
+| `Y` | Show or hide the library (Logic: Y) | `toggle-browser-panel` |
+| `I` | Show or hide the inspector (Logic: I) | `toggle-inspector-panel` |
+| `P` | Show or hide the piano roll (Logic: P) | `toggle-piano-roll` |
+| `X` | Show or hide the mixer (Logic: X) | `toggle-mixer` |
+| `B` | Show or hide Smart Controls (Logic: B, placeholder) | `toggle-smart-controls` |
+| `Ctrl/⌘+Alt/⌥+N` | New software instrument track (Logic: ⌥⌘N) | `new-track` |
+| `Shift+T` | Show or hide tempo track | `toggle-tempo-track` |
+| `Shift+M` | Show or hide markers track | `toggle-markers-track` |
+| `Shift+S` | Show or hide signature track | `toggle-signature-track` |
+| `Shift+K` | Show or hide key track | `toggle-key-track` |
+| `Shift+C` | Show or hide chord track | `toggle-chord-track` |
+| `Shift+G` | Show or hide clips | `toggle-clips` |
+| `Shift+F` | Toggle follow playhead | `toggle-follow-cursor` |
+| `K` | Toggle metronome (Logic: K) | `toggle-metronome` |
+| `C` | Toggle cycle mode (Logic: C) | `toggle-loop` |
+| `M` | Toggle mute of the edited audio unit | `toggle-mute` |
+| `S` | Toggle solo of the edited audio unit | `toggle-solo` |
+| `Shift+I` | Add an instrument track | `add-instrument` |
+| `Shift+A` | Add an audio track | `add-audio-track` |
+| `Ctrl/⌘+D` | Duplicate the selected tracks (Logic: ⌘D) | `copy-device` |
+| `Tab` | Switch to next screen | `workspace-next-screen` |
+| `Shift+Tab` | Switch to previous screen | `workspace-prev-screen` |
+| `Shift+0` | Go to dashboard | `workspace-screen-dashboard` |
+| `Shift+1` | Go to arrangement view | `workspace-screen-default` |
+| `Shift+2` | Go to mixer view | `workspace-screen-mixer` |
+| `Shift+3` | Go to modulation view | `workspace-screen-modulation` |
+| `Shift+4` | Go to piano roll | `workspace-screen-piano` |
+| `Shift+5` | Go to project settings | `workspace-screen-project` |
+| `Shift+6` | Go to shader visualizer | `workspace-screen-shadertoy` |
+| `Shift+7` | Go to tap tempo | `workspace-screen-tap` |
+| `Ctrl/⌘+Shift+M` | Commit captured MIDI notes | `capture-midi` |
+| `Ctrl/⌘+,` | Open preferences | `show-preferences` |
+| `Shift+Return` | Open or close the spotlight | `open-spotlight` |
+| `Ctrl/⌘+F` | Open or close the spotlight | `open-spotlight-alt` |
+| `Alt/⌥+Shift+M` | Mute or unmute the microphone in a room call | `call-toggle-mic` |
+| `Alt/⌥+Shift+V` | Turn the camera on or off in a room call | `call-toggle-camera` |
+| `Alt/⌥+Shift+H` | Raise or lower your hand in a room call | `call-toggle-hand` |
+
+Panels have their own contexts as well (note editor, regions, device panel, software MIDI keyboard). See
+`packages/app/studio/src/ui/shortcuts/*.ts`.

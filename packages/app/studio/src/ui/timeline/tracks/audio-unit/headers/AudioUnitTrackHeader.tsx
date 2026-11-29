@@ -20,6 +20,7 @@ import {DragAndDrop} from "@/ui/DragAndDrop"
 import {AnyDragData} from "@/ui/AnyDragData"
 import {createHoverEditSwitch, isDeviceDrag} from "./HoverEditSwitch"
 import {SpotlightCreate} from "@/ui/spotlight/SpotlightCreate"
+import {LogicTracks} from "@/ui/logic/LogicTracks"
 
 type Construct = {
     lifecycle: Lifecycle
@@ -91,6 +92,9 @@ export const AudioUnitTrackHeader = ({lifecycle, service, trackManager, trackBox
         </div>
     )
     TrackGrouping.installTrackSelection(lifecycle, project, element, audioUnitBoxAdapter.box, populateMenu)
+    LogicTracks.decorateHeader(lifecycle, project, element, nameLabel, audioUnitBoxAdapter.box,
+        () => unitHead.getValue() && trackBoxAdapter.type !== TrackType.Value)
+    nameLabel.title = "Double-click to rename"
     const audioUnitEditing = project.userEditingManager.audioUnit
     const hoverSwitch = createHoverEditSwitch(lifecycle, project, audioUnitBoxAdapter)
     const dragLifecycle = lifecycle.own(new Terminator())
@@ -126,6 +130,8 @@ export const AudioUnitTrackHeader = ({lifecycle, service, trackManager, trackBox
         }),
         Events.subscribe(element, "keydown", (event) => {
             if (!Keyboard.isDelete(event)) {return}
+            // ⌘⌫ / Ctrl+⌫ is the global Logic "Delete Track" shortcut
+            if (event.ctrlKey || event.metaKey) {return}
             if (TrackGrouping.deleteSelectedTracks(project, audioUnitBoxAdapter.box)) {return}
             // Deleting the LAST content track keeps the unit: its synthetic lane takes over (deleting the
             // unit itself is the synthetic lane's / menu's job).

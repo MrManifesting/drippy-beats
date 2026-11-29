@@ -15,13 +15,14 @@ component
   pointer-events: all
   // Logic Pro 11 track header: a soft vertical gradient with a hairline between tracks
   background: linear-gradient(hsl(0, 0%, 21%), hsl(0, 0%, 18%))
-  box-shadow: inset 0 -1px 0 rgba(black, 0.55), inset 0 1px 0 rgba(white, 0.04)
+  // Logic-style colour bar on the left edge (colour set per unit by LogicTracks.decorateHeader)
+  box-shadow: inset 4px 0 0 var(--logic-track-color, transparent), inset 0 -1px 0 rgba(black, 0.55), inset 0 1px 0 rgba(white, 0.04)
 
   // selected (edited) track: lighter grey plus the track colour as a left edge, like Logic's selection
   .editing &
     color: var(--color-bright)
     background: linear-gradient(hsl(0, 0%, 31%), hsl(0, 0%, 27%))
-    box-shadow: inset 3px 0 0 var(--color), inset 0 -1px 0 rgba(black, 0.55)
+    box-shadow: inset 4px 0 0 var(--logic-track-color, var(--color)), inset 0 -1px 0 rgba(black, 0.55)
 
   &.accept-drop
     background-color: rgba(white, 0.04)
@@ -108,6 +109,20 @@ component
 
     > h5.device-name
       color: var(--color-gray) !important
+
+      // Logic shows a track number in front of the name
+      &[data-logic-track-number]::before
+        content: attr(data-logic-track-number)
+        display: inline-block
+        min-width: 1.6em
+        margin-right: 0.35em
+        color: var(--color-shadow)
+        font-variant-numeric: tabular-nums
+
+  &.logic-unit-head > div.labels > h5.device-name
+    font-size: 0.7em
+    font-weight: 500
+    color: var(--color-bright) !important
 
     > h5.control-label
       padding-left: 1.2em

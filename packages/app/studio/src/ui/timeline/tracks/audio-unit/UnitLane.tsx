@@ -28,6 +28,7 @@ import {
 import {CollapseAutomationButton} from "@/ui/timeline/tracks/audio-unit/headers/CollapseAutomationButton.tsx"
 import {installTrackHeaderMenu} from "@/ui/timeline/tracks/audio-unit/headers/TrackHeaderMenu.ts"
 import {TrackIcon} from "@/ui/timeline/tracks/audio-unit/headers/TrackIcon.tsx"
+import {LogicTracks} from "@/ui/logic/LogicTracks"
 
 
 type Construct = {
@@ -90,8 +91,12 @@ export const UnitLane = ({lifecycle, service, trackManager, audioUnitBoxAdapter}
             })
         )
     }
+    if (!AudioUnitGroups.isGroup(audioUnitBoxAdapter.box) && !audioUnitBoxAdapter.isOutput) {
+        lifecycle.own(Events.subscribeDblDwn(nameLabel, () => LogicTracks.rename(project, audioUnitBoxAdapter.box)))
+        nameLabel.title = "Double-click to rename"
+    }
     iconHost.title = "Drag to move this track"
-    nameLabel.title = AudioUnitGroups.isGroup(audioUnitBoxAdapter.box) ? "Double-click to rename; drag to move this group bus" : ""
+    if (AudioUnitGroups.isGroup(audioUnitBoxAdapter.box)) {nameLabel.title = "Double-click to rename; drag to move this track stack"}
     const header: HTMLElement = (
         <div className={Html.buildClassList(TrackHeaderClassName, "is-primary")} tabindex={-1}>
             {iconHost}
@@ -116,6 +121,7 @@ export const UnitLane = ({lifecycle, service, trackManager, audioUnitBoxAdapter}
             </MenuButton>
         </div>
     )
+    LogicTracks.decorateHeader(lifecycle, project, header, nameLabel, audioUnitBoxAdapter.box, () => true)
     const regionArea: HTMLElement = AudioUnitGroups.isGroup(audioUnitBoxAdapter.box)
         ? GroupOverview({lifecycle, service, unit: audioUnitBoxAdapter.box})
         : <div className={Html.buildClassList(RegionLaneClassName, "deactive")}/>
@@ -205,6 +211,7 @@ export const UnitLane = ({lifecycle, service, trackManager, audioUnitBoxAdapter}
         }),
         Events.subscribe(header, "keydown", (event) => {
             if (!Keyboard.isDelete(event)) {return}
+            if (event.ctrlKey || event.metaKey) {return} // ⌘⌫ is the global "Delete Track"
             // The output unit is mandatory: never delete it (the engine rejects the transaction and desyncs).
             if (audioUnitBoxAdapter.isOutput) {return}
             if (TrackGrouping.deleteSelectedTracks(project, audioUnitBoxAdapter.box)) {return}

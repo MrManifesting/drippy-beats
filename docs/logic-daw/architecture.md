@@ -1,0 +1,67 @@
+# Architecture overview
+
+Logic DAW is openDAW with an extra UI layer. To understand the fork, first understand how openDAW is layered.
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│ app/studio (UI)  ← Logic skin, Inspector, Library, tracks    │   TypeScript, custom JSX → real DOM
+├──────────────────────────────────────────────────────────────┤
+│ studio/core      Project, Engine facade, editing/undo, API   │
+│ studio/adapters  typed views over boxes (units, tracks, …)   │
+│ studio/boxes     generated data model (from forge-boxes)     │
+├──────────────────────────────────────────────────────────────┤
+│ studio/core-processors / core-workers  AudioWorklet glue     │
+│ studio/core-wasm  Rust → WebAssembly DSP engine              │   ← untouched by this fork
+└──────────────────────────────────────────────────────────────┘
+        lib/*  std, dom, jsx, box (object graph), dsp, midi, runtime
+```
+
+## Key concepts
+
+- **Boxes and the box graph.** A project is a graph of typed *boxes* (`AudioUnitBox`, `TrackBox`, `NoteRegionBox`, …)
+  that are linked by pointers. The schemas live in `studio/forge-boxes`, and the classes are generated into
+  `studio/boxes`. The engine observes this graph, so editing the model is how the UI drives audio.
+- **Adapters** (`studio/adapters`) wrap boxes with typed, observable APIs. Examples are `AudioUnitBoxAdapter`,
+  `TrackBoxAdapter` and region adapters.
+- **Editing.** Every change goes through `project.editing.modify(() => …)`. One `modify` call is one undo step. The
+  fork relies on this for its single-step undo of deletes and colour changes.
+- **Audio units** are channels: an instrument, an audio track, an aux bus, a group bus or the Output. Each one has
+  *tracks* (lanes) holding regions and clips. **Groups** (`project.grouping`) route child units into a group bus. A
+  Logic summing stack is the same thing.
+- **The workspace** (`app/studio/src/ui/workspace`) arranges panels per screen ("default"/arrange, "mixer", …).
+  `PanelType`, `Default.ts` and `PanelFactory.tsx` define which panels exist and where they go.
+- **Shortcuts** are `ShortcutValidator` definitions (`ui/shortcuts`). They are registered by context with priority in
+  `StudioShortcutManager`.
+- **Styles.** Each component imports its `.sass?inline`. `Html.adoptStyleSheet(css, "Name")` scopes the sheet to a
+  generated class, and in sass `component` refers to the component's root element. Theme colours are CSS variables
+  (`--color-*`) written by `initializeColors` from `studio/enums/src/Colors.ts`.
+
+## What this fork changes
+
+All changes are in the UI layer or in UI-facing enums. There are **no changes** to `core-wasm`, `core-processors`,
+`core-workers` or the box schemas.
+
+| Area | Files |
+|---|---|
+| Theme | `studio/enums/src/Colors.ts` (new `logic` scheme, now the default), `app/studio/src/main.sass` (font), `ui/pages/PreferencesPageLabels.ts`, `studio/adapters/src/factories/ColorCodes.ts` (green MIDI regions) |
+| Control bar and LCD | `ui/header/Header.tsx`, `Header.sass`, `UnitDisplay.sass`, `TimeStateDisplay.sass`, `MusicalUnitDisplay.tsx` |
+| Panels | `ui/workspace/PanelType.ts`, `Default.ts`, `PanelFactory.tsx` (Inspector panel; Browser renamed to Library) |
+| Inspector | `ui/logic/LogicInspector.tsx/.sass` |
+| Library | `ui/logic/LogicLibrary.tsx/.sass`, `ui/browse/BrowserPanel.tsx`, `BrowseScope.tsx`, `service/StudioService.ts` (default tab) |
+| View toggles | `ui/logic/LogicViews.ts`, `ui/logic/LogicControls.tsx` |
+| Shortcuts | `ui/shortcuts/GlobalShortcuts.ts`, `service/StudioShortcutManager.ts`, `lib/dom/src/shortcut-manager.ts` (falls back to the physical key code so ⌥ combinations work on macOS) |
+| Track management | `ui/logic/LogicTracks.ts`, `ui/timeline/tracks/audio-unit/headers/AudioUnitTrackHeader.tsx`, `headers/TrackHeader.sass`, `headers/TrackHeaderMenu.ts`, `UnitLane.tsx`, `TrackGrouping.ts` (menu label) |
+| Docs | `README.md`, `README.openDAW.md` (the original), `docs/logic-daw/*` |
+
+### How the Logic features map onto openDAW
+
+| Logic | openDAW mechanism used |
+|---|---|
+| Inspector channel strip | the existing `ChannelStrip` component, hosted in a subgrid |
+| Region inspector | `project.regionSelection`, region boxes, `signatureTrack.toParts` for bar/beat positions |
+| Library patches | `DeviceCatalog.entriesFor(slot, sources)` plus `DeviceAudition.pick/approve` (the same pipeline as the Add/Replace Instrument dialog) |
+| Track Stack (summing) | `project.grouping.create/move/ungroup`, with collapse state in `userEditingManager.viewStates.groupCollapsed` |
+| Rename track | `AudioUnitBoxAdapter.input.label` |
+| Track colour | the `hue` field of every region and clip on the unit |
+| Duplicate track | `project.grouping.duplicate` |
+| Delete track | `project.api.deleteAudioUnit` for each selected root, inside one `modify` |

@@ -1,275 +1,241 @@
-<p align="center">
-  <img src="https://raw.githubusercontent.com/andremichelle/openDAW/refs/heads/main/packages/app/studio/public/favicon.svg" height="120"/>
-  <h1 align="center">openDAW</h1>
-</p>
+# Logic DAW: a Logic Pro-style fork of openDAW
 
-<p align="center">
-<a href="https://www.gnu.org/licenses/agpl-3.0.html" rel="nofollow"><img src="https://img.shields.io/badge/license-AGPLv3-blue.svg" alt="License: AGPLv3"></a>
-<a href="https://discord.gg/ZRm8du7vn4" rel="nofollow"><img src="https://img.shields.io/discord/1241019312328675399?label=Discord&logo=discord&logoColor=white" alt="discord server"></a>
-<a href="https://github.com/andremichelle/opendaw" rel="nofollow"><img src="https://img.shields.io/github/stars/andremichelle/opendaw" alt="stars"></a>
-</p>
+**Logic DAW** is a browser-based digital audio workstation that looks and works like Apple Logic Pro 11. It is a fork of
+[openDAW](https://github.com/andremichelle/openDAW) by André Michelle and the openDAW contributors. All of the audio
+engine, devices, file formats and most of the studio UI come from openDAW. This fork adds a **Logic Pro skin and
+workflow layer** on top: the colour scheme, the control bar and LCD, the Inspector, the Library, Logic key commands and
+Logic-style track management.
 
-**openDAW** is a next-generation web-based Digital Audio Workstation (DAW) designed to **democratize** music production
-and to **resurface the process of making music** by making **high-quality** creation tools accessible to everyone, with
-a strong focus on **education** and data-privacy.
+> **Attribution.** This is a modified version of openDAW (upstream commit `9be7212`, 25 Nov 2026).
+> openDAW is © André Michelle and contributors and is licensed under the GNU AGPL v3 or later.
+> The original openDAW README is kept unchanged in [`README.openDAW.md`](README.openDAW.md), and the original
+> [`LICENSE`](LICENSE) and the third-party notices in [`licenses/`](licenses) are unchanged.
+> "Logic Pro" is a trademark of Apple Inc. This project is not affiliated with or endorsed by Apple or by openDAW.
 
-Subscribe to our [Newsletter](https://buttondown.com/opendaw) for regular updates.
-
-How do we use AI, and why will openDAW never generate your music? [opendaw.studio/manuals/ai](https://opendaw.studio/manuals/ai) gives the honest answer.
-
-New to the codebase? [introduction.md](introduction.md) maps every component of this repository and how they depend on
-each other.
-
-<p align="center">
-<img src="https://raw.githubusercontent.com/andremichelle/openDAW/main/assets/studio-teaser.png"/>
-</p>
+<p align="center"><img src="assets/logic-daw/arrange.png" width="900" alt="Logic DAW arrange window"/></p>
 
 ---
-
-## Open-Source
-
-We are committed to transparency and community-driven development.
-
-The source code for openDAW is available under **AGPL v3 (or later)**
-
-### Built on Trust and Transparency
-
-**openDAW stands for radical simplicity and respect.**
-
-- **No SignUp**
-- **No Tracking**
-- **No Cookie Banners**
-- **No User Profiling**
-- **No Terms & Conditions**
-- **No Ads**
-- **No Paywalls**
-- **No Data Mining**
-
----
-
-## Looking for Contributors
-
-We welcome contributions that follow the existing style and conventions of the project. AI-assisted code is fine, but
-every contributor must **understand every line of code they submit**. If you use AI tools, please document your process
-in [`/plans`](https://github.com/andremichelle/openDAW/tree/main/plans). Keep pull requests small and focused. Large
-PRs will not be reviewed. Split big contributions into smaller commits that add requirements gradually and maintain
-operations of the app.
-
-If you are interested in helping, here are areas where we need support:
-
-1. **Offline App** — e.g. wrapping openDAW with [Tauri](https://tauri.app/) for a native desktop experience
-2. **PWA** — turning openDAW into a fully installable Progressive Web App with offline support
-3. **Timeline Track Management** — design and UX help for track layout, ordering, grouping, and interaction
-
-We always appreciate help on open issues: https://github.com/andremichelle/openDAW/issues
-
-To discuss contributions, book a call: https://calendly.com/andremichelle/opendaw-on-tour
-
----
-
-## Huge Shoutout To The Incredible openDAW Community!
-
-To everyone who has contributed feedback, reported bugs, suggested improvements, or helped spread the word — thank you!
-Your support is shaping openDAW into something truly powerful!
-
-Thank
-you [@ccswdavidson](https://github.com/ccswdavidson), [@Chaosmeister](https://github.com/Chaosmeister), [@jeffreylouden](https://github.com/jeffreylouden), [@solsos](https://github.com/solsos), [@TheRealSyler](https://github.com/TheRealSyler), [@Trinitou](https://github.com/Trinitou),
-and [@xnstad](https://github.com/xnstad) for testing the repositories and identifying issues during the installation of
-openDAW!
-
-Special shout-out to the biggest bug
-hunters: [kanaris](https://kanaris.net/), [@Chaosmeister](https://github.com/Chaosmeister)
-and [BeatMax Prediction](https://linktr.ee/beatmax_prediction). Your relentless attention to detail made a huge
-difference!
-
-Huge thanks to our [ambassadors](https://opendaw.org/ambassadors), whose dedication and outreach amplify our mission!
-
-## And big hugs to all our supporters!
-
-### openDAW Visionary — $25.00
-
-Stephen Tai, Pathfinder, One Sound Every Day (santino), kanaris, Oli Larkin, [@Robert Anthony](https://github.com/RobertAnthonyDevelopment)
-
-### openDAW Supporter — $5.00
-
-Cal Lycus, Jetdarc, Truls Enstad, Polarity, Ynot Etluhcs, Mats Gisselson, Ola, SKYENCE, BeatMax_Prediction, Kim T,
-Nyenoidz, Steve Meiers, 4ohm, Yito, Shawn Lukas, Tommes, David Thompson, Harry Gillich, OxVolt, Wojciech Miłkowski,
-skyboundzoo, JHINZ, Mark Dammer, fork-kun, Martin Eigel
-
----
-
-### openDAW Devices
-
-#### Stock Plugins
-
-* Apparat (programmable instrument scripted in JavaScript)
-* Arpeggio (plays the notes of a chord one after another)
-* Autotune (real-time monophonic pitch correction)
-* Composite (layers several instruments under one set of notes, each with its own effect chains and strip)
-* Convolver (zero-latency partitioned convolution with impulse-response samples)
-* Crusher (degenerates audio signal)
-* Cubed (monophonic acid bass synthesizer driven by its own step sequencer)
-* Dattorro Reverb (dense algorithmic reverb based on Dattorro's design)
-* Delay (stereo delay with cross and filter options)
-* Fold (waveform folding algorithm with oversampling)
-* Free Reverb (FreeVerb variation)
-* Frequency Split (splits the signal into frequency bands, each with its own effect chain)
-* FX Composite (runs several effect chains in parallel and mixes them with dry/wet)
-* Gate (noise gate with sidechain support)
-* Maximizer (brickwall limiter with automatic makeup gain)
-* MIDI Output (sends MIDI messages to other devices)
-* Nano (nano sampler for a single audio file)
-* Neon (phase-distortion synthesizer)
-* Pitch (offsets midi note pitches)
-* Playfield (sample drum computer with individual effect chains)
-* Revamp (graphical equalizer with spectrum analyser)
-* Soundfont (soundfont player)
-* Spielwerk (programmable MIDI effect scripted in JavaScript)
-* Stereo Split (processes the left and right channels through separate effect chains)
-* Stereo Tool (volume, panning and invert the stereo signal)
-* Tape (playback device for audio regions and clips)
-* Tidal (shapes rhythm and space through volume and pan)
-* Tone3000 (amplifier and effects modeling via Neural Amp Modeler)
-* Vaporisateur (subtractive synth with classical waveforms)
-* Velocity (manipulates velocities of incoming notes)
-* Vocoder (analysis/synthesis vocoder)
-* Waveshaper (nonlinear waveshaping distortion)
-* Werkstatt (programmable audio effect scripted in JavaScript)
-* Zeitgeist (transforms time)
-
-#### Ported Plugins (Excluded in commercial license)
-
-* [Compressor](https://github.com/p-hlp/CTAGDRC) (CTAG Dynamic Range Compressor)
-* [Mastering](https://github.com/sergree/matchering) (Matchering by Sergree, GPL-3.0, studio only, not part of the SDK)
-
-### WebCLAP
-
-openDAW hosts [WebCLAP](https://github.com/free-audio/web-clap) plugins, CLAP plugins compiled to WebAssembly, as
-instruments and audio effects. Their original interfaces open in floating windows, all parameters can be automated, and
-the plugins travel with the project into bundles, cloud backups and Live Rooms. Pick a plugin from the openDAW cloud or
-import your own `.wclap` bundle.
-
-<p align="center">
-<img src="https://raw.githubusercontent.com/andremichelle/openDAW/main/assets/webclap.png"/>
-</p>
-
-#### Available in the openDAW cloud
-
-* [Basics] Analyser, Chorus, Crunch, Frequency Shifter, Limiter, Reverb (Signalsmith Audio)
-* coopiano (Peter Cooper)
-* Droplets (aquanode)
-* MNO (Charlie Culbert)
-* OB-Xf (Surge Synth Team)
-* Odin2 (TheWaveWarden)
-* OpenSpatialDelay (Spatial Media Lab)
-* oXygen (Wamphyre)
-* Polarity-SC-Dark (Polarity-Music)
-* Pro54 (Cmajor)
-* RipplerX (Tilr)
-* Six Sines (BaconPaul)
-* Slide (Charlie Culbert)
-* Surge XT (Surge Synth Team)
-* Tapa (Charlie Culbert)
-* TapElectric (aquanode)
-
-### Repositories
-
-* [openDAW](https://github.com/andremichelle/opendaw)
-* [openDAW-headless (SDK)](https://github.com/andremichelle/opendaw-headless)
-* [openDAW-headless @naomiaro](https://github.com/naomiaro/opendaw-test) (openDAW-headless fork with more docs and
-  examples)
-
-### Prepare, Clone, Installation, and Run
-
-openDAW tries to avoid external libraries and frameworks. The following is a list of the external libraries we currently
-use in the web studio:
-
-* [jszip](https://www.npmjs.com/package/jszip) (for openDAW project bundle file)
-* [markdown-it](https://www.npmjs.com/package/markdown-it) + [markdown-it-table](https://www.npmjs.com/package/markdown-it-table) (
-  for help pages)
-* [d3-force](https://d3js.org/d3-force) (for graph debugging)
-* [soundfont2](https://github.com/Mrtenz/soundfont2) (for soundfont loading)
-* [zod](https://zod.dev) (schema validation)
-* [ffmpeg](https://github.com/ffmpegwasm/ffmpeg.wasm) (decoding/encoding)
-
-Before starting, ensure you have the following installed on your system:
-
-- [Git](https://git-scm.com/) is required for cloning the repository and managing submodules.
-- [mkcert](https://github.com/FiloSottile/mkcert#installation) is required to create a certificate for developing with
-  https protocol.
-- [Node.js](nodejs.org) version **>= 23**. This is necessary for running the development server and installing
-  dependencies.
-- [Sass](https://sass-lang.com/) While Sass is handled internally during the development process, you will need to
-  ensure you have the
-  binaries available in your environment if used outside the build system.
-- [TypeScript](https://www.typescriptlang.org/)
-- [OpenSSL](https://openssl-library.org/) For generating local development certificates (), OpenSSL needs to be
-  installed on
-  your system. Most Linux/macOS systems have OpenSSL pre-installed.
-- [Rust](https://www.rust-lang.org/tools/install) (via `rustup`, **>= 1.82**) is required to build the WASM
-  audio engine (`@opendaw/studio-core-wasm`). Without it, `npm run build` / `npm run dev:studio` fails to
-  resolve that package (a Vite pre-transform error), because `packages/studio/core-wasm/dist` never gets built.
-  You need:
-    - the `wasm32-unknown-unknown` target — `rustup target add wasm32-unknown-unknown`
-    - a **nightly** toolchain with the `rust-src` component (the device crates build with `-Zbuild-std=core`) —
-      `rustup toolchain install nightly && rustup component add rust-src --toolchain nightly`
-- [binaryen](https://github.com/WebAssembly/binaryen) *(optional)* provides `wasm-opt`, used to size-optimise
-  the WASM modules (`brew install binaryen`, or `apt install binaryen`). If it is missing, the build still
-  succeeds and ships unoptimised modules.
-
-### Clone
-
-`git clone https://github.com/andremichelle/opendaw.git && cd opendaw`
-
-### Installation
-
-* `npm run cert` (only for the very first time)
-* `npm run clean` (to revert to clean slate, removes all `node_modules` and `dist` folders)
-* `npm install` (for the first time and after `npm run clean`)
-* `npm run build` (for the first time and after `npm run clean`)
-* `npm run dev:studio` | `npm run dev:headless` (start dev server)
-* Navigate to https://localhost:8080 (port is important > cors sample api)
-
-[![Custom Caption: Watch the Demo](https://img.youtube.com/vi/VPTXeJY6Eaw/0.jpg)](https://www.youtube.com/watch?v=VPTXeJY6Eaw)
-
-Watch Polarity's Video *"there's a new FREE DAW in town"*
-
-## Links
-
-* [opendaw.studio (prototype)](https://opendaw.studio)
-* [opendaw.org (website)](https://opendaw.org)
-* [openDAW on Discord](https://discord.opendaw.studio)
-* [openDAW SDK](https://www.npmjs.com/org/opendaw)
-* [LinkedIn](https://www.linkedin.com/company/opendaw-org/)
-* [Instagram](https://www.instagram.com/opendaw.studio)
-
-## Contributions
-
-### Icons
-
-* "Wave" by Gregor Cresnar
-  from [Noun Project](https://thenounproject.com/icon/wave-6250020/) (CC BY 3.0)
-* "Compress" by Gregor Cresnar
-  from [Noun Project](https://thenounproject.com/browse/icons/term/compress/) (CC BY 3.0)
-* "Waveforms" by [Austin Andrews](https://github.com/Templarian/MaterialDesign)
-* "futurism" by Martin Königsmann from [Noun Project](https://thenounproject.com/icon/futurism-4565401/)
-* "tape reel" by Evgeny Filatov from [thenounproject](https://thenounproject.com/icon/tape-reel-2216293/)
-
-## Dual-Licensing Model
-
-openDAW is available **under two alternative license terms**:
-
-| Option                    | When to choose it                                                                                                    | Obligations                                                                                                                                                                                                                                                       |
-|---------------------------|----------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **A. AGPL v3 (or later)** | You are happy for the entire work that includes openDAW to be released under AGPL-compatible open-source terms.      | – Must distribute complete corresponding source code under AGPL.<br>– Must keep copyright & licence notices.<br>– Applies both to distribution **and** to public use via network/SaaS (§13).<br>– May run openDAW privately in any software, open or closed (§0). |
-| **B. Commercial Licence** | You wish to incorporate openDAW into **closed-source** or otherwise licence-incompatible software or SaaS offerings. | – Pay the agreed fee.<br>– No copyleft requirement for your own source code.<br>– Other terms as per the signed agreement.                                                                                                                                        |
-
-> **How to obtain the Commercial License**  
-> Email `andre.michelle@opendaw.org` with your company name, product description, and expected distribution volume.
-
-If you redistribute or run modified versions of openDAW for public use **without** a commercial license, the AGPL v3
-terms apply automatically.
 
 ## License
 
-[AGPL v3 (or later)](https://www.gnu.org/licenses/agpl-3.0.txt) © 2025 André Michelle
+This project is licensed under the **GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later)**, the same as
+openDAW. See [`LICENSE`](LICENSE).
+
+The AGPL means:
+
+- You may use, study, modify and share this code.
+- If you distribute it, **or let people use a modified version over a network** (for example by hosting it on a
+  website), you must offer them the complete corresponding source code under the same license.
+- Modified files must keep their copyright notices. Changes made in this fork are listed in
+  [docs/logic-daw/architecture.md](docs/logic-daw/architecture.md#what-this-fork-changes).
+
+Some ported plugins (Compressor, Mastering) carry their own licenses. See `licenses/` and `README.openDAW.md`.
+
+---
+
+## Features
+
+All openDAW features are kept. These include:
+
+- About 35 stock instruments and effects (Vaporisateur, Playfield, Nano, Soundfont, Revamp and others).
+- WebCLAP plugin hosting.
+- A piano roll and audio, automation and clip editing.
+- Recording.
+- Offline mixdown and stem export.
+- Live collaboration rooms and the openDAW project format.
+
+This fork adds the following.
+
+### Logic Pro skin
+- **Logic Pro 11 dark theme.** The neutral greys of the new `logic` colour scheme (now the default, and selectable
+  in Preferences), an SF Pro / Helvetica font stack, green MIDI regions, and Logic-style track headers.
+- **Control bar.** View buttons (Library, Inspector, Smart Controls, Mixer, Editors), the transport (rewind, forward,
+  go to start, stop, play, record, cycle), and a central **LCD** showing `bar.beat.div.tick`, `hr:min:sec:frame.sub`,
+  tempo, time signature, shuffle and key. Next to it are the metronome and Musical Typing buttons.
+- **Inspector** (`I`). Shows the selected region's type, position, length, loop, mute and colour. Below that are two
+  channel strips: the selected track and the Output. Each strip has its setting, instrument slot, Audio FX inserts
+  (each with an on/off toggle), fader, pan and sends.
+- **Library** (`Y`). Instruments, Patches (stock and user presets) and Soundfonts for the selected track. Click an entry
+  to load it, and use undo to revert. The Samples and Soundfonts browsers from openDAW are also there.
+
+### Track management (Logic style)
+- **Track Stacks.** Summing stacks (openDAW group buses) that sum their child tracks. Fold them open or closed with the
+  disclosure triangle or `Ctrl+Alt+S`.
+- **Multi-select.** Click, Shift-click for a range, and ⌘/Ctrl-click to add or remove one track.
+- **Drag to reorder.** Drag a track by its icon. You can also drag tracks into or out of a stack.
+- **Rename** with a double-click on the name or `⇧N`.
+- **Duplicate** with `⌘D`, **delete** with `⌘⌫` (one undo step), and **track colours** with `⌥C` (Logic's 12-colour
+  palette).
+- **Cleaner headers.** A colour bar on the left edge, Logic-style track numbers, and a bolder track name.
+
+See [docs/logic-daw/track-management.md](docs/logic-daw/track-management.md).
+
+### Keyboard shortcuts (Logic key commands)
+
+On macOS, `Ctrl` in openDAW shortcuts means `⌘`, and `Alt` means `⌥`.
+
+| Key | Action |
+|---|---|
+| `Space` | Play / stop |
+| `Return` | Go to start |
+| `C` | Cycle on/off |
+| `K` | Metronome on/off |
+| `R` | Record |
+| `X` | Mixer |
+| `P` | Piano roll |
+| `E` | Editor |
+| `I` | Inspector |
+| `Y` | Library |
+| `B` | Smart Controls (placeholder) |
+| `Caps Lock` | Musical Typing |
+| `⌥⌘N` / `Ctrl+Alt+N` | New software instrument track |
+| `⌘D` / `Ctrl+D` | Duplicate selected tracks |
+| `⌘⇧D` / `Ctrl+Shift+D` | Create Track Stack from the selection |
+| `⌘⌥S` / `Ctrl+Alt+S` | Open or close the selected Track Stack |
+| `⌘⌫` / `Ctrl+Backspace` | Delete selected tracks |
+| `⇧N` | Rename track |
+| `⌥C` | Track colour palette |
+| `⌘Z` / `⇧⌘Z` | Undo / redo |
+| `M` / `S` | Mute / solo |
+
+For the full list, see [docs/logic-daw/keyboard-shortcuts.md](docs/logic-daw/keyboard-shortcuts.md). You can change
+any of these in **Preferences → Shortcuts**.
+
+---
+
+## Requirements
+
+| Tool | Version | Why |
+|---|---|---|
+| [Node.js](https://nodejs.org) | **≥ 23** (tested with 24.22) | build tooling, Vite dev server |
+| npm | ≥ 10 (tested with 11.21) | workspaces |
+| [Rust](https://rustup.rs) | stable + nightly (tested with 1.100) | the audio engine in `packages/studio/core-wasm` |
+| Rust target | `wasm32-unknown-unknown`, plus `rust-src` for nightly | WASM build |
+| Git | any recent version | |
+| mkcert *or* openssl | | the local HTTPS certificate |
+| A Chromium-based browser or Firefox | recent | AudioWorklet, SharedArrayBuffer, File System Access |
+
+Install the Rust toolchain:
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+. ~/.cargo/env
+rustup toolchain install nightly
+rustup target add wasm32-unknown-unknown
+rustup target add wasm32-unknown-unknown --toolchain nightly
+rustup component add rust-src --toolchain nightly
+```
+
+## Install, build and run
+
+```bash
+git clone <this-repo-url> logic-daw && cd logic-daw
+npm install
+
+# HTTPS certificate for https://localhost:8080 (see the note below)
+npm run cert            # needs mkcert
+# or, without mkcert:
+mkdir -p certs && openssl req -x509 -newkey rsa:2048 -nodes -days 825 \
+  -keyout certs/localhost-key.pem -out certs/localhost.pem \
+  -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+
+# full build: TypeScript libraries plus the Rust/WASM engine
+. ~/.cargo/env
+npx turbo build --concurrency=2
+
+# dev server: https://localhost:8080
+npm run dev:studio
+```
+
+Open **https://localhost:8080** and open a demo from the **Demos** tab.
+
+> **HTTPS note.** The dev server has to run on `https://localhost:8080`. The openDAW cloud APIs (demos, presets,
+> samples, soundfonts at `api.opendaw.studio`) only allow CORS requests from that origin. The engine also needs a
+> secure context (SharedArrayBuffer and AudioWorklet). Vite switches to HTTPS automatically when
+> `certs/localhost.pem` and `certs/localhost-key.pem` exist. With mkcert, the certificate is trusted automatically.
+> With a self-signed openssl certificate, accept the browser warning once. Certificates are git-ignored.
+
+Other useful commands:
+
+```bash
+npm run build-wasm                           # rebuild only the Rust engine
+npm --workspace @opendaw/app-studio run build   # type-check + production build of the studio
+npm test                                     # unit tests (vitest)
+npm run lint
+```
+
+After you rebuild a library package (for example `packages/studio/enums`), restart `npm run dev:studio` so that Vite
+picks up the new `dist/`.
+
+---
+
+## Project structure
+
+```
+packages/
+  lib/          generic libraries: std, dom, jsx (custom JSX runtime), box (object graph), dsp, midi, runtime, …
+  studio/
+    forge-boxes/  box schemas (the project data model); generates studio/boxes
+    boxes/        generated box classes
+    adapters/     typed adapters over boxes (tracks, regions, audio units, devices)
+    enums/        colours, icons, enums (the "logic" colour scheme lives here)
+    core/         Project, engine facade, editing/undo, grouping, export
+    core-wasm/    the Rust/WASM audio engine (unchanged by this fork)
+    core-processors, core-workers   AudioWorklet and worker glue (unchanged)
+  app/studio/   the web studio (UI)
+    src/ui/logic/   ← everything Logic-specific added by this fork
+      LogicViews.ts        panel and screen toggles (Inspector, Library, Mixer, Editor, Smart Controls)
+      LogicControls.tsx    control-bar view buttons, locate buttons, Musical Typing button
+      LogicInspector.tsx   the Inspector panel
+      LogicLibrary.tsx     the Library's Instruments tab
+      LogicTracks.ts       track stacks, rename, duplicate, delete, colours, header decoration
+docs/logic-daw/   documentation for this fork
+README.openDAW.md the original openDAW README
+```
+
+For details, see [docs/logic-daw/architecture.md](docs/logic-daw/architecture.md).
+
+## Documentation
+
+- [Architecture overview](docs/logic-daw/architecture.md)
+- [Logic skin UI guide](docs/logic-daw/logic-skin-ui.md)
+- [Keyboard shortcuts](docs/logic-daw/keyboard-shortcuts.md)
+- [Track management](docs/logic-daw/track-management.md)
+- [Contributing](docs/logic-daw/contributing.md)
+
+---
+
+## Known limitations
+
+- **Folder stacks don't exist.** openDAW groups are routing-based, so every Track Stack is a summing stack: its
+  children are summed into a group bus. A folder that doesn't sum would need a change to the data model.
+- **Track colour lives on regions and clips.** The model has no track colour field, so the header colour comes from
+  the track's regions and clips. An empty track keeps its colour for the current session only. New regions use the
+  default colour for their track type.
+- **`X` opens the full mixer screen**, not a mixer pane at the bottom. **`P` and `E`** both toggle the same editor,
+  because openDAW has one editor area.
+- **Smart Controls (`B`)** is a placeholder. For now, use the Devices panel to tweak an instrument.
+- **Caps Lock** on macOS only sends a key event when it turns on, so closing Musical Typing can take two presses.
+- **Rewind and forward** always jump one 4/4 bar.
+- **Saved settings take precedence.** Shortcut remaps or saved panel layouts from an earlier openDAW session override
+  the new defaults. Reset them in Preferences.
+- The SF Pro font is only used where it is installed (macOS). Other systems fall back to Helvetica or Rubik.
+- **`R` (record)** keeps openDAW's behaviour and hasn't been tested in headless runs, because they have no audio or
+  MIDI input.
+
+## Roadmap
+
+1. A folder (non-summing) stack, which needs a model field and an engine-neutral grouping flag.
+2. A persistent track colour field, with new regions inheriting the track colour.
+3. A mixer pane docked at the bottom of the arrange window (`X`), and a separate step editor next to the piano roll.
+4. Smart Controls: macro knobs mapped to instrument parameters.
+5. Logic-style region and marker tools (the tool menu on `T`, marquee, scissors, glue).
+6. Track alternatives, take folders and quick swipe comping.
+7. Logic key-command presets in Preferences, with an import of Logic's `.logikcs` file.
+8. A desktop wrapper (Tauri) for an offline app.
+
+## Credits
+
+- **openDAW**: André Michelle and the [openDAW contributors](https://github.com/andremichelle/openDAW/graphs/contributors).
+  See [`README.openDAW.md`](README.openDAW.md) for openDAW's credits, supporters and third-party libraries.
+- **Logic-style fork**: Nicholas Kelley.

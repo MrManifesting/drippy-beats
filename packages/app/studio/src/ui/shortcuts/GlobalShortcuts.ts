@@ -10,6 +10,26 @@ export const GlobalShortcutsFactory = ShortcutValidator.validate({
         shortcut: Shortcut.of(Key.KeyG, {ctrl}),
         description: "Create a group bus from the selected tracks"
     },
+    "create-track-stack": {
+        shortcut: Shortcut.of(Key.KeyD, {ctrl, shift}),
+        description: "Create a track stack (summing stack / group bus) from the selected tracks (Logic: ⌘⇧D)"
+    },
+    "delete-track": {
+        shortcut: Shortcut.of(Key.DeleteAction, {ctrl}),
+        description: "Delete the selected tracks (Logic: ⌘⌫)"
+    },
+    "rename-track": {
+        shortcut: Shortcut.of(Key.KeyN, {shift}),
+        description: "Rename the selected track (Logic: ⇧N)"
+    },
+    "track-color": {
+        shortcut: Shortcut.of(Key.KeyC, {alt}),
+        description: "Open the track color palette (Logic: ⌥C)"
+    },
+    "toggle-track-stack": {
+        shortcut: Shortcut.of(Key.KeyS, {ctrl, alt}),
+        description: "Open or close the selected track stack"
+    },
     "ungroup-tracks": {
         shortcut: Shortcut.of(Key.KeyG, {ctrl, shift}),
         description: "Remove the selected group buses (keep tracks)"
@@ -149,7 +169,7 @@ export const GlobalShortcutsFactory = ShortcutValidator.validate({
     },
     "copy-device": {
         shortcut: Shortcut.of(Key.KeyD, {ctrl}),
-        description: "Duplicate selected device"
+        description: "Duplicate the selected tracks (Logic: ⌘D)"
     },
     "workspace-next-screen": {
         shortcut: Shortcut.of(Key.Tab),

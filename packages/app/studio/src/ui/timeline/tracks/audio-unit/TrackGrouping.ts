@@ -102,7 +102,7 @@ export namespace TrackGrouping {
     export const groupingMenuItems = (project: Project, unit: AudioUnitBox): MenuItem[] => {
         const {audioUnitSelection} = project
         return [
-            MenuItem.default({label: "Create Group Bus", shortcut: GlobalShortcuts["group-tracks"].shortcut.format(),
+            MenuItem.default({label: "Create Group Bus (Summing Stack)", shortcut: GlobalShortcuts["group-tracks"].shortcut.format(),
                 selectable: audioUnitSelection.nonEmpty()})
                 .setTriggerProcedure(() => groupSelectedTracks(project)),
             MenuItem.default({label: "Remove Group Bus (Keep Tracks)", shortcut: GlobalShortcuts["ungroup-tracks"].shortcut.format(),

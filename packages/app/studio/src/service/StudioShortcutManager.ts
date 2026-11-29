@@ -26,6 +26,7 @@ import {ChordTrackShortcuts, ChordTrackShortcutsFactory} from "@/ui/shortcuts/Ch
 import {RouteLocation} from "@opendaw/lib-jsx"
 import {CreateTrack} from "@/ui/browse/CreateTrackButtons"
 import {ShortcutStorage} from "@/service/ShortcutStorage"
+import {LogicTracks} from "@/ui/logic/LogicTracks"
 import {LogicViews} from "@/ui/logic/LogicViews"
 
 export namespace StudioShortcutManager {
@@ -78,6 +79,11 @@ export namespace StudioShortcutManager {
         if (ShortcutStorage.load(Contexts, localStorage)) {console.debug("Custom shortcuts loaded.")}
         return Terminable.many(
             gc.register(gs["group-tracks"].shortcut, () => service.runIfProject(TrackGrouping.groupSelectedTracks)),
+            gc.register(gs["create-track-stack"].shortcut, () => service.runIfProject(LogicTracks.createStack)),
+            gc.register(gs["delete-track"].shortcut, () => service.runIfProject(LogicTracks.deleteTracks)),
+            gc.register(gs["rename-track"].shortcut, () => service.runIfProject(project => {LogicTracks.rename(project).catch(console.warn)})),
+            gc.register(gs["track-color"].shortcut, () => service.runIfProject(project => LogicTracks.openColorPalette(project))),
+            gc.register(gs["toggle-track-stack"].shortcut, () => service.runIfProject(LogicTracks.toggleStack)),
             gc.register(gs["ungroup-tracks"].shortcut, () => service.runIfProject(TrackGrouping.ungroupSelectedTracks)),
             gc.register(gs["project-undo"].shortcut, () => service.runIfProject(project => project.editing.undo()), {allowRepeat: true}),
             gc.register(gs["project-redo"].shortcut, () => service.runIfProject(project => project.editing.redo()), {allowRepeat: true}),
@@ -168,7 +174,7 @@ export namespace StudioShortcutManager {
                     }))),
             gc.register(gs["add-instrument"].shortcut, () => {if (service.hasProfile) {CreateTrack.instrument(service)}}),
             gc.register(gs["add-audio-track"].shortcut, () => {if (service.hasProfile) {CreateTrack.audioTrack(service)}}),
-            gc.register(gs["copy-device"].shortcut, () => service.runIfProject(TrackGrouping.duplicateSelectedTracks)),
+            gc.register(gs["copy-device"].shortcut, () => service.runIfProject(LogicTracks.duplicate)),
             gc.register(gs["workspace-next-screen"].shortcut, () => {
                     if (!service.hasProfile) {return}
                     const keys: Array<Workspace.ScreenKeys> = Object.entries(DefaultWorkspace)

@@ -38,7 +38,8 @@ component
             width: 100vw
             height: 100vh
             position: absolute
-            @include colors.panel-background
+            // Drippy glass: empty workspace fill is transparent so the wallpaper shows through
+            background-color: transparent
 
       &.horizontal
         flex-direction: row

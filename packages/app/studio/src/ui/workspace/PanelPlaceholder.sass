@@ -40,7 +40,8 @@ component
     gap: 0.375em
     color: var(--color-gray)
     cursor: pointer
-    @include colors.panel-background-bright
+    // Drippy glass: panel header is a flat translucent surface
+    background-color: rgba(255, 255, 255, 0.04)
 
     > span
       font-size: 0.875em
@@ -70,7 +71,8 @@ component
       display: flex
       align-items: center
       justify-content: center
-      @include colors.panel-background
+      // Drippy glass: popup label is transparent
+      background-color: transparent
 
       > span
         font-size: 0.625em
@@ -79,6 +81,6 @@ component
 
     > *
       $padding: 8px
-      border-top: $padding solid var(--color-panel-background)
-      border-left: $padding solid var(--color-panel-background)
-      border-right: $padding solid var(--color-panel-background)
+      border-top: $padding solid transparent
+      border-left: $padding solid transparent
+      border-right: $padding solid transparent

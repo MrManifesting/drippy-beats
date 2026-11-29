@@ -177,6 +177,7 @@ export class CloudSync {
 
     async #autosave(): Promise<void> {
         const status = this.status.getValue()
+        if (this.#edits === null) {return} // a manual save got there first
         if (status.kind === "conflict" || status.kind === "saving") {return}
         if (DrippyCollab.current.getValue() !== null) {return} // a live room saves its own snapshot
         if (this.#service.hasProfile && this.#service.project.engine.isRecording.getValue()) {
@@ -291,7 +292,10 @@ export class CloudSync {
         this.#conflictBytes = null
         this.#setMeta(uuid, {revision: outcome.project.revision ?? 0, cloudId: outcome.project.id, savedAt: Date.now()})
         // edits made while uploading still need a save
-        if (this.#edits !== null && this.#edits.seq <= seq) {this.#edits = null}
+        if (this.#edits !== null && this.#edits.seq <= seq) {
+            this.#edits = null
+            if (this.#timer !== null) {clearTimeout(this.#timer); this.#timer = null}
+        }
         this.status.setValue({kind: "saved", at: Date.now(), revision: outcome.project.revision ?? 0})
         this.#refresh()
         if (this.#edits !== null) {this.#schedule()}

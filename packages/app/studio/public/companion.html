@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>📱 Phone companion · Drippy Beats</title>
+<meta name="description" content="Hum a melody or record a freestyle on your phone — it lands in your Drippy Beats project.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="stylesheet" href="./companion.css">
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <a class="brand" href="./">💧 Drippy Beats <small>phone companion</small></a>
+  </header>
+
+  <h1>Hum it or spit it — it lands in the project</h1>
+  <p>Open the <strong>🎤 Freestyle</strong> panel in the studio, tap <strong>📱 Record from your phone</strong>, and type the 6-letter code it shows below. Then hum a melody or record a freestyle here; the take appears in the project, ready to comp.</p>
+
+  <p class="status" data-companion="status" aria-live="polite">Loading…</p>
+
+  <section data-companion="pair">
+    <h2>1 · Pair with the studio</h2>
+    <input class="code" data-companion="code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters"
+      maxlength="6" placeholder="ABCDEF" aria-label="Pairing code">
+    <div class="row">
+      <button class="primary" data-companion="join" type="button">Join</button>
+    </div>
+    <p class="hint">The code is on the studio's Freestyle panel. It only works while that panel is open.</p>
+  </section>
+
+  <section data-companion="auth" hidden>
+    <h2>2 · Sign in</h2>
+    <p>Use the same account as the studio — the take uploads to your own cloud storage, so only you can send to your project.</p>
+    <div class="row">
+      <button class="primary" data-companion="google" type="button">Continue with Google</button>
+    </div>
+    <div class="row">
+      <input data-companion="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-label="Email address">
+      <button data-companion="magic" type="button">Email me a link</button>
+    </div>
+    <p class="hint">Google sign-in works for everyone. Magic links only reach the addresses your Supabase project allows.</p>
+  </section>
+
+  <section data-companion="signed-in" hidden>
+    <h2>2 · Signed in</h2>
+    <p>Signed in as <strong data-companion="who"></strong>.</p>
+    <div class="row">
+      <button class="ghost" data-companion="signout" type="button">Sign out</button>
+    </div>
+  </section>
+
+  <section data-companion="session" hidden>
+    <h2>Connected</h2>
+    <p>Project: <strong data-companion="project"></strong></p>
+  </section>
+
+  <section data-companion="record" hidden>
+    <h2>3 · Record</h2>
+    <div class="seg" role="group" aria-label="What to record">
+      <button type="button" data-mode="take" class="active">🎤 Freestyle</button>
+      <button type="button" data-mode="melody">🎵 Hum a melody</button>
+    </div>
+    <p class="hint" data-companion="mode-hint">Record a freestyle — it lands as a take on the Freestyle Vocals track.</p>
+    <div class="rec-wrap">
+      <button class="rec" data-companion="rec" type="button">● Record</button>
+      <div class="timer" data-companion="timer">0:00</div>
+      <div class="meter"><div class="fill" data-companion="meter-fill"></div></div>
+      <div class="meter-row"><span data-companion="db">-∞ dB</span><span class="clip" data-companion="clip">CLIP</span></div>
+    </div>
+    <p class="hint">Use headphones if you play the beat out loud, or the mic will hear it too. Recording stays on your phone until you tap Send.</p>
+  </section>
+
+  <section data-companion="review" hidden>
+    <h2>4 · Listen back &amp; send</h2>
+    <audio data-companion="audio" controls preload="auto"></audio>
+    <input data-companion="name" type="text" maxlength="80" placeholder="Take name" aria-label="Take name">
+    <div class="row">
+      <button class="primary" data-companion="send" type="button">Send to the project</button>
+      <button class="ghost" data-companion="again" type="button">Record again</button>
+    </div>
+  </section>
+
+  <footer>Made with <a href="./">Drippy Beats</a> — a free DAW in your browser. Takes upload to your own private cloud storage; only you can send to your project.</footer>
+</main>
+<script type="module" src="./companion.js"></script>
+</body>
+</html>

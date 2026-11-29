@@ -2,6 +2,8 @@
 
 **A Logic Pro-style DAW with an FL Studio Channel Rack, running in your browser.**
 
+### ▶ Try it: **[mrmanifesting.github.io/drippy-beats](https://mrmanifesting.github.io/drippy-beats/)**
+
 **Drippy Beats is based on openDAW by André Michelle.** It is a browser-based digital audio workstation that looks and
 works like Apple Logic Pro 11, and it borrows FL Studio's fastest habits: the Channel Rack step sequencer and the F5–F9
 window keys. All of the audio engine, devices, file formats and most of the studio UI come from
@@ -21,6 +23,57 @@ window keys. All of the audio engine, devices, file formats and most of the stud
 > "Logic Pro" is a trademark of Apple Inc. "FL Studio" is a trademark of Image-Line. This project is not affiliated with or endorsed by Apple, Image-Line or openDAW.
 
 <p align="center"><img src="assets/drippy-beats/arrange.png" width="900" alt="Drippy Beats arrange window"/></p>
+
+---
+
+## Try it
+
+Open **https://mrmanifesting.github.io/drippy-beats/** in a desktop Chrome, Edge or Firefox. There's nothing to
+install and no account to make.
+
+1. **First visit.** The page reloads itself once to turn on the audio engine's shared memory (see *How the live site
+   works* below). If you ever see "crossOriginIsolated must be enabled", reload once.
+2. **Start a beat.** Click **New Drippy Beat** on the dashboard. A 140 bpm trap project opens in the Channel Rack.
+   Press **Space** to play.
+3. **Record vocals.** Plug in headphones and click **🎤 Freestyle** (allow the microphone). Hit the big red button.
+4. **Export.** Use **⤓ Bounce song** in Freestyle (WAV, MP3 and stems), or *Drippy Beats menu → Export → Mixdown*.
+
+Projects, takes and samples are stored in your browser (OPFS). Nothing is uploaded. Use *Save* / *Export bundle* to
+keep a copy.
+
+**What works on the live site:**
+- Everything bundled with Drippy Beats: the Drippy Trap Kit, Drip 808, Tri-Osc and Drip SuperSaw, the Drip presets,
+  the New Drippy Beat template, the Channel Rack, the mixer and all stock devices.
+- Freestyle recording, takes, comping and the Drippy Vocal chain.
+- Mixdown and stem export, and MP3. The FFmpeg core is served from the site.
+- Importing your own samples.
+
+**What's missing on the live site.** openDAW's cloud servers only answer openDAW's own site and local installs. So
+here you won't get:
+- openDAW's cloud sample, soundfont and preset libraries, and the demo projects. The Library shows the bundled Drippy
+  content instead.
+- **Live rooms** (*New Live Room*, Freestyle's **Invite a friend**): the room server `live.opendaw.studio` closes
+  connections from other sites. To record with a friend remotely, both of you run Drippy Beats locally (`npm run
+  dev`, see below; `https://localhost:8080` is allowed), or host your own room server (`packages/server/yjs-server`).
+- The openDAW manuals and scripting docs, which open on opendaw.studio.
+- Cloud backup sign-in (Dropbox, Google Drive). These apps are registered to openDAW's addresses, so expect sign-in
+  to fail. It hasn't been tested.
+
+### How the live site works
+
+- **Hosting.** The site is a static build on **GitHub Pages**, published as a prebuilt bundle on the `gh-pages`
+  branch by [`scripts/deploy-pages.sh`](scripts/deploy-pages.sh), which builds with
+  [`scripts/build-pages.sh`](scripts/build-pages.sh). `DRIPPY_BASE=/drippy-beats/` sets the sub path.
+- **Cross-origin isolation.** openDAW needs `SharedArrayBuffer`, which needs the COOP/COEP headers, and Pages can't
+  set headers. [`coi-serviceworker`](https://github.com/gzuidhof/coi-serviceworker) (MIT, in
+  `packages/app/studio/public/`) adds them from a service worker. It also maps openDAW's root-absolute file paths
+  into `/drippy-beats/`.
+- **Deep links.** `/join/<room>` and other routes fall back to the app through `404.html`.
+- **Source code.** The **Source code (AGPL)** link in the footer and *Help → Source Code (AGPL-3.0) on GitHub* point
+  to this repository, as the AGPL requires for a hosted version.
+
+To publish a new version after changing the code: run `npm run build` (the first time only), then
+`./scripts/deploy-pages.sh`.
 
 ---
 
@@ -355,8 +408,10 @@ For details, see [docs/drippy-beats/architecture.md](docs/drippy-beats/architect
   - The friend's audio reaching the host's browser could not be verified, because the test machine can't open WebRTC
     connections.
   - Friends need the app served at a public HTTPS address; `localhost` won't work for them.
-- **Freestyle MP3 export** downloads openDAW's FFmpeg encoder the first time. When you're offline you get the WAV and
-  stems only.
+- **Freestyle MP3 export** loads the FFmpeg encoder the first time: on the live site from the site itself, and
+  locally from openDAW's package server. When it can't load you get the WAV and stems only.
+- **The live site (GitHub Pages)** has no openDAW cloud libraries, demos, live rooms or cloud backup, because
+  openDAW's servers only accept openDAW's own site and local installs. See [Try it](#try-it).
 - **Comping** snaps to ½-, 1- or 2-beat cells inside the current loop.
 
 ## Roadmap
@@ -376,3 +431,7 @@ For details, see [docs/drippy-beats/architecture.md](docs/drippy-beats/architect
 - **openDAW**: André Michelle and the [openDAW contributors](https://github.com/andremichelle/openDAW/graphs/contributors).
   See [`README.openDAW.md`](README.openDAW.md) for openDAW's credits, supporters and third-party libraries.
 - **Drippy Beats** (the Logic and FL workflow layer): Nicholas Kelley.
+- **coi-serviceworker** by Guido Zuidhof and contributors (MIT), for cross-origin isolation on GitHub Pages.
+- The live site serves the **FFmpeg core** (`@ffmpeg/core` 0.12.6 from [ffmpeg.wasm](https://github.com/ffmpegwasm/ffmpeg.wasm),
+  GPL-2.0-or-later) for MP3 export. It is the same build openDAW loads, and it is downloaded at deploy time, not
+  stored in this repository.

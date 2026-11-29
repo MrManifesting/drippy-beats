@@ -136,9 +136,18 @@ Freestyle panel uses those rooms.
 4. The friend's takes appear in the host's arrangement as soon as they finish. The audio follows over the direct
    browser connection.
 
-**Requirements:** the app must be served at a public **HTTPS** address that both people can open. `localhost` only
-works on your own computer. Both browsers need to be able to reach `live.opendaw.studio`, and some strict
-corporate or school networks block WebRTC.
+**Requirements.** openDAW's room server (`live.opendaw.studio`) only accepts connections from openDAW's own site and
+from `https://localhost:8080`:
+
+- **The live site** (https://mrmanifesting.github.io/drippy-beats/) **can't open rooms**. Invite explains this
+  instead of trying.
+- **What works today:** both of you run Drippy Beats locally (`npm run dev`, which serves `https://localhost:8080`).
+  Then the host sends the room name (the link is `https://localhost:8080/join/<room>`, which opens on the friend's own
+  copy).
+- **Or self-host the room server** (`packages/server/yjs-server`) with your site in its allowed origins. You also need
+  to point `wss://live.opendaw.studio` in `StudioLiveRoomConnect.ts` / `YService.ts` at it.
+- **Networks:** both browsers need to reach the room server, and audio goes peer to peer over WebRTC (STUN/TURN at
+  `live.opendaw.studio:3478`). Some strict corporate or school networks block WebRTC.
 
 **What was verified and what wasn't:**
 
@@ -148,6 +157,8 @@ corporate or school networks block WebRTC.
   - the friend joining by name;
   - the friend recording 4 takes on *Freestyle Vocals (Lil Friend)*;
   - the take regions syncing into the host's project.
+- ❌ **From the live site:** connecting fails, because the room server rejects the GitHub Pages origin. This was
+  tested on the live site and confirmed in the server code.
 - ❌ **Not verified:** the friend's audio *arriving* in the host's browser. The test machine could not open WebRTC
   connections at all (the browser gathered zero network candidates, even for a connection to itself), so the host
   saw the friend's takes as regions without audio. Over a normal home internet connection this is the standard openDAW
@@ -178,8 +189,8 @@ The tests are headless Chromium (Playwright) runs:
 
 - **Tested with a fake mic only.** The real-mic and headphone timing (how good the default 10 ms is on your setup)
   and the **Measure** button were not tested with real hardware.
-- **Remote audio transfer is unverified** (see above), and remote friends need the app hosted at a public HTTPS
-  address.
+- **Remote audio transfer is unverified** (see above). Rooms don't work from the live GitHub Pages site; both people
+  need a local install, or you need a self-hosted room server.
 - If you open Freestyle *before* joining a room, you keep your plain *Freestyle Vocals* track as well as the named
   one. Delete the empty one.
 - Comp edits snap to the cell grid (½, 1 or 2 beats) and cover only the current loop. For finer edits, move the comp

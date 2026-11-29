@@ -1,4 +1,6 @@
 import css from "./FreestylePanel.sass?inline"
+import {CloudAccess} from "@/opendaw-api/CloudAccess"
+import {Dialogs} from "@/ui/components/dialogs"
 import {Html} from "@opendaw/lib-dom"
 import {RouteLocation} from "@opendaw/lib-jsx"
 import {Option, Subscription} from "@opendaw/lib-std"
@@ -510,7 +512,9 @@ export namespace FreestylePanel {
                 })
                 .filter((line): line is string => line !== null)
             const text = (room === null
-                ? "Not in a live room. Invite opens one; the link lets a friend join from their browser."
+                ? (CloudAccess.roomsAvailable()
+                    ? "Not in a live room. Invite opens one; the link lets a friend join from their browser."
+                    : "Live rooms need openDAW's room server, which only accepts openDAW's own site and local installs (see the Freestyle guide).")
                 : `Live room "${room.roomName}" · friends join at ${RouteLocation.toUrl(`/join/${room.roomName}`)}`)
                 + (others.length > 0 ? ` · ${others.join(" · ")}` : "")
             if (this.#els.room.textContent !== text) {this.#els.room.textContent = text}
@@ -683,6 +687,10 @@ export namespace FreestylePanel {
                 const link = RouteLocation.toUrl(`/join/${room.roomName}`)
                 await navigator.clipboard?.writeText(link).catch(() => {})
                 this.#flash("Room link copied")
+                return
+            }
+            if (!CloudAccess.roomsAvailable()) {
+                Dialogs.info({headline: "Live rooms aren't available here", message: CloudAccess.RoomsUnavailableMessage}).finally()
                 return
             }
             await connectRoom(this.#service)

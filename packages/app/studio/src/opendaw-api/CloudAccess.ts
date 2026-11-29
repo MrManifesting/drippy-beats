@@ -14,6 +14,13 @@ export namespace CloudAccess {
         return allowed
     }
 
+    // live.opendaw.studio (the room server) closes WebSockets from other origins in the same way
+    export const roomsAvailable = (): boolean => typeof location === "undefined" || AllowedOrigin.test(location.origin)
+    export const RoomsUnavailableMessage = "Live rooms run on openDAW's room server (live.opendaw.studio), which only accepts " +
+        "connections from openDAW's own site and from Drippy Beats running locally (https://localhost:8080). " +
+        "To record with a friend remotely, run Drippy Beats locally and use the room there, " +
+        "or host your own room server (packages/server/yjs-server). Everything else, including recording here, works."
+
     export const EmptyIndex = {version: 1, folders: []} as const
 }
 

@@ -60,7 +60,9 @@ This creates `profiles` (filled automatically on sign-up from the Google name or
 private `projects` bucket (50 MB per file) and the policies on `realtime.messages` that let signed-in users use
 `room:*` channels. The collab migration adds `collab_rooms` / `collab_members`, the `create_collab_room` and
 `join_collab_room` functions, members-only policies for `collab:<room>` channels, and the private `collab` bucket
-(see [co-producing.md](co-producing.md#security-supabase)).
+(see [co-producing.md](co-producing.md#security-supabase)). The share migration (`20261129200000_drippy_share.sql`)
+adds revisions and `project_versions`, `shares`, `share_comments`, the public `shares` bucket for previews and the
+`get_share` / `add_share_comment` functions for listeners (see [sharing.md](sharing.md#setup)).
 
 ## 3. Auth settings
 

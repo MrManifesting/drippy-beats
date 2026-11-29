@@ -71,6 +71,12 @@ appears in the header:
   instantly, with coloured cursors, who's-editing-where and a sync pill (*Live / Syncing / Reconnecting*). The room
   is saved in the cloud, so friends can join later even when nobody is online.
   See [docs/drippy-beats/co-producing.md](docs/drippy-beats/co-producing.md).
+- **🔗 Share a beat as a link:** friends play a bounced preview in any browser (no account) and leave comments pinned
+  to the exact moment. Comments show as pins on your timeline; mark them done or reply. **🕘 Version history** keeps
+  every cloud save (autosaves, saves, named versions) with one-click restore, pruned to fit the free plan.
+- **☁ Cloud sync:** autosave after you pause editing, a status chip (*Saved / Unsaved / Offline · 1 waiting /
+  Conflict*), saves that wait offline and upload by themselves, and a keep-mine-or-theirs choice when another device
+  changed the beat. See [docs/drippy-beats/sharing.md](docs/drippy-beats/sharing.md).
 - **Rooms:** pick a room name and send the link (`…/drippy-beats/?room=<name>`). Everyone signed in sees who's here
   (and who's recording), chats, and starts **video or voice** in the chat tab. Each video tile can be **muted**,
   **hidden** or **popped out** (Picture-in-Picture). Freestyle's **Invite a friend** opens a room on the live site.
@@ -441,6 +447,7 @@ For details, see [docs/drippy-beats/architecture.md](docs/drippy-beats/architect
 - [Freestyle mode](docs/drippy-beats/freestyle.md)
 - [Freestyle to song](docs/drippy-beats/freestyle-to-song.md)
 - [Co-producing live](docs/drippy-beats/co-producing.md)
+- [Share links, comments, versions and cloud sync](docs/drippy-beats/sharing.md)
 - [Sampling: split stems, chop and stretch](docs/drippy-beats/sampling.md)
 - [FL power tools (graph editor, polymeter, ghost notes, FL keys)](docs/drippy-beats/fl-power-tools.md)
 - [Drippy Cloud setup (Supabase accounts, cloud projects, video rooms, TURN)](docs/drippy-beats/cloud-setup.md)
@@ -508,6 +515,12 @@ For details, see [docs/drippy-beats/architecture.md](docs/drippy-beats/architect
   hour). Use Google sign-in or add a custom SMTP sender for friends.
 - **Comping** snaps to ½-, 1- or 2-beat cells inside the current loop. Auto comp judges level, words and clipping,
   not lyrics or timing.
+- **Share links and versions** need the share migration (`supabase/migrations/20261129200000_drippy_share.sql`) run
+  once on the live database; until then saves work as before and the Share/Versions tabs say so. Previews are
+  128 kbps MP3s of the whole song (max 15 MB, about 15 minutes), bounced in your browser. Anyone with a link can
+  comment; there is no moderation beyond delete and per-minute limits. Comment polling (20 s on the listen page,
+  60 s in the studio) is not live push. Conflicts are per file: you keep one version or the other, there is no
+  note-by-note merge (use co-producing for that).
 - **Co-producing** was tested end to end against a local Supabase stack only. The live site needs the collab
   migration run once (see the cloud setup guide). The invite link lets anyone signed in join, and the last write
   wins when two people change the same value. Soundfonts and plugins aren't shared.

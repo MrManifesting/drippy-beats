@@ -91,7 +91,19 @@ export namespace SharePanel {
             const comments = ShareComments.get(service)
             this.#subscriptions.push(comments.state.subscribe(() => this.#render()))
             this.#subscriptions.push(DrippyCloud.get().state.subscribe(() => this.#render()))
-            this.#subscriptions.push(CloudSync.get(service).status.subscribe(() => {
+            let shownRevision: number | null = null
+            this.#subscriptions.push(CloudSync.get(service).status.subscribe(owner => {
+                const status = owner.getValue()
+                // a new save (autosave, another tab's restore): reload the list so it shows the new version
+                if (status.kind === "saved" && status.revision !== shownRevision) {
+                    shownRevision = status.revision
+                    if (this.#versions !== null && this.#busy === null) {
+                        this.#versions = null
+                        const typing = this.#root.querySelector<HTMLInputElement>("[data-logic=versions-label]")?.value ?? ""
+                        if (this.#tab === "versions" && typing === "") {this.#render()} // don't wipe a name being typed
+                        return
+                    }
+                }
                 if (this.#tab === "versions") {this.#renderSyncLine()}
             }))
             this.#subscriptions.push(service.projectProfileService.subscribe(() => {

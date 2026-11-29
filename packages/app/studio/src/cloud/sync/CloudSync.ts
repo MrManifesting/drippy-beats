@@ -198,7 +198,10 @@ export class CloudSync {
             return
         }
         const meta = this.meta(uuid)
-        if (this.#edits !== null) {
+        if (meta.revision === null && current.kind !== "error") {
+            // never saved to the cloud from here: edits don't matter yet
+            this.status.setValue({kind: "local"})
+        } else if (this.#edits !== null) {
             this.status.setValue({kind: "dirty", since: this.#edits.first, autosave: meta.autosave && meta.revision !== null})
         } else if (current.kind === "remote-newer" || current.kind === "error") {
             // stays until the user acts or the next save

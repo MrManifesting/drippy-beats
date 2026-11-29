@@ -8,7 +8,7 @@
     const NameKey = "drippy-listen-name", MineKey = "drippy-listen-mine"
     const PollMs = Number(new URLSearchParams(location.search).get("poll")) || 20000
     const audio = $("audio"), canvas = $("canvas"), wave = $("wave"), pins = $("pins"), tooltip = $("tooltip")
-    let config = null, share = null, duration = 0, comments = [], typingTime = false
+    let config = null, share = null, duration = 0, comments = [], typingTime = false, pickedAt = false
 
     const format = seconds => {
         const s = Math.max(0, Math.floor(seconds || 0))
@@ -155,7 +155,7 @@
     // ── playback ────────────────────────────────────────────────────────────────────────────────────────────
     const updateTime = () => {
         $("time").textContent = format(audio.currentTime)
-        if (!typingTime && document.activeElement !== $("at")) {$("at").value = format(audio.currentTime)}
+        if (!typingTime && !pickedAt && document.activeElement !== $("at")) {$("at").value = format(audio.currentTime)}
         draw()
     }
     const toggle = () => audio.paused ? audio.play().catch(error => note(error.message, "error")) : audio.pause()
@@ -166,7 +166,7 @@
     }
     let frame = 0
     const tick = () => {updateTime(); if (!audio.paused) {frame = requestAnimationFrame(tick)}}
-    audio.addEventListener("play", () => {$("play").textContent = "❚❚"; $("play").classList.add("playing"); $("play").setAttribute("aria-label", "Pause"); tick()})
+    audio.addEventListener("play", () => {pickedAt = false; $("play").textContent = "❚❚"; $("play").classList.add("playing"); $("play").setAttribute("aria-label", "Pause"); tick()})
     audio.addEventListener("pause", () => {$("play").textContent = "▶"; $("play").classList.remove("playing"); $("play").setAttribute("aria-label", "Play"); cancelAnimationFrame(frame); updateTime()})
     audio.addEventListener("ended", () => audio.pause())
     audio.addEventListener("loadedmetadata", () => {
@@ -194,6 +194,8 @@
     $("name").value = localStorage.getItem(NameKey) || ""
     $("at").addEventListener("focus", () => {typingTime = true; audio.pause()})
     $("at").addEventListener("blur", () => {typingTime = false})
+    $("at").addEventListener("input", () => {pickedAt = true}) // a typed time stays until playback moves on
+    audio.addEventListener("seeked", () => {if (!typingTime) {pickedAt = false; updateTime()}})
     $("body").addEventListener("focus", () => {if (!audio.paused) {audio.pause()}})
     $("form").addEventListener("submit", async event => {
         event.preventDefault()
@@ -210,6 +212,7 @@
                 .sort((a, b) => a.at_seconds - b.at_seconds || String(a.created_at).localeCompare(String(b.created_at)))
             renderList()
             $("body").value = ""
+            pickedAt = false
             note(`Posted at ${format(created.at_seconds)}. Thanks! 🙌`, "ok")
         } catch (error) {
             note(error.message || "Couldn't post the comment. Try again.", "error")

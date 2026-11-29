@@ -63,7 +63,7 @@ export namespace SpotlightStudioEntries {
             ["Import Soundfont Files...", ["sf2"], IconSymbol.SoundFont, () => service.soundfontService.browse(true)],
             ["Import Preset Bundle...", ["Presets"], IconSymbol.Box, () => service.importPreset()],
             ["Import DAWproject...", ["Bitwig", "Studio One"], IconSymbol.FileList, () => service.importDawproject()],
-            ["Neural Demux...", ["Split", "Separate", "Stems"], IconSymbol.Robot, () => NeuralDemux.run(service)]
+            ["Split Stems...", ["Neural Demux", "Separate", "Stems", "Vocals", "Acapella", "Instrumental"], IconSymbol.Robot, () => NeuralDemux.run(service)]
         ]
         return items.map(([label, keywords, icon, run]): SpotlightEntry => ({
             verb: "open", label, names: [label, ...keywords], qualifiers: [], icon, detail: "Studio",

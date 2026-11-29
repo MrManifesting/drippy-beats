@@ -28,6 +28,7 @@ import {TourAnchors} from "@/ui/tour/TourAnchors"
 import {Checkbox} from "@/ui/components/Checkbox"
 import {DrippyGuides} from "@/ui/logic/guide/DrippyGuides"
 import {FreestylePanel} from "@/ui/logic/freestyle/FreestylePanel"
+import {SampleLab} from "@/ui/logic/sampling/SampleLab"
 import {AiPanel} from "@/ui/logic/ai/AiPanel"
 import {LogicLocateButtons, LogicTypingButton, LogicViewButtons} from "@/ui/logic/LogicControls"
 
@@ -124,6 +125,8 @@ export const Header = ({lifecycle, service}: Construct) => {
                     onclick={() => service.hasProfile ? FreestylePanel.toggle(service) : undefined}>🎤 Freestyle</button>
             <button className="drippy-ai-button" data-logic="ai-button" data-tip="AI producer"
                     onclick={() => service.hasProfile ? AiPanel.toggle(service) : undefined}>✨ AI</button>
+            <button className="drippy-samples-button" data-logic="sample-lab-button" data-tip="Sample Lab"
+                    onclick={() => service.hasProfile ? SampleLab.toggle(service) : undefined}>🎛 Samples</button>
             {accountButton}
             <LogicViewButtons lifecycle={lifecycle} service={service}/>
             <Group onInit={element => StudioPreferences.catchupAndSubscribe(enabled =>

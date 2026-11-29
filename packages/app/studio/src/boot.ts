@@ -8,6 +8,8 @@ if (localStorage.getItem("opendaw-suppress-unload-guard") !== null) {
 import {AccountPanel} from "@/cloud/AccountPanel"
 import {DrippyCloud} from "@/cloud/DrippyCloud"
 import {CollabOverlay} from "@/cloud/collab/CollabOverlay"
+import {SampleImportWatcher} from "@/ui/logic/sampling/SampleImportWatcher"
+import {SampleLab} from "@/ui/logic/sampling/SampleLab"
 import {DrippyCollab} from "@/cloud/collab/DrippyCollab"
 import {App} from "@/ui/App.tsx"
 import {EmptyExec, isDefined, panic, Progress, RuntimeNotification, RuntimeNotifier, UUID} from "@opendaw/lib-std"
@@ -204,6 +206,7 @@ export const boot = async ({workersUrl, workletsUrl, wasmProcessorUrl, wasmOffli
     // Drippy Cloud (accounts, cloud projects, rooms): guest mode unless Supabase is configured
     DrippyCloud.get().init().then(() => AccountPanel.handleRoomLink(service), console.warn)
     CollabOverlay.install(service, () => AccountPanel.open(service, "collab"))
+    SampleImportWatcher.install(service, (region, tab) => SampleLab.open(service, tab, region))
     // read-only hook for the end-to-end tests
     Object.defineProperty(window, "drippyCollab", {configurable: true, get: () => {
         const collab = DrippyCollab.current.getValue()

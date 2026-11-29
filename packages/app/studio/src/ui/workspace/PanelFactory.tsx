@@ -20,6 +20,7 @@ import {ShadertoyEditor} from "@/ui/shadertoy/ShadertoyEditor"
 import {CodeEditorPanel} from "@/ui/code-editor/CodeEditorPanel"
 import {TapTempo} from "@/ui/pages/TapTempo"
 import {AnalysisPanel} from "@/ui/analysis/AnalysisPanel"
+import {LogicInspector} from "@/ui/logic/LogicInspector"
 
 export const createPanelFactory = (service: StudioService): PanelContentFactory => ({
     create: (lifecycle: Lifecycle, type: PanelType): JsxValue => {
@@ -56,6 +57,8 @@ export const createPanelFactory = (service: StudioService): PanelContentFactory 
                 return (<TapTempo lifecycle={lifecycle} service={service}/>)
             case PanelType.Analysis:
                 return (<AnalysisPanel lifecycle={lifecycle} service={service}/>)
+            case PanelType.Inspector:
+                return (<LogicInspector lifecycle={lifecycle} service={service}/>)
             case PanelType.EmptyFlexSpace:
                 return (<FlexSpace/>)
             default:

@@ -28,8 +28,8 @@ component
   > div
     &:nth-child(1)
       text-align: center
-      font-size: 15px
-      line-height: 16px
+      font-size: var(--unit-display-size, 15px)
+      line-height: calc(var(--unit-display-size, 15px) + 1px)
       position: relative
       color: white
 
@@ -40,6 +40,7 @@ component
 
     &:nth-child(2)
       color: hsl(from var(--display-stroke) h s l / 0.75)
-      font-size: 8px
+      font-size: var(--unit-display-label-size, 8px)
       line-height: 1em
+      letter-spacing: 0.04em
       text-transform: uppercase

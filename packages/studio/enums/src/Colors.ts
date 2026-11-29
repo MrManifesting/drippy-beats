@@ -1,10 +1,10 @@
 import {Color} from "@opendaw/lib-std"
 
-export const ColorSchemes = ["classic", "modern", "contrast"] as const
+export const ColorSchemes = ["classic", "modern", "contrast", "logic"] as const
 
 export type ColorScheme = typeof ColorSchemes[number]
 
-export const DefaultColorScheme: ColorScheme = "classic"
+export const DefaultColorScheme: ColorScheme = "logic"
 
 type NeutralName = "bright" | "gray" | "dark" | "shadow" | "black" | "background" | "panelBackground"
     | "panelBackgroundBright" | "panelBackgroundDark" | "headerBackground" | "footerBackground"
@@ -28,6 +28,13 @@ const Neutrals: Record<ColorScheme, Record<NeutralName, Neutral>> = {
         bright: [10, 100], gray: [10, 96], dark: [10, 90], shadow: [10, 76], black: [10, 58],
         background: [10, 4], panelBackground: [10, 9], panelBackgroundBright: [10, 16], panelBackgroundDark: [10, 6],
         headerBackground: [10, 3], footerBackground: [10, 5]
+    },
+    // Neutral greys modelled on Logic Pro 11's dark appearance (no tint): light-grey text on charcoal panels,
+    // a slightly lifted control bar, and darker track lanes.
+    logic: {
+        bright: [0, 96], gray: [0, 82], dark: [0, 66], shadow: [0, 46], black: [0, 30],
+        background: [0, 11], panelBackground: [0, 16], panelBackgroundBright: [0, 21], panelBackgroundDark: [0, 13],
+        headerBackground: [0, 19], footerBackground: [0, 12]
     }
 }
 

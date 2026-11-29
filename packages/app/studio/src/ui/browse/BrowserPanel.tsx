@@ -9,6 +9,7 @@ import {Html} from "@opendaw/lib-dom"
 import {SoundfontBrowser} from "@/ui/browse/SoundfontBrowser"
 import {TourAnchors} from "@/ui/tour/TourAnchors"
 import {Colors} from "@opendaw/studio-enums"
+import {LogicLibrary} from "@/ui/logic/LogicLibrary"
 
 const className = Html.adoptStyleSheet(css, "BrowserPanel")
 
@@ -30,6 +31,8 @@ export const BrowserPanel = ({lifecycle, service}: Construct) => {
                                           service={service}
                                           background
                                           fontSize="0.75em"/>
+                case BrowseScope.Instruments:
+                    return <LogicLibrary lifecycle={contentLifecycle} service={service}/>
                 case BrowseScope.Soundfonts:
                     return <SoundfontBrowser lifecycle={contentLifecycle}
                                              service={service}
@@ -42,6 +45,7 @@ export const BrowserPanel = ({lifecycle, service}: Construct) => {
     }))
     const tabs: HTMLElement = (
         <RadioGroup lifecycle={lifecycle} elements={[
+            {value: BrowseScope.Instruments, element: <span>Instruments</span>},
             {value: BrowseScope.Samples, element: <span>Samples</span>},
             {value: BrowseScope.Soundfonts, element: <span>Soundfonts</span>}
         ]} model={scope} appearance={{color: Colors.shadow, activeColor: Colors.orange}}

@@ -127,7 +127,10 @@ export class Shortcut {
     }
 
     static resolveCode(event: KeyboardEvent): string {
-        return event.code.startsWith("Key") ? `Key${event.key.toUpperCase()}` : event.code
+        if (!event.code.startsWith("Key")) {return event.code}
+        // Option/Alt on macOS turns event.key into a symbol (e.g. ⌥N -> "˜"); fall back to the physical key then
+        const key = event.key.toUpperCase()
+        return /^[A-Z]$/.test(key) ? `Key${key}` : event.code
     }
 
     static fromEvent(event: KeyboardEvent): Option<Shortcut> {

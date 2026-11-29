@@ -24,6 +24,7 @@ import {CaptureMidiButton} from "@/ui/header/CaptureMidiButton"
 import {MidiAccessButton} from "@/ui/header/MidiAccessButton"
 import {TourAnchors} from "@/ui/tour/TourAnchors"
 import {Checkbox} from "@/ui/components/Checkbox"
+import {LogicLocateButtons, LogicTypingButton, LogicViewButtons} from "@/ui/logic/LogicControls"
 
 const className = Html.adoptStyleSheet(css, "Header")
 
@@ -82,47 +83,58 @@ export const Header = ({lifecycle, service}: Construct) => {
     TourAnchors.register(lifecycle, manuals, "manuals")
     TourAnchors.register(lifecycle, transport, "transport")
     TourAnchors.register(lifecycle, timecodes, "timecodes")
+    // Logic Pro LCD shows bars/beats/divisions/ticks and the clock together; turn them on once for this skin
+    const timeDisplay = StudioPreferences.settings["time-display"]
+    if (localStorage.getItem("logic-skin-lcd-defaults") === null) {
+        timeDisplay.musical = true
+        timeDisplay.absolute = true
+        timeDisplay.details = true
+        localStorage.setItem("logic-skin-lcd-defaults", "1")
+    }
     return (
-        <header className={className} data-app-header>
+        <header className={className} data-app-header data-skin="logic">
             <MenuButton root={service.menu}
                         onInit={element => TourAnchors.register(lifecycle, element, "menu")}
                         appearance={{color: Colors.gray, activeColor: Colors.bright, tinyTriangle: true}}>
                 <h5>openDAW</h5>
             </MenuButton>
-            <hr/>
+            <LogicViewButtons lifecycle={lifecycle} service={service}/>
+            <Group onInit={element => StudioPreferences.catchupAndSubscribe(enabled =>
+                element.classList.toggle("hidden", !enabled), "visibility", "enable-history-buttons")}>
+                <UndoRedoButtons lifecycle={lifecycle} service={service}/>
+            </Group>
+            <div className="spacer"/>
+            <div className="logic-transport" data-logic="transport">
+                <LogicLocateButtons lifecycle={lifecycle} service={service}/>
+                {transport}
+            </div>
+            <div className="logic-lcd" data-logic="lcd">
+                {timecodes}
+            </div>
+            <div className="logic-modes">
+                <div data-logic="metronome">
+                    <MetronomeControl lifecycle={lifecycle}
+                                      service={service}
+                                      preferences={preferences}/>
+                </div>
+                <LogicTypingButton lifecycle={lifecycle} service={service}/>
+                <div style={{display: "flex", columnGap: "4px"}}
+                     onInit={element => TourAnchors.register(lifecycle, element, "midi")}>
+                    <MidiAccessButton lifecycle={lifecycle}/>
+                    <CaptureMidiButton lifecycle={lifecycle} service={service}/>
+                </div>
+                <BaseFrequencyControl lifecycle={lifecycle} service={service}/>
+            </div>
+            <div className="spacer"/>
+            {
+                location.origin.includes("dev.opendaw.studio")
+                && (<h5 style={{color: Colors.cream.toString()}}>DEV VERSION (UNSTABLE)</h5>)}
             <div style={{display: "flex", alignItems: "center", columnGap: "4px"}}>
                 {manuals}
                 {spotlight}
             </div>
-            <hr/>
-            <Group onInit={element => StudioPreferences.catchupAndSubscribe(enabled =>
-                element.classList.toggle("hidden", !enabled), "visibility", "enable-history-buttons")}>
-                <UndoRedoButtons lifecycle={lifecycle} service={service}/>
-                <hr/>
-            </Group>
-            <div style={{display: "flex", columnGap: "4px"}}
-                 onInit={element => TourAnchors.register(lifecycle, element, "midi")}>
-                <MidiAccessButton lifecycle={lifecycle}/>
-                <CaptureMidiButton lifecycle={lifecycle} service={service}/>
-            </div>
-            <hr/>
-            {transport}
-            <hr/>
-            {timecodes}
-            <BaseFrequencyControl lifecycle={lifecycle} service={service}/>
-            <hr/>
-            <MetronomeControl lifecycle={lifecycle}
-                              service={service}
-                              preferences={preferences}/>
-            <hr/>
-            <div style={{flex: "1 0 0"}}/>
-            {
-                location.origin.includes("dev.opendaw.studio")
-                && (<h5 style={{color: Colors.cream.toString()}}>DEV VERSION (UNSTABLE)</h5>)}
             <LocalLink href="/contests/2026" className="contest">Contest 2026</LocalLink>
-            <div style={{flex: "2 0 0"}}/>
             <HorizontalPeakMeter lifecycle={lifecycle} peaksInDb={peaksInDb} width="4em"/>
-            <hr/>
             <div className="panel-selector" onInit={element => TourAnchors.register(lifecycle, element, "screens")}>
                 <RadioGroup lifecycle={lifecycle}
                             model={new class implements ObservableValue<Nullable<Workspace.ScreenKeys>> {
@@ -150,7 +162,6 @@ export const Header = ({lifecycle, service}: Construct) => {
                                 }))}
                             appearance={{framed: true, landscape: true}}/>
             </div>
-            <hr/>
             <PerformanceStats lifecycle={lifecycle} service={service}/>
         </header>
     )

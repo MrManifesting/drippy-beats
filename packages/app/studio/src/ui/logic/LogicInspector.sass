@@ -1,0 +1,189 @@
+@use "@/colors"
+
+component
+  flex: 1 0 0
+  width: 100%
+  height: 100%
+  display: flex
+  flex-direction: column
+  overflow-y: auto
+  overflow-x: hidden
+  background-color: var(--color-panel-background)
+  font-size: 11px
+  color: var(--color-gray)
+
+  section
+    border-bottom: 1px solid rgba(black, 0.5)
+
+    > header
+      display: flex
+      align-items: center
+      column-gap: 6px
+      height: 22px
+      padding: 0 8px
+      font-weight: 500
+      color: var(--color-bright)
+      background: linear-gradient(rgba(white, 0.06), rgba(white, 0.02))
+      border-bottom: 1px solid rgba(black, 0.4)
+      white-space: nowrap
+      overflow: hidden
+
+      > .disclosure
+        color: var(--color-shadow)
+        font-size: 9px
+
+      > .title
+        overflow: hidden
+        text-overflow: ellipsis
+
+  section.region
+    > .rows
+      padding: 6px 8px 8px
+      display: flex
+      flex-direction: column
+      row-gap: 3px
+
+      > .hint
+        color: var(--color-shadow)
+        line-height: 1.4
+
+      > .row
+        display: grid
+        grid-template-columns: 58px 1fr
+        align-items: center
+        min-height: 18px
+
+        > label
+          color: var(--color-dark)
+          text-align: right
+          padding-right: 8px
+
+        > .value
+          font-family: "SF Mono", Menlo, Consolas, monospace
+          color: var(--color-bright)
+          white-space: pre
+
+          > button.toggle
+            font: inherit
+            font-size: 10px
+            padding: 1px 8px
+            border-radius: 3px
+            border: 1px solid rgba(black, 0.6)
+            color: var(--color-gray)
+            background: linear-gradient(rgba(white, 0.12), rgba(white, 0.06))
+            cursor: pointer
+
+            &.on
+              color: black
+              background: #e6c547
+
+          > .swatch
+            display: inline-block
+            width: 28px
+            height: 11px
+            border-radius: 2px
+            background-color: hsl(var(--region-hue, 120), 55%, 52%)
+
+  section.track
+    flex: 1 0 auto
+    display: flex
+    flex-direction: column
+
+    > .strips
+      flex: 1 0 auto
+      display: flex
+      column-gap: 4px
+      padding: 6px 4px
+
+      > .column
+        flex: 1 1 0
+        min-width: 0
+        display: flex
+        flex-direction: column
+        row-gap: 6px
+        padding: 4px
+        border-radius: 3px
+        background-color: rgba(white, 0.025)
+
+        &.selected-track
+          box-shadow: inset 0 0 0 1px rgba(white, 0.08)
+
+        > .slots
+          display: flex
+          flex-direction: column
+          row-gap: 2px
+
+          .slot-label
+            font-size: 9px
+            color: var(--color-shadow)
+            margin-top: 3px
+
+          .slot
+            height: 17px
+            line-height: 15px
+            padding: 0 5px
+            border-radius: 3px
+            border: 1px solid rgba(black, 0.6)
+            white-space: nowrap
+            overflow: hidden
+            text-overflow: ellipsis
+            font-size: 10px
+            color: var(--color-gray)
+            background: linear-gradient(rgba(white, 0.1), rgba(white, 0.05))
+
+            &.setting
+              color: var(--color-bright)
+
+            &.instrument
+              color: #f2e7b5
+              background: linear-gradient(#5b5644, #48443a)
+
+              &.empty
+                color: var(--color-shadow)
+                background: rgba(black, 0.2)
+
+            &.insert
+              display: flex
+              align-items: center
+              column-gap: 4px
+              color: #d9e7ff
+              background: linear-gradient(#3c5a80, #2f4766)
+
+              > .power
+                flex: 0 0 7px
+                height: 7px
+                border-radius: 50%
+                background-color: #8fd18a
+                box-shadow: 0 0 3px #8fd18a
+                cursor: pointer
+
+              > .name
+                overflow: hidden
+                text-overflow: ellipsis
+
+              &.bypassed
+                color: var(--color-shadow)
+                background: linear-gradient(#3a3a3a, #303030)
+
+                > .power
+                  background-color: #555
+                  box-shadow: none
+
+              &.empty-slot
+                color: var(--color-shadow)
+                background: rgba(black, 0.2)
+
+          .inserts
+            display: flex
+            flex-direction: column
+            row-gap: 2px
+
+        > .strip-host
+          flex: 1 0 380px
+          display: grid
+          grid-template-rows: auto auto auto auto 40px 1fr auto
+          row-gap: 4px
+          justify-content: center
+
+          > *
+            grid-row: 1 / 8

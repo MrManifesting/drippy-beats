@@ -1,15 +1,19 @@
 @use "@/colors"
 
+// Logic Pro 11-style control bar: view buttons on the left, transport + LCD + modes centered, utilities on the right
 component
-  height: 2.5em
-  padding: 0.25em 0.5em
-  column-gap: 1em
+  height: 3.25em
+  padding: 0 0.625em
+  column-gap: 0.75em
   display: flex
   place-items: center
-  background-color: var(--color-header-background)
+  background: linear-gradient(hsl(0, 0%, 23%), hsl(0, 0%, 18%))
+  border-bottom: 1px solid black
+  box-shadow: inset 0 1px 0 rgba(white, 0.07)
 
   h5
     font-size: 0.75rem
+    font-weight: 500
     display: flex
     align-items: center
     column-gap: 0.5em
@@ -30,21 +34,87 @@ component
     outline: none
     background-color: rgba(white, 0.08)
 
+  > .spacer
+    flex: 1 0 0
+
+  // Logic-style rounded "pill" button groups
+  .logic-view-buttons, .logic-locate, .logic-modes, .logic-transport > [class^="TransportGroup"], > [class^="UndoRedoButtons"]
+    display: flex
+    align-items: center
+    column-gap: 2px
+    padding: 2px
+    border-radius: 6px
+    background: rgba(black, 0.28)
+    box-shadow: inset 0 1px 2px rgba(black, 0.5), 0 1px 0 rgba(white, 0.06)
+
+  .logic-view-buttons, .logic-locate, .logic-modes, .logic-transport
+    [data-class="button"], [data-class="checkbox"]
+      min-width: 28px
+      height: 24px
+      display: flex
+      align-items: center
+      justify-content: center
+      border-radius: 4px
+      font-size: 15px
+
+      &:hover
+        background-color: rgba(white, 0.06)
+
+  .logic-transport
+    display: flex
+    align-items: center
+    column-gap: 4px
+
+    > [class^="TransportGroup"]
+      // Logic order: stop, play, record, then cycle
+      > :nth-child(1)
+        order: 3
+      > :nth-child(2)
+        order: 2
+      > :nth-child(3)
+        order: 1
+      > :nth-child(4)
+        order: 4
+        margin-left: 4px
+
+        &:has(input:checked)
+          background-color: hsl(48, 80%, 52%)
+          border-radius: 4px
+          color: black
+
+  // the LCD
+  .logic-lcd
+    display: flex
+    align-items: center
+    height: 2.625em
+    padding: 0 4px
+    border-radius: 7px
+    background: linear-gradient(hsl(210, 6%, 10%), hsl(210, 6%, 7%))
+    border: 1px solid black
+    box-shadow: inset 0 1px 6px rgba(black, 0.8), 0 1px 0 rgba(white, 0.08)
+    --display-stroke: hsl(205, 30%, 75%)
+    --unit-display-size: 19px
+    --unit-display-label-size: 7.5px
+
+  .logic-modes
+    > [data-logic="metronome"]
+      display: flex
+
   a.manuals
     display: flex
-    color: var(--color-green)
+    color: var(--color-gray)
     cursor: pointer
 
     &:hover
       color: var(--color-bright)
 
   a.contest
-    font-size: 0.75rem
+    font-size: 0.6875rem
     white-space: nowrap
-    padding: 0.25em 0.875em
+    padding: 0.125em 0.75em
     border-radius: 999px
-    border: 1px solid var(--color-orange)
-    color: var(--color-orange)
+    border: 1px solid rgba(white, 0.15)
+    color: var(--color-dark)
 
   a.support
     display: flex

@@ -3,8 +3,10 @@
 
 html, body
   font-size: 16px
-  font-family: Rubik, sans-serif
-  font-weight: 300
+  // Logic Pro uses the system UI font (SF Pro on macOS); fall back to Rubik elsewhere
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Rubik, sans-serif
+  font-weight: 400
+  -webkit-font-smoothing: antialiased
   font-variant-numeric: tabular-nums
   text-rendering: optimizeLegibility
   margin: 0

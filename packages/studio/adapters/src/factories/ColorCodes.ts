@@ -23,7 +23,7 @@ export namespace ColorCodes {
             case TrackType.Audio:
                 return 200
             case TrackType.Notes:
-                return 45
+                return 120 // Logic Pro: software-instrument (MIDI) regions are green
             case TrackType.Value:
                 return 156
             default:

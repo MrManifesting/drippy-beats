@@ -43,6 +43,10 @@ export const GlobalShortcutsFactory = ShortcutValidator.validate({
         shortcut: Shortcut.of(Key.Period),
         description: "Stop playback"
     },
+    "go-to-start": {
+        shortcut: Shortcut.of(Key.Enter),
+        description: "Go to the beginning of the project (Logic: Return)"
+    },
     "start-recording": {
         shortcut: Shortcut.of(Key.KeyR),
         description: "Start recording"
@@ -56,20 +60,40 @@ export const GlobalShortcutsFactory = ShortcutValidator.validate({
         description: "Start recording without count-in"
     },
     "toggle-software-keyboard": {
-        shortcut: Shortcut.of(Key.KeyK, {ctrl}),
-        description: "Show or hide software keyboard"
+        shortcut: Shortcut.of("CapsLock"),
+        description: "Show or hide Musical Typing (Logic: Caps Lock)"
     },
     "toggle-device-panel": {
         shortcut: Shortcut.of(Key.KeyD, {shift}),
         description: "Show or hide device panel"
     },
     "toggle-content-editor-panel": {
-        shortcut: Shortcut.of(Key.KeyE, {shift}),
-        description: "Show or hide content editor"
+        shortcut: Shortcut.of(Key.KeyE),
+        description: "Show or hide the editor (Logic: E)"
     },
     "toggle-browser-panel": {
-        shortcut: Shortcut.of(Key.KeyB, {shift}),
-        description: "Show or hide browser panel"
+        shortcut: Shortcut.of(Key.KeyY),
+        description: "Show or hide the library (Logic: Y)"
+    },
+    "toggle-inspector-panel": {
+        shortcut: Shortcut.of(Key.KeyI),
+        description: "Show or hide the inspector (Logic: I)"
+    },
+    "toggle-piano-roll": {
+        shortcut: Shortcut.of(Key.KeyP),
+        description: "Show or hide the piano roll (Logic: P)"
+    },
+    "toggle-mixer": {
+        shortcut: Shortcut.of(Key.KeyX),
+        description: "Show or hide the mixer (Logic: X)"
+    },
+    "toggle-smart-controls": {
+        shortcut: Shortcut.of(Key.KeyB),
+        description: "Show or hide Smart Controls (Logic: B, placeholder)"
+    },
+    "new-track": {
+        shortcut: Shortcut.of(Key.KeyN, {ctrl, alt}),
+        description: "New software instrument track (Logic: ⌥⌘N)"
     },
     "toggle-tempo-track": {
         shortcut: Shortcut.of(Key.KeyT, {shift}),
@@ -100,12 +124,12 @@ export const GlobalShortcutsFactory = ShortcutValidator.validate({
         description: "Toggle follow playhead"
     },
     "toggle-metronome": {
-        shortcut: Shortcut.of(Key.KeyM, {ctrl}),
-        description: "Toggle metronome"
+        shortcut: Shortcut.of(Key.KeyK),
+        description: "Toggle metronome (Logic: K)"
     },
     "toggle-loop": {
-        shortcut: Shortcut.of(Key.KeyL, {shift}),
-        description: "Toggle loop mode"
+        shortcut: Shortcut.of(Key.KeyC),
+        description: "Toggle cycle mode (Logic: C)"
     },
     "toggle-mute": {
         shortcut: Shortcut.of(Key.KeyM),

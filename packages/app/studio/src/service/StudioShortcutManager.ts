@@ -26,6 +26,7 @@ import {ChordTrackShortcuts, ChordTrackShortcutsFactory} from "@/ui/shortcuts/Ch
 import {RouteLocation} from "@opendaw/lib-jsx"
 import {CreateTrack} from "@/ui/browse/CreateTrackButtons"
 import {ShortcutStorage} from "@/service/ShortcutStorage"
+import {LogicViews} from "@/ui/logic/LogicViews"
 
 export namespace StudioShortcutManager {
     export type ShortcutsMap = Record<string, ShortcutDefinitions>
@@ -101,6 +102,7 @@ export namespace StudioShortcutManager {
                 if (isPlaying) {engine.stop()} else {engine.play()}
             }),
             gc.register(gs["stop-playback"].shortcut, () => engine.stop(true)),
+            gc.register(gs["go-to-start"].shortcut, () => service.runIfProject(() => engine.setPosition(0))),
             gc.register(gs["start-recording"].shortcut, () => {
                 if (isCountingIn.getValue()) {
                     engine.stop()
@@ -125,8 +127,13 @@ export namespace StudioShortcutManager {
             gc.register(gs["capture-midi"].shortcut, () => service.runIfProject(project => project.commitMidiCapture())),
             gc.register(gs["toggle-software-keyboard"].shortcut, () => service.toggleSoftwareKeyboard()),
             gc.register(gs["toggle-device-panel"].shortcut, () => panelLayout.getByType(PanelType.DevicePanel).toggleMinimize()),
-            gc.register(gs["toggle-content-editor-panel"].shortcut, () => panelLayout.getByType(PanelType.ContentEditor).toggleMinimize()),
-            gc.register(gs["toggle-browser-panel"].shortcut, () => panelLayout.getByType(PanelType.BrowserPanel).toggleMinimize()),
+            gc.register(gs["toggle-content-editor-panel"].shortcut, () => LogicViews.toggleEditor(service)),
+            gc.register(gs["toggle-browser-panel"].shortcut, () => LogicViews.toggleLibrary(service)),
+            gc.register(gs["toggle-inspector-panel"].shortcut, () => LogicViews.toggleInspector(service)),
+            gc.register(gs["toggle-piano-roll"].shortcut, () => LogicViews.toggleEditor(service)),
+            gc.register(gs["toggle-mixer"].shortcut, () => LogicViews.toggleMixer(service)),
+            gc.register(gs["toggle-smart-controls"].shortcut, () => LogicViews.smartControls()),
+            gc.register(gs["new-track"].shortcut, () => {if (service.hasProfile) {CreateTrack.instrument(service)}}),
             gc.register(gs["toggle-tempo-track"].shortcut, () => tempo.setValue(!tempo.getValue())),
             gc.register(gs["toggle-markers-track"].shortcut, () => markers.setValue(!markers.getValue())),
             gc.register(gs["toggle-signature-track"].shortcut, () => signature.setValue(!signature.getValue())),

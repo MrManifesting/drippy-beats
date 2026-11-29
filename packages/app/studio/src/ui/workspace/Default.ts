@@ -5,11 +5,20 @@ import {IconSymbol} from "@opendaw/studio-enums"
 
 const BrowserPanel = PanelState.create({
     type: "panel",
-    name: "Browser",
+    name: "Library",
     icon: IconSymbol.Panel,
     panelType: PanelType.BrowserPanel,
     constrains: {type: "flex", minSize: 300, maxSize: 300, flex: 0},
     minimized: true
+})
+// Logic Pro-style inspector: selected region parameters plus the selected track's channel strip (toggle with I)
+const InspectorPanel = PanelState.create({
+    type: "panel",
+    name: "Inspector",
+    icon: IconSymbol.Mixing,
+    panelType: PanelType.Inspector,
+    notPopoutable: true,
+    constrains: {type: "flex", minSize: 236, maxSize: 236, flex: 0}
 })
 const DevicesPanel = PanelState.create({
     type: "panel",
@@ -74,6 +83,7 @@ export const DefaultWorkspace = Object.freeze({
             orientation: "horizontal",
             contents: [
                 BrowserPanel,
+                InspectorPanel,
                 {
                     type: "layout",
                     orientation: "vertical",

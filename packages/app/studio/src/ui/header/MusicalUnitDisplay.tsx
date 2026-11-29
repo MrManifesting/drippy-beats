@@ -21,8 +21,8 @@ export const MusicalUnitDisplay = ({lifecycle, service}: Construct) => {
     const unitDisplays = [
         <UnitDisplay lifecycle={lifecycle} name="bar" value={barUnitString} numChars={3}/>,
         <UnitDisplay lifecycle={lifecycle} name="beat" value={beatUnitString} numChars={2}/>,
-        <UnitDisplay lifecycle={lifecycle} name="semi" value={semiquaverUnitString} numChars={2}/>,
-        <UnitDisplay lifecycle={lifecycle} name="ticks" value={ticksUnitString} numChars={3}/>
+        <UnitDisplay lifecycle={lifecycle} name="div" value={semiquaverUnitString} numChars={2}/>,
+        <UnitDisplay lifecycle={lifecycle} name="tick" value={ticksUnitString} numChars={3}/>
     ]
     return (
         <div className={className} onInit={element => {

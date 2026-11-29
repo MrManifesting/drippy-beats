@@ -441,7 +441,7 @@ export class CloudSync {
         const where = remote?.saved_by_device ? `on ${remote.saved_by_device}` : "on another device"
         const when = remote !== null ? ` (${new Date(remote.updated_at).toLocaleString()})` : ""
         const choice = await Dialogs.choose<"cancel" | "theirs" | "mine">({
-            headline: "This beat changed in two places",
+            headline: "Changed on two devices",
             message: `It was saved ${where}${when} after the copy you are editing.\n\n` +
                 "Keep mine: your version becomes the cloud copy. Theirs stays in Versions.\n" +
                 "Use the cloud copy: opens theirs here. Yours is kept in Versions first.",

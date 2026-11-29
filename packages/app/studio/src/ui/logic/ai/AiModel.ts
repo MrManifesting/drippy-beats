@@ -24,17 +24,23 @@ export namespace AiModel {
     // ---------- actions ----------
     export type DrumRow = { channel: string | number, steps: ReadonlyArray<number>, velocity?: number | ReadonlyArray<number>, ratchet?: Record<string, number> }
     export type Note = { pitch: number, start: number, length: number, velocity: number }
+    // Revamp EQ bands (see RevampDeviceBoxAdapter): shelves and bells have gain, bells and passes have Q
+    export type EqBand = "highPass" | "lowShelf" | "lowBell" | "midBell" | "highBell" | "highShelf" | "lowPass"
     export type Action =
         | { type: "set_tempo", bpm: number }
         | { type: "drum_pattern", target: "selected" | "new", name?: string, steps: number, rows: ReadonlyArray<DrumRow> }
         | { type: "notes", target: "selected" | "new", track?: string, name?: string, bars: number, replace: boolean, notes: ReadonlyArray<Note> }
+        | { type: "set_channel", channel: string, volumeDb?: number, pan?: number }
+        | { type: "set_eq", channel: string, band: EqBand, frequency?: number, gain?: number, q?: number, enabled?: boolean }
+        | { type: "set_compressor", channel: string, threshold?: number, ratio?: number, knee?: number, attack?: number, release?: number, makeup?: number, inputGain?: number, mix?: number }
+        | { type: "set_master", amount?: number, gain?: number, ceiling?: number, width?: number, limiter?: boolean, enabled?: boolean }
         | { type: "mix_tip", text: string }
     export type Answer = { reply: string, actions: ReadonlyArray<Action>, dropped: number }
 
     export const SystemPrompt = `You are the producer assistant inside Drippy Beats, a browser DAW with an FL Studio-style Channel Rack.
 Answer with ONE JSON object only, no prose around it:
 {"reply": "<short friendly answer, max 3 sentences>", "actions": [ ...zero or more actions... ]}
-Actions (steps are 16th notes, step 0 = the downbeat; the project summary lists the channels and tracks you can use):
+Actions (steps are 16th notes, step 0 = the downbeat; the project summary lists the channels, tracks, mixer levels and master state you can use):
 - {"type":"set_tempo","bpm":140}
 - {"type":"drum_pattern","target":"selected"|"new","name":"Trap 1","steps":16|32|64,"rows":[{"channel":"Kick","steps":[0,7,10],"velocity":0.9,"ratchet":{"14":3}}]}
   channel = a Channel Rack channel name from the summary (or its pitch number). Listed rows replace that channel's steps; unlisted channels stay.
@@ -42,6 +48,14 @@ Actions (steps are 16th notes, step 0 = the downbeat; the project summary lists 
 - {"type":"notes","target":"selected"|"new","track":"808","name":"Chords","bars":2,"replace":true,"notes":[{"pitch":"C3","start":0,"length":8,"velocity":0.8}]}
   pitch = MIDI number or name with octave (C3 = 60, C2 = 48, 808s usually C1..C2). start/length in steps. Use for chords, melodies and 808 lines.
   target "selected" writes into the pattern open in the editor (if it is on that track); "new" adds a new pattern after the last one on the track.
+- {"type":"set_channel","channel":"Drums","volumeDb":-6,"pan":-0.2}
+  channel = a mixer channel name from the summary (mixer list). volumeDb in dB (-60..+6, 0 = unity), pan -1 (left) .. +1 (right), 0 = centre. Give at least one of volumeDb/pan.
+- {"type":"set_eq","channel":"Drums","band":"lowShelf","frequency":120,"gain":4,"q":1.2,"enabled":true}
+  band = highPass, lowShelf, lowBell, midBell, highBell, highShelf or lowPass (the Revamp EQ on that channel; one is added if the channel has none). frequency 20..20000 Hz, gain -24..+24 dB (shelves and bells only), q 0.01..10 (bells and passes only). Give at least one of frequency/gain/q/enabled.
+- {"type":"set_compressor","channel":"Bass","threshold":-18,"ratio":4,"attack":10,"release":120,"knee":2,"makeup":3,"mix":100}
+  threshold -60..0 dB, ratio 1..24, attack 0..100 ms, release 5..1500 ms, knee 0..24 dB, makeup -40..+40 dB, mix 0..100% (100 = fully compressed). (The Compressor on that channel; one is added if the channel has none.)
+- {"type":"set_master","amount":80,"gain":1.5,"ceiling":-1,"width":120,"limiter":true}
+  amount 0..100% (how much of the stored reference match to apply), gain -12..+12 dB, ceiling -6..0 dB, width 0..200% (100 = as mixed). These change the mastering controls only; matching to a reference profile still needs Analyse in the Mastering panel — suggest it in "reply" instead of pretending to match.
 - {"type":"mix_tip","text":"..."} for mixing advice (text only, nothing is changed).
 Keep it musical and in the project key when one is given. Only use channels/tracks from the summary. If the request is unclear, ask in "reply" with no actions.`
 
@@ -60,6 +74,33 @@ Keep it musical and in the project key when one is given. Only use channels/trac
     const clampInt = (value: number, min: number, max: number): number => Math.max(min, Math.min(max, Math.round(value)))
     const clamp = (value: number, min: number, max: number): number => Math.max(min, Math.min(max, value))
     const num = (value: unknown, fallback: number): number => typeof value === "number" && Number.isFinite(value) ? value : fallback
+    // a finite number clamped into range, or undefined when the model did not send one
+    const clampNum = (value: unknown, min: number, max: number): number | undefined =>
+        typeof value === "number" && Number.isFinite(value) ? clamp(value, min, max) : undefined
+
+    // value formatting shared with the proposal card (AiProject preview)
+    export const formatDb = (value: number, fractionDigits: number = 1): string =>
+        `${value > 0 ? "+" : ""}${value.toFixed(fractionDigits)} dB`
+    export const formatHz = (value: number): string => `${Math.round(value)} Hz`
+    export const formatPercent = (value: number): string => `${Math.round(value * 100)}%`
+    export const formatPan = (value: number): string => value.toFixed(2)
+
+    export const EqBandLabels: Record<EqBand, string> = {
+        highPass: "High-Pass", lowShelf: "Low-Shelf", lowBell: "Low-Bell", midBell: "Mid-Bell",
+        highBell: "High-Bell", highShelf: "High-Shelf", lowPass: "Low-Pass"
+    }
+    // shelves and bells have gain, bells and passes have Q (Revamp)
+    export const eqBandHasGain = (band: EqBand): boolean => band !== "highPass" && band !== "lowPass"
+    export const eqBandHasQ = (band: EqBand): boolean => band !== "lowShelf" && band !== "highShelf"
+    // "low-shelf", "Low Shelf", "lowshelf" all mean lowShelf; anything else is not a band
+    export const normalizeBand = (value: unknown): EqBand | null => {
+        if (typeof value !== "string") {return null}
+        const bands: Record<string, EqBand> = {
+            highpass: "highPass", lowshelf: "lowShelf", lowbell: "lowBell", midbell: "midBell",
+            highbell: "highBell", highshelf: "highShelf", lowpass: "lowPass"
+        }
+        return bands[value.toLowerCase().replace(/[^a-z]/g, "")] ?? null
+    }
 
     // the first {...} block of the text (models sometimes wrap JSON in ``` fences or add a sentence)
     export const extractJSON = (text: string): unknown => {
@@ -116,6 +157,53 @@ Keep it musical and in the project key when one is given. Only use channels/trac
                 const bars = clampInt(num(raw.bars, Math.ceil(Math.max(...notes.map(n => n.start + n.length)) / 16)), 1, 16)
                 return {type: "notes", target, track: str(raw.track), name: str(raw.name), bars, replace: raw.replace !== false, notes}
             }
+            case "set_channel": {
+                const channel = str(raw.channel)
+                if (channel === undefined) {return null}
+                const volumeDb = clampNum(raw.volumeDb, -96, 6)
+                const pan = clampNum(raw.pan, -1, 1)
+                return volumeDb === undefined && pan === undefined ? null : {type: "set_channel", channel, volumeDb, pan}
+            }
+            case "set_eq": {
+                const channel = str(raw.channel)
+                const band = normalizeBand(raw.band)
+                if (channel === undefined || band === null) {return null}
+                const frequency = clampNum(raw.frequency, 20, 20000)
+                // gain only exists on shelves and bells, Q only on bells and passes — the rest is dropped
+                const gain = eqBandHasGain(band) ? clampNum(raw.gain, -24, 24) : undefined
+                const q = eqBandHasQ(band) ? clampNum(raw.q, 0.01, 10) : undefined
+                const enabled = typeof raw.enabled === "boolean" ? raw.enabled : undefined
+                return frequency === undefined && gain === undefined && q === undefined && enabled === undefined
+                    ? null : {type: "set_eq", channel, band, frequency, gain, q, enabled}
+            }
+            case "set_compressor": {
+                const channel = str(raw.channel)
+                if (channel === undefined) {return null}
+                const threshold = clampNum(raw.threshold, -60, 0)
+                const ratio = clampNum(raw.ratio, 1, 24)
+                const knee = clampNum(raw.knee, 0, 24)
+                const attack = clampNum(raw.attack, 0, 100)
+                const release = clampNum(raw.release, 5, 1500)
+                const makeup = clampNum(raw.makeup, -40, 40)
+                const inputGain = clampNum(raw.inputGain, -30, 30)
+                const mix = clampNum(raw.mix, 0, 100)
+                return threshold === undefined && ratio === undefined && knee === undefined && attack === undefined
+                    && release === undefined && makeup === undefined && inputGain === undefined && mix === undefined
+                    ? null : {type: "set_compressor", channel, threshold, ratio, knee, attack, release, makeup, inputGain,
+                        mix: mix === undefined ? undefined : mix / 100}
+            }
+            case "set_master": {
+                const amount = clampNum(raw.amount, 0, 100)
+                const gain = clampNum(raw.gain, -12, 12)
+                const ceiling = clampNum(raw.ceiling, -6, 0)
+                const width = clampNum(raw.width, 0, 200)
+                const limiter = typeof raw.limiter === "boolean" ? raw.limiter : undefined
+                const enabled = typeof raw.enabled === "boolean" ? raw.enabled : undefined
+                return amount === undefined && gain === undefined && ceiling === undefined && width === undefined
+                    && limiter === undefined && enabled === undefined
+                    ? null : {type: "set_master", amount: amount === undefined ? undefined : amount / 100, gain, ceiling,
+                        width: width === undefined ? undefined : width / 100, limiter, enabled}
+            }
             case "mix_tip":
                 return typeof raw.text === "string" && raw.text.trim() !== "" ? {type: "mix_tip", text: raw.text.trim().slice(0, 1200)} : null
             default:
@@ -158,6 +246,42 @@ Keep it musical and in the project key when one is given. Only use channels/trac
             case "set_tempo": return `Set tempo to ${Math.round(action.bpm * 10) / 10} BPM`
             case "drum_pattern": return `${action.target === "new" ? "New drum pattern" : "Drum pattern"}${action.name ? ` "${action.name}"` : ""}: ${action.rows.length} channel${action.rows.length === 1 ? "" : "s"}, ${action.steps} steps`
             case "notes": return `${action.target === "new" ? "New pattern" : "Notes"}${action.track ? ` on ${action.track}` : ""}${action.name ? ` "${action.name}"` : ""}: ${action.notes.length} notes, ${action.bars} bar${action.bars === 1 ? "" : "s"}${action.replace ? " (replaces)" : ""}`
+            case "set_channel": {
+                const parts: Array<string> = []
+                if (action.volumeDb !== undefined) {parts.push(`volume → ${formatDb(action.volumeDb)}`)}
+                if (action.pan !== undefined) {parts.push(`pan → ${formatPan(action.pan)}`)}
+                return `${action.channel}: ${parts.join(", ")}`
+            }
+            case "set_eq": {
+                const parts: Array<string> = []
+                if (action.frequency !== undefined) {parts.push(`freq → ${formatHz(action.frequency)}`)}
+                if (action.gain !== undefined) {parts.push(`gain → ${formatDb(action.gain)}`)}
+                if (action.q !== undefined) {parts.push(`Q → ${Math.round(action.q * 100) / 100}`)}
+                if (action.enabled !== undefined) {parts.push(action.enabled ? "on" : "off")}
+                return `${action.channel} · Revamp ${EqBandLabels[action.band]}: ${parts.join(", ")}`
+            }
+            case "set_compressor": {
+                const parts: Array<string> = []
+                if (action.threshold !== undefined) {parts.push(`threshold → ${formatDb(action.threshold)}`)}
+                if (action.ratio !== undefined) {parts.push(`ratio → ${Math.round(action.ratio * 10) / 10}:1`)}
+                if (action.knee !== undefined) {parts.push(`knee → ${formatDb(action.knee)}`)}
+                if (action.attack !== undefined) {parts.push(`attack → ${Math.round(action.attack)} ms`)}
+                if (action.release !== undefined) {parts.push(`release → ${Math.round(action.release)} ms`)}
+                if (action.makeup !== undefined) {parts.push(`makeup → ${formatDb(action.makeup)}`)}
+                if (action.inputGain !== undefined) {parts.push(`input → ${formatDb(action.inputGain)}`)}
+                if (action.mix !== undefined) {parts.push(`mix → ${formatPercent(action.mix)}`)}
+                return `${action.channel} · Compressor: ${parts.join(", ")}`
+            }
+            case "set_master": {
+                const parts: Array<string> = []
+                if (action.amount !== undefined) {parts.push(`amount → ${formatPercent(action.amount)}`)}
+                if (action.gain !== undefined) {parts.push(`gain → ${formatDb(action.gain)}`)}
+                if (action.ceiling !== undefined) {parts.push(`ceiling → ${formatDb(action.ceiling, 2)}`)}
+                if (action.width !== undefined) {parts.push(`width → ${formatPercent(action.width)}`)}
+                if (action.limiter !== undefined) {parts.push(action.limiter ? "limiter on" : "limiter off")}
+                if (action.enabled !== undefined) {parts.push(action.enabled ? "mastering on" : "mastering off")}
+                return `Master: ${parts.join(", ")}`
+            }
             case "mix_tip": return `Mix tip: ${action.text}`
         }
     }

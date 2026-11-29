@@ -7,7 +7,8 @@ component
   flex-direction: column
   row-gap: 1px
   position: relative
-  @include colors.panel-background
+  // Drippy glass: bed is transparent so the wallpaper shows through (keys stay functional)
+  background-color: transparent
 
   > .controls
     top: 1rem
@@ -18,8 +19,10 @@ component
     display: grid
     grid-template-columns: 100px auto
     align-items: center
-    @include colors.panel-background-dark
-    box-shadow: 0 1em 1em 0 rgba(black, 0.25)
+    // Drippy glass: floating controls panel (keeps its tab shape)
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015))
+    border: 1px solid rgba(255, 255, 255, 0.07)
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3)
     font-size: 0.875em
 
     span

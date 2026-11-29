@@ -77,8 +77,9 @@ the words are.
 - **Click or swipe** across a take's row to use that take for those cells. Each cell belongs to exactly one take.
 - Freestyle builds the comp as audio slices (*Comp · Take N*) on a **Comp** lane. The slices have short fades, so
   the cuts don't click. All takes are muted, so the comp is what plays.
-- **Listen to comp** solos the comp over the beat, **Auto comp** fills every cell with the newest take that covers
-  it, and **Clear** removes the comp.
+- **Listen to comp** solos the comp over the beat, **Auto comp** picks the best take for every bar (most words, no
+  clipping, a healthy level, few cuts; see [freestyle-to-song.md](freestyle-to-song.md)), and **Clear** removes the
+  comp.
 - The comp is ordinary regions in the project. Reopening the panel reads it back into the grid, and you can still
   edit the slices in the timeline.
 
@@ -86,7 +87,9 @@ the words are.
 
 ### Drippy Vocal (one click)
 
-**✨ Drippy Vocal** puts this chain on the vocal track (clicking it again replaces it instead of stacking):
+Pick a preset (Drippy Vocal, Hard Tune, Smooth, Ad-libs, Raw; see [freestyle-to-song.md](freestyle-to-song.md))
+and press **✨ Apply vocal chain**. The default *Drippy Vocal* preset puts this chain on the vocal track (applying again
+replaces it instead of stacking):
 
 1. **Drip Vocal EQ** (Revamp): high-pass at 90 Hz (12 dB/oct), −2.5 dB at 280 Hz (mud), +2 dB at 3.2 kHz
    (presence), and a +2.5 dB high shelf at 10 kHz (air).

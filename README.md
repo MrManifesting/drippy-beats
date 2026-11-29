@@ -66,6 +66,11 @@ appears in the header:
 
 - **Sign in** with an email magic link or Google. Pick a **display name** and colour, shown to friends in rooms.
 - **☁ Save current project** to your private cloud storage (project + samples), and open or delete it from any browser.
+- **🎛 Co-produce live:** start a room from the beat you have open and send the invite link. Everyone signed in with
+  the link edits **the same beat at the same time**: notes, patterns, mixer, devices and Freestyle recordings sync
+  instantly, with coloured cursors, who's-editing-where and a sync pill (*Live / Syncing / Reconnecting*). The room
+  is saved in the cloud, so friends can join later even when nobody is online.
+  See [docs/drippy-beats/co-producing.md](docs/drippy-beats/co-producing.md).
 - **Rooms:** pick a room name and send the link (`…/drippy-beats/?room=<name>`). Everyone signed in sees who's here
   (and who's recording), chats, and starts **video or voice** in the chat tab. Each video tile can be **muted**,
   **hidden** or **popped out** (Picture-in-Picture). Freestyle's **Invite a friend** opens a room on the live site.
@@ -151,8 +156,13 @@ Hit **🎤 Freestyle** in the header. It opens a recording drawer:
    the *Freestyle Vocals* track. You can audition (solo), mute, rename and delete takes; undo works.
 4. **Comp.** Swipe across the take rows to build one comp from the best lines. Short crossfades are added for you.
 5. **Finish.**
-   - **✨ Drippy Vocal** adds a one-click chain: high-pass and EQ, compressor, **Drip De-Esser**, autotune in the
-     project key, and reverb and delay sends.
+   - **Auto comp** picks the best take for every bar (most words, no clipping, few cuts).
+   - **✨ Vocal chain presets** (Drippy Vocal, Hard Tune, Smooth, Ad-libs, Raw): high-pass and EQ, compressor,
+     **Drip De-Esser** (JS), tuning in the project key (Autotune, or the small JS **Drip Tune**), and reverb and
+     delay sends.
+   - **🎼 Make it a song** copies the loop into Intro, Verse, Hook, Verse, Hook and Outro (or follows your markers),
+     with drums, 808 and the comp dropping in and out. One undo step.
+     See [docs/drippy-beats/freestyle-to-song.md](docs/drippy-beats/freestyle-to-song.md).
    - **⤓ Bounce song** saves a zip with a WAV mixdown, an MP3, and **Beat** and **Vocals** stems.
    - **👥 Invite a friend** opens a live room. Your friend joins from a link and records on their own track.
 
@@ -413,6 +423,8 @@ For details, see [docs/drippy-beats/architecture.md](docs/drippy-beats/architect
 - [Track management](docs/drippy-beats/track-management.md)
 - [Instruments & Effects (FL → Drippy map, sample licensing)](docs/drippy-beats/instruments-and-effects.md)
 - [Freestyle mode](docs/drippy-beats/freestyle.md)
+- [Freestyle to song](docs/drippy-beats/freestyle-to-song.md)
+- [Co-producing live](docs/drippy-beats/co-producing.md)
 - [FL power tools (graph editor, polymeter, ghost notes, FL keys)](docs/drippy-beats/fl-power-tools.md)
 - [Drippy Cloud setup (Supabase accounts, cloud projects, video rooms, TURN)](docs/drippy-beats/cloud-setup.md)
 - [Help, tour and tooltips](docs/drippy-beats/help-and-tooltips.md)
@@ -471,10 +483,16 @@ For details, see [docs/drippy-beats/architecture.md](docs/drippy-beats/architect
   exchange are tested against a local Supabase stack. The audio/video stream itself could not be tested here: the
   test machine's managed browser policy blocks WebRTC network candidates. Without a TURN server, calls between
   strict networks (some mobile carriers, offices) connect signaling but show no picture; see the TURN options in the
-  setup guide. Drippy rooms don't share one project for co-editing (that is still openDAW's live room server).
+  setup guide.
 - **Magic-link email** through Supabase's built-in mailer only reaches the Supabase organization's members (2 per
   hour). Use Google sign-in or add a custom SMTP sender for friends.
-- **Comping** snaps to ½-, 1- or 2-beat cells inside the current loop.
+- **Comping** snaps to ½-, 1- or 2-beat cells inside the current loop. Auto comp judges level, words and clipping,
+  not lyrics or timing.
+- **Co-producing** was tested end to end against a local Supabase stack only. The live site needs the collab
+  migration run once (see the cloud setup guide). The invite link lets anyone signed in join, and the last write
+  wins when two people change the same value. Soundfonts and plugins aren't shared.
+- **Drip Tune** (the JS pitch correction in the Ad-libs preset) is basic: no formant preservation, about 43 ms of
+  latency. The other presets use openDAW's Autotune.
 
 ## Roadmap
 

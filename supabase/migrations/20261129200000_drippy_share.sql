@@ -75,10 +75,11 @@ begin
                case when v.label is not null then 10 when v.kind = 'auto' then 5 else 10 end as keep
         from public.project_versions v
         join public.projects p on p.id = v.project_id
-        where v.project_id = project and v.owner = uid and v.storage_path <> p.storage_path
-          and v.revision <> p.revision
+        where v.project_id = project and v.owner = uid
     ), gone as (
-        delete from public.project_versions v using ranked r where v.id = r.id and r.rank > r.keep
+        delete from public.project_versions v using ranked r, public.projects p
+        where v.id = r.id and r.rank > r.keep and p.id = v.project_id
+          and v.storage_path <> p.storage_path and v.revision <> p.revision
         returning v.storage_path
     )
     select coalesce(array_agg(storage_path), '{}') into doomed from gone;
@@ -283,6 +284,9 @@ drop policy if exists "share owners read comments" on public.share_comments;
 create policy "share owners read comments"
     on public.share_comments for select to authenticated
     using (exists (select 1 from public.shares s where s.id = share_id and s.owner = (select auth.uid())));
+drop policy if exists "authors read their comments" on public.share_comments;
+create policy "authors read their comments"
+    on public.share_comments for select to authenticated using (author = (select auth.uid()));
 drop policy if exists "share owners resolve comments" on public.share_comments;
 create policy "share owners resolve comments"
     on public.share_comments for update to authenticated

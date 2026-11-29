@@ -54,7 +54,12 @@ export class CloudSync {
     install(): void {
         if (this.#installed) {return}
         this.#installed = true
-        this.#cloud.state.subscribe(() => this.#refresh())
+        // saves that waited offline in an earlier session go up as soon as we know who is signed in
+        this.#cloud.state.subscribe(() => {
+            this.#refresh()
+            this.flush().finally()
+        })
+        setTimeout(() => this.flush().finally(), 3000)
         this.#service.projectProfileService.catchupAndSubscribe(() => this.#onProject())
         window.addEventListener("online", () => {
             this.flush().finally()

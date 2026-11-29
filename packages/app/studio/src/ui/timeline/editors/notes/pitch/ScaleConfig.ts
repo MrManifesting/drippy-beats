@@ -8,6 +8,7 @@ export class ScaleConfig implements MidiKeys.Scale, Terminable {
 
     #bits: int = ScaleConfig.EMPTY
     #key: byte = 0
+    #snap: boolean = false
 
     constructor() {this.#notifier = new Notifier<ScaleConfig>()}
 
@@ -19,14 +20,27 @@ export class ScaleConfig implements MidiKeys.Scale, Terminable {
     get key(): byte {return this.#key}
     get bits(): int {return this.#bits}
 
+    // Snap to Scale: when on, notes created, moved or nudged in the piano roll
+    // land on the nearest pitch in this scale. Off by default, so existing
+    // behaviour is unchanged until the user turns it on.
+    set snap(value: boolean) {
+        if (this.#snap === value) {return}
+        this.#snap = value
+        this.#notifier.notify(this)
+    }
+    get snap(): boolean {return this.#snap}
+    toggleSnap(): void {this.snap = !this.#snap}
+
     toJSON(): JSONValue {
-        return {key: this.#key, bits: this.#bits}
+        return {key: this.#key, bits: this.#bits, snap: this.#snap}
     }
 
     fromJSON(json: JSONValue): void {
         if (json !== null && typeof json === "object" && "key" in json && "bits" in json) {
             this.#key = json.key as byte
             this.#bits = json.bits as int
+            // Snap was added later: scales saved before it have no flag and stay off.
+            this.#snap = "snap" in json ? json.snap as boolean : false
         }
     }
 

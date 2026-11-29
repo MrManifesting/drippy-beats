@@ -12,6 +12,7 @@ import {CaptureAudio, InputLatency, Project} from "@opendaw/studio-core"
 import {StudioService} from "@/service/StudioService"
 import {connectRoom} from "@/service/StudioLiveRoomConnect"
 import {FreestyleSession} from "./FreestyleSession"
+import {PhoneCompanion} from "./PhoneCompanion"
 import {FreestyleTools} from "./FreestyleTools"
 
 const className = Html.adoptStyleSheet(css, "DrippyFreestyle")
@@ -70,6 +71,8 @@ export namespace FreestylePanel {
         #clipUntil: number = 0
         #peakHold: number = 0
         #takesSignature: string = ""
+        #companion: PhoneCompanion.Session | null = null
+        #companionSignature: string = ""
         #cells: FreestyleSession.Cells = []
         #dragTake: AudioRegionBox | null = null
         #dragChanged: boolean = false
@@ -133,6 +136,7 @@ export namespace FreestylePanel {
             cancelAnimationFrame(this.#frame)
             this.#subscriptions.forEach(subscription => subscription.terminate())
             this.#disconnectMeter()
+            this.#companion?.stop()
             this.#root.remove()
         }
 
@@ -231,6 +235,9 @@ export namespace FreestylePanel {
             els.invite = h("button", {className: "action", "data-freestyle": "invite", ...tip("Invite a friend"),
                 onclick: () => this.#invite()}, "👥 Invite a friend")
             els.room = h("div", {className: "room", "data-freestyle": "room"})
+            els.companionBtn = h("button", {className: "action", "data-freestyle": "companion", ...tip("Record from your phone"),
+                onclick: () => this.#toggleCompanion()}, "📱 Record from your phone")
+            els.companion = h("div", {className: "companion", "data-freestyle": "companion-status"})
             const section = (title: string, ...children: Array<Node>) =>
                 h("section", {}, h("h4", {}, title), ...children)
             const row = (label: string, ...children: Array<Node>) =>
@@ -256,7 +263,8 @@ export namespace FreestylePanel {
                         els.comp, h("div", {className: "buttons"}, els.listen, els.auto, els.clear)),
                     section("5 · Finish", h("div", {className: "buttons"}, els.chain),
                         h("div", {className: "buttons"}, els.range, els.bounce),
-                        h("div", {className: "buttons"}, els.invite), els.room)))
+                        h("div", {className: "buttons"}, els.invite), els.room),
+                    section("6 · Phone companion", h("div", {className: "buttons"}, els.companionBtn), els.companion)))
         }
 
         // ---- beat and loop
@@ -460,6 +468,7 @@ export namespace FreestylePanel {
             this.#updateBeats()
             this.#updateInfo()
             this.#updateRoom()
+            this.#updateCompanion()
             const chain = FreestyleTools.hasChain(project, this.#vocalLabel)
             this.#els.chain.classList.toggle("done", chain)
             this.#els.chain.textContent = chain ? "✓ Drippy Vocal on" : "✨ Drippy Vocal"
@@ -523,6 +532,57 @@ export namespace FreestylePanel {
                 + (others.length > 0 ? ` · ${others.join(" · ")}` : "")
             if (this.#els.room.textContent !== text) {this.#els.room.textContent = text}
             this.#els.invite.textContent = room === null ? "👥 Invite a friend" : "📋 Copy room link"
+        }
+
+        // ---- phone companion
+
+        async #toggleCompanion(): Promise<void> {
+            if (this.#companion !== null) {
+                this.#companion.stop()
+                this.#companion = null
+                this.#updateCompanion()
+                return
+            }
+            if (DrippyCloud.get().state.getValue().status !== "signed-in") {
+                Dialogs.info({headline: "Sign in to Drippy Cloud first",
+                    message: "The phone companion sends takes through your Drippy Cloud account — sign in, then tap the button again."}).finally()
+                return
+            }
+            const session = new PhoneCompanion.Session(this.#service, this.#vocalLabel)
+            try {
+                await session.start()
+            } catch (error) {
+                session.stop()
+                Dialogs.info({headline: "Could not start the phone companion",
+                    message: String(error instanceof Error ? error.message : error)}).finally()
+                return
+            }
+            this.#companion = session
+            await navigator.clipboard?.writeText(session.link).catch(() => {})
+            this.#flash("Companion link copied — open it on your phone")
+            this.#updateCompanion()
+        }
+
+        #updateCompanion(): void {
+            const session = this.#companion
+            if (session === null) {
+                this.#els.companionBtn.textContent = "📱 Record from your phone"
+                if (this.#els.companion.textContent !== "") {this.#els.companion.textContent = ""}
+                this.#companionSignature = ""
+                return
+            }
+            const state = session.state
+            const lines = [
+                `Code: ${session.code} · link copied — open it on your phone and sign in with the same account.`,
+                state.status === "connected" ? `Connected: ${state.device ?? "phone"}.` : "Waiting for your phone…",
+                ...state.received.map(name => `✓ ${name} landed as a take`)
+            ]
+            const text = lines.join(" ")
+            if (text !== this.#companionSignature) {
+                this.#companionSignature = text
+                this.#els.companion.textContent = text
+            }
+            this.#els.companionBtn.textContent = "📱 Stop phone companion"
         }
 
         #renderTakes(takes: ReadonlyArray<FreestyleSession.Take>): void {

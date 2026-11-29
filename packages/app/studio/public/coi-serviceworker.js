@@ -120,6 +120,18 @@ if (typeof window === 'undefined') {
             }
         }
 
+        // Drippy Beats: reloaded by us but still not controlled (the worker wasn't ready yet): wait for it, reload once more
+        if (reloadedBySelf && !controlling && window.crossOriginIsolated === false && n.serviceWorker
+            && !window.sessionStorage.getItem("coiRetried")) {
+            n.serviceWorker.ready.then(() => {
+                window.sessionStorage.setItem("coiRetried", "1");
+                window.sessionStorage.setItem("coiReloadedBySelf", "retry");
+                coi.doReload();
+            });
+            return;
+        }
+        if (controlling && window.crossOriginIsolated) { window.sessionStorage.removeItem("coiRetried"); }
+
         // If we're already coi: do nothing. Perhaps it's due to this script doing its job, or COOP/COEP are
         // already set from the origin server. Also if the browser has no notion of crossOriginIsolated, just give up here.
         if (window.crossOriginIsolated !== false || !coi.shouldRegister()) return;
@@ -139,10 +151,17 @@ if (typeof window === 'undefined') {
             (registration) => {
                 !coi.quiet && console.log("COOP/COEP Service Worker registered", registration.scope);
 
+                // Drippy Beats: reload only once the new worker is active. Reloading while it is still
+                // installing left the reloaded page uncontrolled (no COOP/COEP) and the app stuck at the spinner.
                 registration.addEventListener("updatefound", () => {
-                    !coi.quiet && console.log("Reloading page to make use of updated COOP/COEP Service Worker.");
-                    window.sessionStorage.setItem("coiReloadedBySelf", "updatefound");
-                    coi.doReload();
+                    const worker = registration.installing;
+                    const reload = () => {
+                        !coi.quiet && console.log("Reloading page to make use of updated COOP/COEP Service Worker.");
+                        window.sessionStorage.setItem("coiReloadedBySelf", "updatefound");
+                        coi.doReload();
+                    };
+                    if (!worker || worker.state === "activated") { reload(); return; }
+                    worker.addEventListener("statechange", () => { if (worker.state === "activated") reload(); });
                 });
 
                 // If the registration is active, but it's not controlling the page

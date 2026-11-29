@@ -8,5 +8,6 @@ Drippy Beats is based on openDAW by André Michelle.
 - [Track management](track-management.md)
 - [Step Sequencer / Channel Rack](step-sequencer.md)
 - [Instruments & Effects (FL → Drippy map, sample licensing)](instruments-and-effects.md)
+- [Freestyle mode (record vocals, takes, comping, bounce, friends)](freestyle.md)
 - [Help, tour and tooltips](help-and-tooltips.md)
 - [Contributing](contributing.md)

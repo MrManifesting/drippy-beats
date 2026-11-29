@@ -25,6 +25,7 @@ import {MidiAccessButton} from "@/ui/header/MidiAccessButton"
 import {TourAnchors} from "@/ui/tour/TourAnchors"
 import {Checkbox} from "@/ui/components/Checkbox"
 import {DrippyGuides} from "@/ui/logic/guide/DrippyGuides"
+import {FreestylePanel} from "@/ui/logic/freestyle/FreestylePanel"
 import {LogicLocateButtons, LogicTypingButton, LogicViewButtons} from "@/ui/logic/LogicControls"
 
 const className = Html.adoptStyleSheet(css, "Header")
@@ -105,6 +106,8 @@ export const Header = ({lifecycle, service}: Construct) => {
                             tooltip: "Help\nTour, walkthroughs and tooltip settings."}}>
                 <h5>Help</h5>
             </MenuButton>
+            <button className="drippy-freestyle-button" data-logic="freestyle-button" data-tip="Freestyle"
+                    onclick={() => service.hasProfile ? FreestylePanel.toggle(service) : undefined}>🎤 Freestyle</button>
             <LogicViewButtons lifecycle={lifecycle} service={service}/>
             <Group onInit={element => StudioPreferences.catchupAndSubscribe(enabled =>
                 element.classList.toggle("hidden", !enabled), "visibility", "enable-history-buttons")}>

@@ -72,6 +72,28 @@ and opens straight into the Channel Rack. It contains:
 
 <p align="center"><img src="assets/drippy-beats/trap-template.png" width="900" alt="Drippy Trap Starter"/></p>
 
+### 🎤 Freestyle mode: your friends rap, you keep the best takes
+
+Hit **🎤 Freestyle** in the header. It opens a recording drawer:
+
+1. **Beat.** Pick the beat and the loop length (1–16 bars), and set a count-in.
+2. **Mic.** Pick the mic. There's a level meter with a **CLIP** warning, a gain control, monitoring (Off / Dry / With
+   FX) and headphone latency compensation (wired 10 ms by default, presets for an interface and Bluetooth, or
+   **Measure**).
+3. **Record.** Press the **big red button** (`R`). Every loop pass becomes **Take 1, 2, 3…** in the take folder of
+   the *Freestyle Vocals* track. You can audition (solo), mute, rename and delete takes; undo works.
+4. **Comp.** Swipe across the take rows to build one comp from the best lines. Short crossfades are added for you.
+5. **Finish.**
+   - **✨ Drippy Vocal** adds a one-click chain: high-pass and EQ, compressor, **Drip De-Esser**, autotune in the
+     project key, and reverb and delay sends.
+   - **⤓ Bounce song** saves a zip with a WAV mixdown, an MP3, and **Beat** and **Vocals** stems.
+   - **👥 Invite a friend** opens a live room. Your friend joins from a link and records on their own track.
+
+*Help → Walkthroughs → Record a freestyle* walks through it. The full guide, including what remote recording needs and
+what was tested, is in [docs/drippy-beats/freestyle.md](docs/drippy-beats/freestyle.md).
+
+<p align="center"><img src="assets/drippy-beats/freestyle-takes.png" width="900" alt="Freestyle: takes and comping"/></p>
+
 ### Instruments & effects (FL Studio equivalents)
 
 | If you used… in FL | …use this in Drippy Beats |
@@ -291,6 +313,7 @@ For details, see [docs/drippy-beats/architecture.md](docs/drippy-beats/architect
 - [Keyboard shortcuts](docs/drippy-beats/keyboard-shortcuts.md)
 - [Track management](docs/drippy-beats/track-management.md)
 - [Instruments & Effects (FL → Drippy map, sample licensing)](docs/drippy-beats/instruments-and-effects.md)
+- [Freestyle mode](docs/drippy-beats/freestyle.md)
 - [Help, tour and tooltips](docs/drippy-beats/help-and-tooltips.md)
 - [Contributing](docs/drippy-beats/contributing.md)
 
@@ -323,8 +346,18 @@ For details, see [docs/drippy-beats/architecture.md](docs/drippy-beats/architect
 - **Saved settings take precedence.** Shortcut remaps or saved panel layouts from an earlier openDAW session override
   the new defaults. Reset them in Preferences.
 - The SF Pro font is only used where it is installed (macOS). Other systems fall back to Helvetica or Rubik.
-- **`R` (record)** keeps openDAW's behaviour and hasn't been tested in headless runs, because they have no audio or
-  MIDI input.
+- **`R` (record)** keeps openDAW's behaviour.
+- **Freestyle was tested with Chromium's fake microphone only.** The recording, takes, comping, the vocal chain,
+  bounce and the latency offsets all work in headless runs. Real-mic timing and **Measure** have not been tried on
+  real hardware.
+- **Friend recording in live rooms:**
+  - Joining, recording and take sync are verified.
+  - The friend's audio reaching the host's browser could not be verified, because the test machine can't open WebRTC
+    connections.
+  - Friends need the app served at a public HTTPS address; `localhost` won't work for them.
+- **Freestyle MP3 export** downloads openDAW's FFmpeg encoder the first time. When you're offline you get the WAV and
+  stems only.
+- **Comping** snaps to ½-, 1- or 2-beat cells inside the current loop.
 
 ## Roadmap
 

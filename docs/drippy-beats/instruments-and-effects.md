@@ -100,6 +100,15 @@ A lead and pad synth for supersaw sounds, in the spirit of Sytrus and Harmor.
 - The three scripts (Drip 808, Tri-Osc, Drip SuperSaw) show up in Spotlight and in Apparat's *Community Scripts*
   browser, as *Script by Drippy Beats*.
 
+### Drip De-Esser and the Drippy Vocal chain
+
+- **Drip De-Esser** is a Werkstatt script (openDAW has no stock de-esser). A state-variable high-pass splits off the
+  "s" band, and an envelope follower turns down only that band when it jumps. The knobs are Freq (3–12 kHz, default
+  6.5 kHz), Threshold, Range and Speed. It is listed under *Community → Drip De-Esser*.
+- **Drippy Vocal** (the one-click button in Freestyle) adds Drip Vocal EQ (Revamp), Drip Vocal Comp (Compressor),
+  the Drip De-Esser and Drip Autotune (key from the project, Follow on) to the vocal track, plus Vocal Reverb and
+  Vocal Delay sends. Details are in [freestyle.md](freestyle.md).
+
 ### Drippy Trap Starter (default template)
 
 **New Drippy Beat** (on the dashboard, or *Drippy Beats menu → New Drippy Trap Beat*) builds a 140 bpm project and
@@ -115,6 +124,8 @@ opens straight into the Channel Rack.
 | Tri-Osc | Tri-Osc lead | Delay and reverb sends |
 | Drip Reverb, Drip Delay | — | Send (aux) tracks |
 | Master | — | Maximizer |
+
+The template sets the project key to **C minor**, which Drip Autotune follows.
 
 ## How it is built
 

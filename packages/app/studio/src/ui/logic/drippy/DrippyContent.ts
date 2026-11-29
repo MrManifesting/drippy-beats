@@ -3,6 +3,8 @@ import Drip808 from "./drip-808.js?raw"
 import DripSuperSaw from "./drip-supersaw.js?raw"
 import TriOsc from "./tri-osc.js?raw"
 import TrapTemplate from "./trap-template.js?raw"
+import DripDeEsser from "./drip-deesser.js?raw"
+import VocalChain from "./vocal-chain.js?raw"
 import {CommunityScript} from "@/opendaw-api/CommunityIndex"
 
 // Drippy Beats' own instruments and template, all original code (AGPL-3.0-or-later like the rest of the studio).
@@ -18,6 +20,13 @@ export namespace DrippyContent {
         `const DRIP_SUPERSAW_CODE = ${JSON.stringify(DripSuperSaw)}`,
         `const TRI_OSC_CODE = ${JSON.stringify(TriOsc)}`,
         TrapTemplate
+    ].join("\n")
+
+    // the "Drippy Vocal" chain for a vocal track (see vocal-chain.js)
+    export const vocalChainSource = (vocalLabel: string): string => [
+        `const VOCAL_LABEL = ${JSON.stringify(vocalLabel)}`,
+        `const DEESSER_CODE = ${JSON.stringify(DripDeEsser)}`,
+        VocalChain
     ].join("\n")
 
     const created = Date.UTC(2026, 10, 28)
@@ -48,7 +57,10 @@ export namespace DrippyContent {
             "apparat", ["synth", "lead", "pad", "supersaw"]), () => DripSuperSaw),
         register(entry("d1a0b808-0000-4000-8000-00000000bea7", "drippy-trap-starter", "Drippy Trap Starter",
             "New 140 bpm trap project: Drippy Trap Kit, Drip 808 with slides, sidechained SuperSaw pad, Tri-Osc lead, sends and a limiter.",
-            "project", ["template", "trap"]), templateSource)
+            "project", ["template", "trap"]), templateSource),
+        register(entry("d1a0b808-0000-4000-8000-0000000de55e", "drippy-de-esser", "Drip De-Esser",
+            "Split-band de-esser for vocals: turns down only the hiss band when an 's' gets loud.",
+            "werkstatt", ["vocal", "de-esser", "dynamics"]), () => DripDeEsser)
     ]
 
     export const isDrippy = (script: CommunityScript): boolean => sources.has(script.uuid)

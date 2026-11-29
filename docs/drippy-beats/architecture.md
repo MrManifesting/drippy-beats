@@ -56,6 +56,7 @@ All changes are in the UI layer or in UI-facing enums. There are **no changes** 
 | Drippy instruments and template | `ui/logic/drippy/` (`kit-dsp.js`, `drip-808.js`, `tri-osc.js`, `drip-supersaw.js`, `trap-template.js`, `DrippyContent.ts`, `DrippyPresets.ts`, `DrippyTemplate.ts`), `opendaw-api/CommunityAPI.ts` + `OpenPresetAPI.ts` (bundled entries listed first), `service/StudioScriptHost.ts` (script host shared with the code editor), `scripts/render-drippy-kit.mjs`, `public/drippy/kit/` |
 | Tooltips | `ui/logic/tips/`, `ui/surface/TextTooltip.*`, `ui/surface/ValueTooltip.*`, `boot.ts` (install) |
 | Guided help | `ui/logic/guide/` (coach marks, welcome, tour, walkthroughs, Help menu), `ui/header/Header.tsx` (Help button), `service/StudioMenu.ts` |
+| Freestyle mode | `ui/logic/freestyle/` (`FreestyleSession.ts`: vocal track, takes, comp cells; `FreestylePanel.ts/.sass`: the drawer UI; `FreestyleTools.ts`: Drippy Vocal chain and bounce/stems/MP3), `ui/logic/drippy/vocal-chain.js` + `drip-deesser.js`, `ui/header/Header.tsx` (🎤 button), `service/StudioMenu.ts`. It uses openDAW's `RecordingSession`/`CaptureAudio` takes, `Mixdowns.render` and the FFmpeg MP3 encoder, with no engine changes. See [freestyle.md](freestyle.md) |
 | Branding | `app/studio/index.html`, `ui/header/Header.tsx`, `service/StudioMenu.ts`, `ui/dashboard/Dashboard.tsx`, `main.ts`, root `package.json` |
 | Docs | `README.md`, `README.openDAW.md` (the original), `docs/drippy-beats/*` |
 

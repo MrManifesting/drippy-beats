@@ -4,6 +4,9 @@
 // Expects DrippyKit (kit-dsp.js) and DRIP_808_CODE, DRIP_SUPERSAW_CODE, TRI_OSC_CODE to be defined before it.
 const project = openDAW.newProject("Drippy Trap Beat")
 project.bpm = 140
+// the beat is in C minor: autotune on a freestyle vocal follows this key
+project.keyTrack.root = 0
+project.keyTrack.scale = 0b010110101101
 const step = PPQN.SemiQuaver
 const bar = PPQN.Bar
 

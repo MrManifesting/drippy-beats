@@ -8,6 +8,7 @@ import {PanelType} from "@/ui/workspace/PanelType"
 import {LogicViews} from "@/ui/logic/LogicViews"
 import {DrippyTemplate} from "@/ui/logic/drippy/DrippyTemplate"
 import {DrippyTips} from "@/ui/logic/tips/DrippyTips"
+import {FreestylePanel} from "@/ui/logic/freestyle/FreestylePanel"
 import {CoachStep, CoachTour, DrippyCoach} from "./DrippyCoach"
 
 // Guided help: the first-launch welcome, the studio tour and the walkthroughs (Help menu)
@@ -217,7 +218,57 @@ export namespace DrippyGuides {
         ]
     }
 
-    export const Walkthroughs: ReadonlyArray<CoachTour> = [FirstBeat, ChannelRack, PianoGlide, MixingSidechain]
+    const openFreestyle = async (service: StudioService): Promise<void> => {
+        await ensureBeat(service)
+        if (!FreestylePanel.isOpen()) {FreestylePanel.open(service)}
+        await new Promise(resolve => setTimeout(resolve, 200))
+    }
+    const fs = (key: string) => (): Element | null => q(`[data-freestyle=${key}]`)
+    const fsSection = (key: string) => (): Element | null => q(`[data-freestyle=${key}]`)?.closest("section") ?? null
+
+    export const RecordFreestyle: CoachTour = {
+        id: "record-freestyle", name: "Record a freestyle", steps: [
+            {
+                title: "Freestyle mode 🎤", target: () => q("[data-logic=freestyle-button]"), before: ensureBeat,
+                text: "Make the beat, then let your friends spit over it. The Freestyle button opens a recording screen next to your arrangement."
+            },
+            {
+                title: "Pick the beat and the loop", target: fsSection("bars"), before: openFreestyle,
+                text: "Loop the current section or jump to a pattern, choose how many bars loop (4 is a good verse), and set a count-in."
+            },
+            {
+                title: "Mic and level", target: fsSection("meter"),
+                text: "Choose the mic. Sing your loudest line: the meter should sit in the green and never show CLIP. Turn the gain down if it does."
+            },
+            {
+                title: "Monitoring and latency", target: fs("latency"),
+                text: "Wear headphones. Monitoring lets you hear yourself (With FX = through the autotune). Latency shifts takes so they land on the beat; pick your headphones or press Measure."
+            },
+            {
+                title: "The big red button", target: fs("record"),
+                keys: [k("R"), k("R", true)],
+                text: "Press it, wait for the count-in, and go. Every loop pass becomes a new take, so keep going until you nail it. Press again to stop."
+            },
+            {
+                title: "Takes", target: fsSection("takes"),
+                text: "Every pass is listed as Take 1, 2, 3… ▶ plays only that take over the beat, M mutes it, the bin deletes it (undo brings it back). Click the name to rename it."
+            },
+            {
+                title: "Comp the best lines", target: fsSection("comp"),
+                text: "Each row is a take, each box a beat. Click or swipe across a row to use that take there. The comp plays instead of the takes. Auto comp starts from the newest take."
+            },
+            {
+                title: "Drippy Vocal", target: fs("vocal-chain"),
+                text: "One click adds a high-pass and EQ, a compressor, a de-esser, autotune in the song's key, and reverb and delay sends."
+            },
+            {
+                title: "Bounce the song", target: fsSection("bounce"),
+                text: "Bounce song saves a zip with the song as WAV and MP3, plus Beat and Vocals stems. Invite a friend opens a live room; they join from the link and record on their own track."
+            }
+        ]
+    }
+
+    export const Walkthroughs: ReadonlyArray<CoachTour> = [FirstBeat, ChannelRack, PianoGlide, MixingSidechain, RecordFreestyle]
 
     export const run = (service: StudioService, tour: CoachTour): void => {
         DrippyCoach.start(service, tour)
@@ -252,6 +303,8 @@ export namespace DrippyGuides {
 
     export const installWelcome = (service: StudioService): void => {
         if (welcomeAnswered()) {return}
+        // a friend opening a room link goes straight into the room, the welcome can wait
+        if (location.pathname.startsWith("/join")) {return}
         setTimeout(() => {if (!welcomeAnswered() && !DrippyCoach.isRunning()) {offerWelcome(service)}}, 1200)
     }
 

@@ -1,3 +1,4 @@
+import {SharePanel} from "@/cloud/share/SharePanel"
 import {EmptyExec, Option} from "@opendaw/lib-std"
 import {RouteLocation} from "@opendaw/lib-jsx"
 import {IconSymbol} from "@opendaw/studio-enums"
@@ -63,7 +64,9 @@ export namespace SpotlightStudioEntries {
             ["Import Soundfont Files...", ["sf2"], IconSymbol.SoundFont, () => service.soundfontService.browse(true)],
             ["Import Preset Bundle...", ["Presets"], IconSymbol.Box, () => service.importPreset()],
             ["Import DAWproject...", ["Bitwig", "Studio One"], IconSymbol.FileList, () => service.importDawproject()],
-            ["Split Stems...", ["Neural Demux", "Separate", "Stems", "Vocals", "Acapella", "Instrumental"], IconSymbol.Robot, () => NeuralDemux.run(service)]
+            ["Split Stems...", ["Neural Demux", "Separate", "Stems", "Vocals", "Acapella", "Instrumental"], IconSymbol.Robot, () => NeuralDemux.run(service)],
+            ["Share Beat...", ["Link", "Listen", "Send", "Comments", "Feedback"], IconSymbol.Share, async () => SharePanel.open(service, "share")],
+            ["Version History...", ["Versions", "Restore", "Undo", "Backup", "Cloud", "Autosave"], IconSymbol.CloudFolder, async () => SharePanel.open(service, "versions")]
         ]
         return items.map(([label, keywords, icon, run]): SpotlightEntry => ({
             verb: "open", label, names: [label, ...keywords], qualifiers: [], icon, detail: "Studio",

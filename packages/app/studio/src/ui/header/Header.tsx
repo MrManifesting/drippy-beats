@@ -1,5 +1,7 @@
 import css from "./Header.sass?inline"
 import {AccountPanel} from "@/cloud/AccountPanel"
+import {SharePanel} from "@/cloud/share/SharePanel"
+import {SyncStatusChip} from "@/cloud/sync/SyncStatusChip"
 import {DrippyCloud} from "@/cloud/DrippyCloud"
 import {Icon} from "@/ui/components/Icon.tsx"
 import {Lifecycle, Nullable, ObservableValue, Observer, Subscription, Terminator} from "@opendaw/lib-std"
@@ -77,6 +79,16 @@ export const Header = ({lifecycle, service}: Construct) => {
         accountButton.textContent = state.status === "signed-in" ? `👤 ${state.profile.display_name}` : "👤 Sign in"
         accountButton.style.setProperty("--account-color", state.status === "signed-in" ? state.profile.color : "#888")
     }))
+    // share links, comments and version history (hidden in guest mode, like the account button)
+    const shareButton: HTMLButtonElement = (
+        <button className="drippy-share-button hidden" data-logic="share-button" data-tip="Share"
+                onclick={() => service.hasProfile ? SharePanel.toggle(service) : undefined}>🔗 Share</button>
+    )
+    lifecycle.own(DrippyCloud.get().state.catchupAndSubscribe(owner => {
+        const status = owner.getValue().status
+        shareButton.classList.toggle("hidden", status === "off" || status === "loading")
+    }))
+    const syncChip = SyncStatusChip(lifecycle, service, () => SharePanel.open(service, "versions"))
     const {preferences} = service.engine
     const transport: HTMLElement = <TransportGroup lifecycle={lifecycle} service={service}/>
     const timecodes: HTMLElement = <TimeStateDisplay lifecycle={lifecycle} service={service}/>
@@ -128,6 +140,8 @@ export const Header = ({lifecycle, service}: Construct) => {
             <button className="drippy-samples-button" data-logic="sample-lab-button" data-tip="Sample Lab"
                     onclick={() => service.hasProfile ? SampleLab.toggle(service) : undefined}>🎛 Samples</button>
             {accountButton}
+            {shareButton}
+            {syncChip}
             <LogicViewButtons lifecycle={lifecycle} service={service}/>
             <Group onInit={element => StudioPreferences.catchupAndSubscribe(enabled =>
                 element.classList.toggle("hidden", !enabled), "visibility", "enable-history-buttons")}>

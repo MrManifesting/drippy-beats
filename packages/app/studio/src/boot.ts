@@ -231,7 +231,9 @@ export const boot = async ({workersUrl, workletsUrl, wasmProcessorUrl, wasmOffli
             return
         }
         const checkExtensions = setInterval(() => {
-            if (document.scripts.length > 1) {
+            // our own scripts: the app module and, on static hosts, the COOP/COEP service worker loader
+            const foreign = Array.from(document.scripts).filter(script => !script.src.endsWith("/coi-serviceworker.js"))
+            if (foreign.length > 1) {
                 Dialogs.info({
                     headline: "Warning",
                     message: "Please disable extensions to avoid undefined behavior.",

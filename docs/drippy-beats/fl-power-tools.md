@@ -1,6 +1,6 @@
 # FL power tools
 
-Things an FL Studio user reaches for without thinking, added in the `drippy-next` round. All of them are UI-layer
+Things an FL Studio user reaches for without thinking, added in the `drippy-next` round. The piano roll's own tools — scale highlighting, slide notes, strum and chop — live in [piano-roll.md](piano-roll.md). All of them are UI-layer
 features: they write ordinary openDAW notes and regions, so the engine, saving, export and collaboration are unchanged.
 
 ## Graph editor, polymeter and channel tools (Channel Rack)

@@ -1,13 +1,17 @@
-import {isDefined} from "@opendaw/lib-std"
+import {asInstanceOf, isDefined, Option, UUID} from "@opendaw/lib-std"
 import {Harmony, PPQN} from "@opendaw/lib-dsp"
 import {
     AudioUnitBoxAdapter,
+    CompressorDeviceBoxAdapter,
+    MasteringDeviceBoxAdapter,
     NoteRegionBoxAdapter,
     PlayfieldDeviceBoxAdapter,
+    RevampDeviceBoxAdapter,
     TrackBoxAdapter
 } from "@opendaw/studio-adapters"
-import {NoteRegionBox} from "@opendaw/studio-boxes"
+import {CompressorDeviceBox, MasteringDeviceBox, NoteRegionBox, RevampDeviceBox} from "@opendaw/studio-boxes"
 import {TrackType} from "@opendaw/studio-adapters"
+import {EffectFactories} from "@opendaw/studio-core"
 import {StudioService} from "@/service/StudioService"
 import {LogicViews} from "@/ui/logic/LogicViews"
 import {AiModel} from "./AiModel"
@@ -40,6 +44,95 @@ export namespace AiProject {
         unit.input.adapter().mapOr(input => input.box.name.replace(/DeviceBox$|Box$/, ""), "?")
     const kitUnit = (service: StudioService): AudioUnitBoxAdapter | null => units(service).find(unit => playfieldOf(unit) !== null) ?? null
 
+    // mixer: every channel including the output, and the devices on each one
+    const allUnits = (service: StudioService): ReadonlyArray<AudioUnitBoxAdapter> =>
+        service.project.rootBoxAdapter.audioUnits.adapters()
+    const outputUnit = (service: StudioService): AudioUnitBoxAdapter | null =>
+        allUnits(service).find(unit => unit.isOutput) ?? null
+    const channelLabel = (unit: AudioUnitBoxAdapter): string =>
+        unit.label !== "" ? unit.label : unit.isOutput ? "Output" : "?"
+    const channelFor = (service: StudioService, name: string): AudioUnitBoxAdapter | null => {
+        const all = allUnits(service)
+        const wanted = name.toLowerCase()
+        return all.find(unit => channelLabel(unit).toLowerCase() === wanted)
+            ?? all.find(unit => channelLabel(unit).toLowerCase().includes(wanted) || wanted.includes(channelLabel(unit).toLowerCase()))
+            ?? null
+    }
+    const revampOf = (unit: AudioUnitBoxAdapter): RevampDeviceBoxAdapter | null =>
+        unit.audioEffects.mapOr(collection => collection.adapters(), [])
+            .find((adapter): adapter is RevampDeviceBoxAdapter => adapter instanceof RevampDeviceBoxAdapter) ?? null
+    const compressorOf = (unit: AudioUnitBoxAdapter): CompressorDeviceBoxAdapter | null =>
+        unit.audioEffects.mapOr(collection => collection.adapters(), [])
+            .find((adapter): adapter is CompressorDeviceBoxAdapter => adapter instanceof CompressorDeviceBoxAdapter) ?? null
+    const masteringOf = (service: StudioService): MasteringDeviceBoxAdapter | null => {
+        const output = outputUnit(service)
+        if (output === null) {return null}
+        return Option.wrap(output.box.mastering.pointerHub.incoming().at(0))
+            .map(pointer => service.project.boxAdapters.adapterFor(asInstanceOf(pointer.box, MasteringDeviceBox), MasteringDeviceBoxAdapter))
+            .unwrapOrNull()
+    }
+    // the device is inserted at the end of the channel's chain when it has none (previewed, one undo step)
+    const ensureRevamp = (service: StudioService, unit: AudioUnitBoxAdapter): RevampDeviceBoxAdapter | null => {
+        const existing = revampOf(unit)
+        if (existing !== null) {return existing}
+        const field = unit.audioEffectsField.unwrapOrNull()
+        if (field === null) {return null}
+        const box = service.project.api.insertEffect(field, EffectFactories.Revamp) as RevampDeviceBox
+        return service.project.boxAdapters.adapterFor(box, RevampDeviceBoxAdapter)
+    }
+    const ensureCompressor = (service: StudioService, unit: AudioUnitBoxAdapter): CompressorDeviceBoxAdapter | null => {
+        const existing = compressorOf(unit)
+        if (existing !== null) {return existing}
+        const field = unit.audioEffectsField.unwrapOrNull()
+        if (field === null) {return null}
+        const box = service.project.api.insertEffect(field, EffectFactories.Compressor) as CompressorDeviceBox
+        return service.project.boxAdapters.adapterFor(box, CompressorDeviceBoxAdapter)
+    }
+    const ensureMastering = (service: StudioService): MasteringDeviceBoxAdapter | null => {
+        const existing = masteringOf(service)
+        if (existing !== null) {return existing}
+        const output = outputUnit(service)
+        if (output === null) {return null}
+        const box = MasteringDeviceBox.create(service.project.boxGraph, UUID.generate(),
+            box => box.host.refer(output.box.mastering))
+        return service.project.boxAdapters.adapterFor(box, MasteringDeviceBoxAdapter)
+    }
+    const round1 = (value: number): number => Math.round(value * 10) / 10
+    const round2 = (value: number): number => Math.round(value * 100) / 100
+    // enabled Revamp bands only (a disabled band does nothing): frequency in Hz, gain in dB, Q as-is
+    const revampBands = (adapter: RevampDeviceBoxAdapter): Record<string, unknown> => {
+        const bands: Record<string, unknown> = {}
+        const names = ["highPass", "lowShelf", "lowBell", "midBell", "highBell", "highShelf", "lowPass"] as const
+        names.forEach(name => {
+            const params = adapter.namedParameter[name]
+            if (!params.enabled.getValue()) {return}
+            const band: Record<string, unknown> = {f: Math.round(params.frequency.getValue())}
+            if ("gain" in params) {band.g = round1(params.gain.getValue())}
+            if ("q" in params) {band.q = round2(params.q.getValue())}
+            bands[name] = band
+        })
+        return bands
+    }
+    const compressorState = (adapter: CompressorDeviceBoxAdapter): Record<string, unknown> => {
+        const params = adapter.namedParameter
+        return {
+            threshold: round1(params.threshold.getValue()), ratio: round1(params.ratio.getValue()),
+            attack: round1(params.attack.getValue()), release: Math.round(params.release.getValue()),
+            makeup: round1(params.makeup.getValue())
+        }
+    }
+    const masterSummary = (service: StudioService): unknown => {
+        const adapter = masteringOf(service)
+        if (adapter === null) {return {mastering: false}}
+        const params = adapter.namedParameter
+        return {
+            mastering: true, reference: adapter.box.referenceName.getValue() || null,
+            amount: Math.round(params.amount.getValue() * 100), gain: round1(params.gain.getValue()),
+            ceiling: round1(params.ceiling.getValue()), width: Math.round(params.width.getValue() * 100),
+            limiter: adapter.box.limiter.getValue(), enabled: adapter.box.enabled.getValue()
+        }
+    }
+
     const selectedRegion = (service: StudioService): NoteRegionBoxAdapter | null => {
         const {project} = service
         const vertex = project.userEditingManager.timeline.get().unwrapOrNull()
@@ -67,6 +160,20 @@ export namespace AiProject {
                     bars: Math.round(region.loopDuration / Bar * 100) / 100
                 }))
             })),
+            mixer: allUnits(service).map(unit => {
+                const revamp = revampOf(unit)
+                const compressor = compressorOf(unit)
+                return {
+                    channel: channelLabel(unit), volumeDb: round1(unit.namedParameter.volume.getValue()),
+                    pan: round2(unit.namedParameter.panning.getValue()),
+                    ...(unit.isOutput ? {output: true} : {}),
+                    effects: [
+                        ...(revamp === null ? [] : [{revamp: revampBands(revamp)}]),
+                        ...(compressor === null ? [] : [{compressor: compressorState(compressor)}])
+                    ]
+                }
+            }),
+            master: masterSummary(service),
             channelRack: kit === null ? [] : channelsOf(kit).map(({pitch, label}) => ({channel: label, pitch})),
             selected: selected === null ? null : {
                 track: unitOfRegion(service, selected)?.label ?? "?", name: selected.label, steps: Math.round(selected.loopDuration / Step),
@@ -80,6 +187,66 @@ export namespace AiProject {
     }
 
     // ---------- preview ----------
+    // "name current → target" (or "name already X" when it is already there); null when the action sets nothing here
+    const changeNum = (name: string, target: number | undefined, current: number,
+                       format: (value: number) => string, before: boolean): string | null => {
+        if (target === undefined) {return null}
+        return before
+            ? current === target ? `${name} already ${format(current)}` : `${name} ${format(current)} → ${format(target)}`
+            : `${name} → ${format(target)}`
+    }
+    const changeFlag = (name: string, target: boolean | undefined, current: boolean, before: boolean): string | null => {
+        if (target === undefined) {return null}
+        return before
+            ? current === target ? `${name} already ${target ? "on" : "off"}` : `${name} ${current ? "on" : "off"} → ${target ? "on" : "off"}`
+            : `${name} ${target ? "on" : "off"}`
+    }
+    const joinParts = (parts: ReadonlyArray<string | null>): string => parts.filter((part): part is string => part !== null).join("; ")
+    // before/after parts for one EQ action; adapter null means the device is added by the action (targets only)
+    const eqParts = (adapter: RevampDeviceBoxAdapter | null, action: Extract<AiModel.Action, { type: "set_eq" }>): string => {
+        const parts: Array<string | null> = []
+        const params = adapter?.namedParameter[action.band]
+        parts.push(changeNum("freq", action.frequency, params?.frequency.getValue() ?? 0, AiModel.formatHz, adapter !== null))
+        if (params !== undefined && "gain" in params) {
+            parts.push(changeNum("gain", action.gain, params.gain.getValue(), AiModel.formatDb, true))
+        } else if (action.gain !== undefined) {
+            parts.push(`gain → ${AiModel.formatDb(action.gain)}`)
+        }
+        if (params !== undefined && "q" in params) {
+            parts.push(changeNum("Q", action.q, params.q.getValue(), value => String(round2(value)), true))
+        } else if (action.q !== undefined) {
+            parts.push(`Q → ${round2(action.q)}`)
+        }
+        parts.push(changeFlag("band", action.enabled, params?.enabled.getValue() ?? false, adapter !== null))
+        return joinParts(parts)
+    }
+    const compParts = (adapter: CompressorDeviceBoxAdapter | null, action: Extract<AiModel.Action, { type: "set_compressor" }>): string => {
+        const params = adapter?.namedParameter
+        const before = adapter !== null
+        return joinParts([
+            changeNum("threshold", action.threshold, params?.threshold.getValue() ?? 0, AiModel.formatDb, before),
+            changeNum("ratio", action.ratio, params?.ratio.getValue() ?? 1, value => `${round1(value)}:1`, before),
+            changeNum("knee", action.knee, params?.knee.getValue() ?? 0, AiModel.formatDb, before),
+            changeNum("attack", action.attack, params?.attack.getValue() ?? 0, value => `${Math.round(value)} ms`, before),
+            changeNum("release", action.release, params?.release.getValue() ?? 0, value => `${Math.round(value)} ms`, before),
+            changeNum("makeup", action.makeup, params?.makeup.getValue() ?? 0, AiModel.formatDb, before),
+            changeNum("input", action.inputGain, params?.inputgain.getValue() ?? 0, AiModel.formatDb, before),
+            changeNum("mix", action.mix, params?.mix.getValue() ?? 0, AiModel.formatPercent, before)
+        ])
+    }
+    const masterParts = (adapter: MasteringDeviceBoxAdapter | null, action: Extract<AiModel.Action, { type: "set_master" }>): string => {
+        const params = adapter?.namedParameter
+        const before = adapter !== null
+        return joinParts([
+            changeNum("amount", action.amount, params?.amount.getValue() ?? 0, AiModel.formatPercent, before),
+            changeNum("gain", action.gain, params?.gain.getValue() ?? 0, AiModel.formatDb, before),
+            changeNum("ceiling", action.ceiling, params?.ceiling.getValue() ?? 0, value => AiModel.formatDb(value, 2), before),
+            changeNum("width", action.width, params?.width.getValue() ?? 0, AiModel.formatPercent, before),
+            changeFlag("limiter", action.limiter, adapter?.box.limiter.getValue() ?? true, before),
+            changeFlag("mastering", action.enabled, adapter?.box.enabled.getValue() ?? true, before)
+        ])
+    }
+
     export type Preview = { lines: ReadonlyArray<{ text: string, grid?: string, warn?: boolean }>, applicable: boolean }
     export const preview = (service: StudioService, actions: ReadonlyArray<AiModel.Action>): Preview => {
         const kit = kitUnit(service)
@@ -103,6 +270,38 @@ export namespace AiProject {
                 applicable = true
                 const pitches = action.notes.map(note => note.pitch)
                 lines.push({text: `→ ${unit.label}, pitches ${Math.min(...pitches)}–${Math.max(...pitches)}`})
+            } else if (action.type === "set_channel") {
+                const unit = channelFor(service, action.channel)
+                if (unit === null) {lines.push({text: `${action.channel}: no such channel, skipped`, warn: true}); return}
+                applicable = true
+                lines.push({text: `→ ${channelLabel(unit)}: ${joinParts([
+                    changeNum("volume", action.volumeDb, unit.namedParameter.volume.getValue(), AiModel.formatDb, true),
+                    changeNum("pan", action.pan, unit.namedParameter.panning.getValue(), AiModel.formatPan, true)])}`})
+            } else if (action.type === "set_eq") {
+                const unit = channelFor(service, action.channel)
+                if (unit === null) {lines.push({text: `${action.channel}: no such channel, skipped`, warn: true}); return}
+                applicable = true
+                const adapter = revampOf(unit)
+                lines.push({text: adapter === null
+                    ? `→ ${channelLabel(unit)}: + Revamp (new), ${AiModel.EqBandLabels[action.band]} ${eqParts(null, action)}`
+                    : `→ ${channelLabel(unit)} · Revamp ${AiModel.EqBandLabels[action.band]}: ${eqParts(adapter, action)}`})
+            } else if (action.type === "set_compressor") {
+                const unit = channelFor(service, action.channel)
+                if (unit === null) {lines.push({text: `${action.channel}: no such channel, skipped`, warn: true}); return}
+                applicable = true
+                const adapter = compressorOf(unit)
+                lines.push({text: adapter === null
+                    ? `→ ${channelLabel(unit)}: + Compressor (new), ${compParts(null, action)}`
+                    : `→ ${channelLabel(unit)} · Compressor: ${compParts(adapter, action)}`})
+            } else if (action.type === "set_master") {
+                const adapter = masteringOf(service)
+                applicable = true
+                lines.push({text: adapter === null
+                    ? `Master: + Mastering on output (new), ${masterParts(null, action)}`
+                    : `Master: ${masterParts(adapter, action)}`})
+                if ((adapter?.box.referenceName.getValue() ?? "") === "") {
+                    lines.push({text: "No reference match yet — pick a profile in the Mastering panel and click Analyse to match it."})
+                }
             } else if (action.type === "set_tempo") {applicable = true}
         })
         return {lines, applicable}
@@ -141,13 +340,14 @@ export namespace AiProject {
         return newRegion(service, unit, duration, name)
     }
 
-    export type Result = { applied: number, focus: NoteRegionBox | null, drums: boolean }
+    export type Result = { applied: number, focus: NoteRegionBox | null, drums: boolean, mixer: boolean }
     // everything inside ONE editing.modify, so one ⌘Z undoes the whole answer
     export const apply = (service: StudioService, actions: ReadonlyArray<AiModel.Action>): Result => {
         const {project} = service
         let applied = 0
         let focus: NoteRegionBox | null = null
         let drums = false
+        let mixer = false
         project.editing.modify(() => {
             for (const action of actions) {
                 if (action.type === "set_tempo") {
@@ -199,13 +399,61 @@ export namespace AiProject {
                     focus = region
                     drums = playfieldOf(unit) !== null
                     applied++
+                } else if (action.type === "set_channel") {
+                    const unit = channelFor(service, action.channel)
+                    if (unit === null) {continue}
+                    if (action.volumeDb !== undefined) {unit.namedParameter.volume.setValue(action.volumeDb)}
+                    if (action.pan !== undefined) {unit.namedParameter.panning.setValue(action.pan)}
+                    mixer = true
+                    applied++
+                } else if (action.type === "set_eq") {
+                    const unit = channelFor(service, action.channel)
+                    if (unit === null) {continue}
+                    const adapter = ensureRevamp(service, unit)
+                    if (adapter === null) {continue}
+                    const params = adapter.namedParameter[action.band]
+                    if (action.enabled !== undefined) {params.enabled.setValue(action.enabled)}
+                    if (action.frequency !== undefined) {params.frequency.setValue(action.frequency)}
+                    if (action.gain !== undefined && "gain" in params) {params.gain.setValue(action.gain)}
+                    if (action.q !== undefined && "q" in params) {params.q.setValue(action.q)}
+                    mixer = true
+                    applied++
+                } else if (action.type === "set_compressor") {
+                    const unit = channelFor(service, action.channel)
+                    if (unit === null) {continue}
+                    const adapter = ensureCompressor(service, unit)
+                    if (adapter === null) {continue}
+                    const params = adapter.namedParameter
+                    if (action.threshold !== undefined) {params.threshold.setValue(action.threshold)}
+                    if (action.ratio !== undefined) {params.ratio.setValue(action.ratio)}
+                    if (action.knee !== undefined) {params.knee.setValue(action.knee)}
+                    if (action.attack !== undefined) {params.attack.setValue(action.attack)}
+                    if (action.release !== undefined) {params.release.setValue(action.release)}
+                    if (action.makeup !== undefined) {params.makeup.setValue(action.makeup)}
+                    if (action.inputGain !== undefined) {params.inputgain.setValue(action.inputGain)}
+                    if (action.mix !== undefined) {params.mix.setValue(action.mix)}
+                    mixer = true
+                    applied++
+                } else if (action.type === "set_master") {
+                    const adapter = ensureMastering(service)
+                    if (adapter === null) {continue}
+                    const params = adapter.namedParameter
+                    if (action.amount !== undefined) {params.amount.setValue(action.amount)}
+                    if (action.gain !== undefined) {params.gain.setValue(action.gain)}
+                    if (action.ceiling !== undefined) {params.ceiling.setValue(action.ceiling)}
+                    if (action.width !== undefined) {params.width.setValue(action.width)}
+                    if (action.limiter !== undefined) {adapter.box.limiter.setValue(action.limiter)}
+                    if (action.enabled !== undefined) {adapter.box.enabled.setValue(action.enabled)}
+                    mixer = true
+                    applied++
                 }
             }
         })
-        return {applied, focus, drums}
+        return {applied, focus, drums, mixer}
     }
 
     export const reveal = (service: StudioService, result: Result): void => {
+        if (result.mixer && result.focus === null) {LogicViews.openMixerScreen(service); return}
         if (result.focus === null || !result.focus.isAttached()) {return}
         LogicViews.openChannelRack(service, result.focus, result.drums ? "step-sequencer" : "piano-roll")
     }

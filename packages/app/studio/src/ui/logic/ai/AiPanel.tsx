@@ -13,7 +13,7 @@ const QuickPrompts: ReadonlyArray<string> = [
     "Trap drums: kick, snare on 3, hats with rolls",
     "Write an 808 line that follows the kick",
     "A dark 4-chord progression for the pad",
-    "Give me 3 mix tips for this beat"
+    "Balance the mix: set the levels and tame the highs"
 ]
 
 // The AI producer panel: bring-your-own-key chat that proposes edits, previewed, applied in one undo step
@@ -46,7 +46,7 @@ export namespace AiPanel {
         constructor(service: StudioService) {
             this.#service = service
             this.#log = <div className="log" data-logic="ai-log"/>
-            this.#prompt = <textarea data-logic="ai-prompt" rows={3} placeholder="Ask for drums, an 808 line, chords, tempo or mix tips…"/>
+            this.#prompt = <textarea data-logic="ai-prompt" rows={3} placeholder="Ask for drums, an 808 line, chords, a mix or a master…"/>
             this.#send = <button className="send" data-logic="ai-send" data-tip="Send to AI">Send</button>
             this.#keyState = <span className="key-state" data-logic="ai-key-state"/>
             this.#settings = this.#buildSettings()
@@ -90,7 +90,7 @@ export namespace AiPanel {
                 this.#settings.classList.remove("hidden")
                 this.#say("assistant", "Hi! Paste your own API key in the settings above (OpenAI, Anthropic, xAI, OpenRouter or Gemini). It stays in this browser only.")
             } else {
-                this.#say("assistant", "What should we make? I can program drums, write 808s, chords and melodies, set the tempo or give mix tips. You preview every change before it lands.")
+                this.#say("assistant", "What should we make? I can program drums, write 808s, chords and melodies, set the tempo, balance the mix or set the master. You preview every change before it lands.")
             }
             setTimeout(() => this.#prompt.focus(), 50)
             // read-only state for the headless tests (never exposes the key)

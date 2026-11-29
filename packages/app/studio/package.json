@@ -31,6 +31,7 @@
     "@opendaw/studio-p2p": "^0.0.50",
     "@opendaw/studio-scripting": "^0.0.101",
     "@opendaw/studio-scrollbars": "^0.0.9",
+    "@supabase/supabase-js": "^2.119.2",
     "@types/d3-force": "^3.0.10",
     "d3-force": "^3.0.0",
     "dropbox": "^10.34.0",

@@ -34,6 +34,26 @@ component
     outline: none
     background-color: rgba(white, 0.08)
 
+  > .drippy-account-button
+    flex-shrink: 0
+    font: inherit
+    font-size: 0.72rem
+    font-weight: 600
+    color: #e8e8e8
+    background: #2a2e33
+    border: 1px solid var(--account-color, #888)
+    border-radius: 4px
+    padding: 0.2em 0.65em
+    cursor: pointer
+    max-width: 12em
+    overflow: hidden
+    text-overflow: ellipsis
+    white-space: nowrap
+    &.hidden
+      display: none
+    &:hover
+      background: #353a40
+
   > .drippy-freestyle-button
     flex-shrink: 0
     font: inherit

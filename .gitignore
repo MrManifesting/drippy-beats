@@ -35,3 +35,8 @@ packages/app/studio/.env
 # Drippy Beats: GitHub Pages build output and FFmpeg core download cache
 /pages-site/
 /.ffmpeg-core-*/
+# Drippy Cloud local settings (public URL + anon key, still kept out of git)
+/packages/app/studio/public/drippy-config.json
+/supabase/.temp/
+/supabase/.branches/
+/.drippy-cloud.env

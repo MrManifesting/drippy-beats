@@ -139,8 +139,10 @@ Freestyle panel uses those rooms.
 **Requirements.** openDAW's room server (`live.opendaw.studio`) only accepts connections from openDAW's own site and
 from `https://localhost:8080`:
 
-- **The live site** (https://mrmanifesting.github.io/drippy-beats/) **can't open rooms**. Invite explains this
-  instead of trying.
+- **The live site** (https://mrmanifesting.github.io/drippy-beats/) **can't open openDAW rooms**. When Drippy Cloud is
+  configured, Invite opens a **Drippy room** instead: video, voice and chat with your friend while each of you records
+  on your own computer (takes don't sync between you). See [cloud-setup.md](cloud-setup.md). Without Drippy Cloud,
+  Invite explains why rooms aren't available.
 - **What works today:** both of you run Drippy Beats locally (`npm run dev`, which serves `https://localhost:8080`).
   Then the host sends the room name (the link is `https://localhost:8080/join/<room>`, which opens on the friend's own
   copy).
@@ -160,7 +162,8 @@ from `https://localhost:8080`:
 - ❌ **From the live site:** connecting fails, because the room server rejects the GitHub Pages origin. This was
   tested on the live site and confirmed in the server code.
 - ❌ **Not verified:** the friend's audio *arriving* in the host's browser. The test machine could not open WebRTC
-  connections at all (the browser gathered zero network candidates, even for a connection to itself), so the host
+  connections at all (its managed browser policy, `WebRtcIPHandling`, hides every network candidate, even for a
+  connection to itself), so the host
   saw the friend's takes as regions without audio. Over a normal home internet connection this is the standard openDAW
   room path. It hasn't been tested here, so try it once together before a session.
 

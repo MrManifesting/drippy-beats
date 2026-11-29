@@ -34,6 +34,7 @@ export class CallTile implements Terminable {
     #level: number = 0.0
     #speakingUntil: number = 0
     #qualityText: string = ""
+    #unmuteVolume: number = 1.0
 
     constructor(call: CallService, participant: CallParticipant, kind: CallTileKind,
                 onPin: Procedure<CallTile>) {
@@ -57,6 +58,24 @@ export class CallTile implements Terminable {
                 }
             }}><Icon symbol={IconSymbol.Fullscreen}/></button>
         )
+        // Drippy Beats: quick mute, hide and pop-out on every tile
+        const muteButton: HTMLButtonElement = (
+            <button className="tool glyph" data-call-act="mute" data-tip="Mute tile" onclick={() => {
+                const volume = call.volume(participant.peerId)
+                const current = volume.getValue()
+                if (current > 0.0) {this.#unmuteVolume = current}
+                volume.setValue(current > 0.0 ? 0.0 : this.#unmuteVolume)
+            }}>🔇</button>
+        )
+        const hideButton: HTMLButtonElement = (
+            <button className="tool glyph" data-call-act="hide" data-tip="Hide video" onclick={() => {
+                const hidden = this.#element.classList.toggle("video-hidden")
+                hideButton.textContent = hidden ? "👁" : "🙈"
+            }}>🙈</button>
+        )
+        const popoutButton: HTMLButtonElement = (
+            <button className="tool glyph" data-call-act="popout" data-tip="Pop out" onclick={() => this.#popOut()}>⧉</button>
+        )
         const volumeTool: HTMLElement = (
             <label className="volume"><Icon symbol={IconSymbol.Speaker}/>{this.#volume}</label>
         )
@@ -79,6 +98,9 @@ export class CallTile implements Terminable {
                 </div>
                 <div className="tools">
                     {kind === "main" && !participant.self ? volumeTool : null}
+                    {kind === "main" && !participant.self ? muteButton : null}
+                    {hideButton}
+                    {popoutButton}
                     {pinButton}
                     {fullscreenButton}
                 </div>
@@ -94,6 +116,8 @@ export class CallTile implements Terminable {
             this.#terminator.own(volume.subscribe(owner => {
                 this.#volume.value = String(owner.getValue())
                 this.#element.classList.toggle("locally-muted", owner.getValue() === 0.0)
+                muteButton.textContent = owner.getValue() === 0.0 ? "🔈" : "🔇"
+                muteButton.dataset.tip = owner.getValue() === 0.0 ? "Unmute tile" : "Mute tile"
             }))
         }
         this.#terminator.own(TextTooltip.default(pinButton, () => "Pin"))
@@ -101,6 +125,23 @@ export class CallTile implements Terminable {
         this.#terminator.own(TextTooltip.default(this.#quality, () => this.#qualityText))
         this.#terminator.own(Events.subscribe(this.#element, "dblclick", () => onPin(this)))
         this.update(participant)
+    }
+
+    // Picture-in-Picture keeps a friend's video on top while you work in the arrange window; without video
+    // (or where the browser has no PiP) the tile goes fullscreen instead.
+    #popOut(): void {
+        const video = this.#video
+        if (document.pictureInPictureElement === video) {
+            document.exitPictureInPicture().catch(console.warn)
+            return
+        }
+        if (isDefined(video.srcObject) && document.pictureInPictureEnabled && !video.disablePictureInPicture) {
+            video.requestPictureInPicture().catch(() => this.#element.requestFullscreen().catch(console.warn))
+        } else if (isDefined(document.fullscreenElement)) {
+            document.exitFullscreen().catch(console.warn)
+        } else {
+            this.#element.requestFullscreen().catch(console.warn)
+        }
     }
 
     get element(): HTMLElement {return this.#element}

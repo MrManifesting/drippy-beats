@@ -1,0 +1,174 @@
+component
+  position: fixed
+  top: 0
+  right: 0
+  bottom: 0
+  width: min(420px, 92vw)
+  z-index: 905
+  display: flex
+  flex-direction: column
+  background: linear-gradient(180deg, #202327 0%, #17191c 100%)
+  color: #ddd
+  font-size: 0.8rem
+  box-shadow: -1em 0 3em rgba(black, 0.55)
+  border-left: 1px solid rgba(white, 0.08)
+
+  &.busy
+    cursor: progress
+
+  button, input
+    font: inherit
+    color: inherit
+
+  input
+    background: #121416
+    border: 1px solid rgba(white, 0.12)
+    border-radius: 4px
+    padding: 0.4em 0.5em
+    min-width: 0
+    flex: 1
+
+  button
+    background: #2b2f34
+    border: 1px solid rgba(white, 0.08)
+    border-radius: 4px
+    padding: 0.4em 0.75em
+    cursor: pointer
+
+    &:hover
+      background: #353a40
+
+    &:disabled
+      opacity: 0.5
+      cursor: default
+
+    &.primary
+      background: #2f6b4a
+      border-color: #3f8a60
+
+    &.google
+      width: 100%
+      margin-top: 0.5em
+      background: #f1f3f4
+      color: #222
+
+  > header
+    display: flex
+    align-items: center
+    justify-content: space-between
+    padding: 0.9em 1em
+    border-bottom: 1px solid rgba(white, 0.07)
+
+    .title
+      font-size: 1.1rem
+      font-weight: 600
+
+    .close
+      background: none
+      border: none
+
+  > .body
+    flex: 1
+    overflow: auto
+    padding: 0 1em 1em
+
+  section
+    padding: 0.9em 0
+    border-bottom: 1px solid rgba(white, 0.06)
+
+    h3
+      margin: 0 0 0.5em
+      font-size: 0.72rem
+      text-transform: uppercase
+      letter-spacing: 0.08em
+      color: #8fd6aa
+
+    p
+      margin: 0.35em 0
+
+  .small
+    color: #999
+    font-size: 0.72rem
+
+  .row
+    display: flex
+    gap: 0.5em
+    align-items: center
+    margin: 0.4em 0
+
+  .field
+    display: flex
+    flex-direction: column
+    gap: 0.3em
+    margin: 0.5em 0
+
+  .swatches
+    display: flex
+    gap: 0.4em
+    margin: 0.4em 0
+
+    .swatch
+      width: 1.6em
+      height: 1.6em
+      padding: 0
+      border-radius: 50%
+      border: 2px solid transparent
+
+      &.picked
+        border-color: white
+
+  .projects
+    margin-top: 0.6em
+    display: flex
+    flex-direction: column
+    gap: 0.4em
+
+    .project
+      display: flex
+      align-items: center
+      gap: 0.4em
+      background: rgba(white, 0.03)
+      border-radius: 4px
+      padding: 0.4em 0.5em
+
+      .meta
+        flex: 1
+        display: flex
+        flex-direction: column
+        min-width: 0
+
+        b
+          overflow: hidden
+          text-overflow: ellipsis
+          white-space: nowrap
+
+  .members
+    list-style: none
+    margin: 0.3em 0
+    padding: 0
+
+    li
+      display: flex
+      align-items: center
+      gap: 0.5em
+      padding: 0.2em 0
+
+      i
+        width: 0.7em
+        height: 0.7em
+        border-radius: 50%
+        background: var(--member)
+
+      .rec
+        color: #ff4d5e
+        font-weight: 600
+        font-size: 0.7rem
+
+  > .status
+    min-height: 1.4em
+    padding: 0.6em 1em
+    border-top: 1px solid rgba(white, 0.07)
+    color: #aaa
+
+    &.error
+      color: #ff7b86

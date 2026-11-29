@@ -41,13 +41,13 @@ export class CallPeer implements Terminable {
     #terminated: boolean = false
 
     constructor(localPeerId: string, remotePeerId: string,
-                send: Procedure<CallSignal>, onChange: Procedure<void>) {
+                send: Procedure<CallSignal>, onChange: Procedure<void>, rtcConfig: RTCConfiguration = RTC_CONFIG) {
         this.#localPeerId = localPeerId
         this.#remotePeerId = remotePeerId
         this.#polite = localPeerId > remotePeerId
         this.#send = send
         this.#onChange = onChange
-        this.#connection = new RTCPeerConnection(RTC_CONFIG)
+        this.#connection = new RTCPeerConnection(rtcConfig)
         this.#connection.onnegotiationneeded = () => this.#enqueue(() => this.#negotiate())
         this.#connection.onicecandidate = (event: RTCPeerConnectionIceEvent) => {
             if (!isDefined(event.candidate)) {return}

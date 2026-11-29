@@ -29,7 +29,7 @@ window keys. All of the audio engine, devices, file formats and most of the stud
 ## Try it
 
 Open **https://mrmanifesting.github.io/drippy-beats/** in a desktop Chrome, Edge or Firefox. There's nothing to
-install and no account to make.
+install and no account to make (signing in to **Drippy Cloud** is optional, see below).
 
 1. **First visit.** The page reloads itself once to turn on the audio engine's shared memory (see *How the live site
    works* below). If you ever see "crossOriginIsolated must be enabled", reload once.
@@ -58,6 +58,20 @@ here you won't get:
 - The openDAW manuals and scripting docs, which open on opendaw.studio.
 - Cloud backup sign-in (Dropbox, Google Drive). These apps are registered to openDAW's addresses, so expect sign-in
   to fail. It hasn't been tested.
+
+### Drippy Cloud (optional): accounts, cloud projects, video rooms
+
+When the site is configured with a [Supabase](https://supabase.com) project (free tier), a **👤 Sign in** button
+appears in the header:
+
+- **Sign in** with an email magic link or Google. Pick a **display name** and colour, shown to friends in rooms.
+- **☁ Save current project** to your private cloud storage (project + samples), and open or delete it from any browser.
+- **Rooms:** pick a room name and send the link (`…/drippy-beats/?room=<name>`). Everyone signed in sees who's here
+  (and who's recording), chats, and starts **video or voice** in the chat tab. Each video tile can be **muted**,
+  **hidden** or **popped out** (Picture-in-Picture). Freestyle's **Invite a friend** opens a room on the live site.
+
+Without that configuration the app runs in guest mode exactly as described above. Setup, schema, security and TURN
+options: [docs/drippy-beats/cloud-setup.md](docs/drippy-beats/cloud-setup.md).
 
 ### How the live site works
 
@@ -367,6 +381,7 @@ For details, see [docs/drippy-beats/architecture.md](docs/drippy-beats/architect
 - [Track management](docs/drippy-beats/track-management.md)
 - [Instruments & Effects (FL → Drippy map, sample licensing)](docs/drippy-beats/instruments-and-effects.md)
 - [Freestyle mode](docs/drippy-beats/freestyle.md)
+- [Drippy Cloud setup (Supabase accounts, cloud projects, video rooms, TURN)](docs/drippy-beats/cloud-setup.md)
 - [Help, tour and tooltips](docs/drippy-beats/help-and-tooltips.md)
 - [Contributing](docs/drippy-beats/contributing.md)
 
@@ -412,6 +427,13 @@ For details, see [docs/drippy-beats/architecture.md](docs/drippy-beats/architect
   locally from openDAW's package server. When it can't load you get the WAV and stems only.
 - **The live site (GitHub Pages)** has no openDAW cloud libraries, demos, live rooms or cloud backup, because
   openDAW's servers only accept openDAW's own site and local installs. See [Try it](#try-it).
+- **Drippy Cloud video chat:** sign-in, profiles, cloud projects, room presence, chat and the WebRTC offer/answer
+  exchange are tested against a local Supabase stack. The audio/video stream itself could not be tested here: the
+  test machine's managed browser policy blocks WebRTC network candidates. Without a TURN server, calls between
+  strict networks (some mobile carriers, offices) connect signaling but show no picture; see the TURN options in the
+  setup guide. Drippy rooms don't share one project for co-editing (that is still openDAW's live room server).
+- **Magic-link email** through Supabase's built-in mailer only reaches the Supabase organization's members (2 per
+  hour). Use Google sign-in or add a custom SMTP sender for friends.
 - **Comping** snaps to ½-, 1- or 2-beat cells inside the current loop.
 
 ## Roadmap

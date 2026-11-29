@@ -2,9 +2,13 @@
 # Builds the GitHub Pages site and publishes it as one commit on the gh-pages branch
 # (Pages settings: Deploy from a branch → gh-pages, / (root)). The site is a build of the commit
 # currently checked out; the commit message records which one.
+#
+# Drippy Cloud: set DRIPPY_SUPABASE_URL and DRIPPY_SUPABASE_ANON_KEY (and optionally DRIPPY_ICE_SERVERS as JSON), or put
+# them in ./.drippy-cloud.env (git-ignored, KEY=value lines). Without them the site is published in guest mode.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SITE="$ROOT/pages-site"
+if [ -f "$ROOT/.drippy-cloud.env" ]; then set -a; . "$ROOT/.drippy-cloud.env"; set +a; fi
 "$ROOT/scripts/build-pages.sh" "$SITE"
 SOURCE="$(git -C "$ROOT" rev-parse --short HEAD)"
 WORK="$(mktemp -d)"

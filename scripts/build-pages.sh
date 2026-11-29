@@ -21,4 +21,17 @@ for f in ffmpeg-core.js ffmpeg-core.wasm; do
     cp "$FFMPEG_CACHE/$f" "$OUT/ffmpeg/$f"
 done
 printf 'ffmpeg-core.js / ffmpeg-core.wasm: @ffmpeg/core 0.12.6 (ESM build), GPL-2.0-or-later.\nSource: https://github.com/ffmpegwasm/ffmpeg.wasm and https://ffmpeg.org\n' > "$OUT/ffmpeg/NOTICE.txt"
+# Drippy Cloud (optional): the public Supabase URL and anon/publishable key, plus ICE servers, as runtime config.
+# Without them the site runs in guest mode. Never put a service-role or secret key here.
+if [ -n "${DRIPPY_SUPABASE_URL:-}" ] && [ -n "${DRIPPY_SUPABASE_ANON_KEY:-}" ]; then
+    case "$DRIPPY_SUPABASE_ANON_KEY" in sb_secret_*) echo "Refusing to publish a Supabase secret key" >&2; exit 1;; esac
+    node -e '
+        const config = {supabaseUrl: process.env.DRIPPY_SUPABASE_URL, supabaseAnonKey: process.env.DRIPPY_SUPABASE_ANON_KEY}
+        if (process.env.DRIPPY_ICE_SERVERS) config.iceServers = JSON.parse(process.env.DRIPPY_ICE_SERVERS)
+        const payload = JSON.parse(Buffer.from(config.supabaseAnonKey.split(".")[1] ?? "", "base64url").toString() || "{}")
+        if (payload.role === "service_role") {console.error("Refusing to publish a service_role key"); process.exit(1)}
+        require("fs").writeFileSync(process.argv[1], JSON.stringify(config, null, 2))
+    ' "$OUT/drippy-config.json"
+    echo "Drippy Cloud config written ($DRIPPY_SUPABASE_URL)"
+fi
 echo "Pages site in $OUT ($(du -sh "$OUT" | cut -f1))"

@@ -10,4 +10,5 @@ Drippy Beats is based on openDAW by André Michelle.
 - [Instruments & Effects (FL → Drippy map, sample licensing)](instruments-and-effects.md)
 - [Freestyle mode (record vocals, takes, comping, bounce, friends)](freestyle.md)
 - [Help, tour and tooltips](help-and-tooltips.md)
+- [Drippy Cloud setup (Supabase accounts, cloud projects, video rooms, TURN)](cloud-setup.md)
 - [Contributing](contributing.md)

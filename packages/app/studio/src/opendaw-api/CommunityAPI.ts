@@ -5,6 +5,7 @@ import {HttpStatus, retryTransient} from "./HttpRetry"
 import {OpenDAWHeaders} from "./OpenDAWHeaders"
 import {CommunityIndex, CommunityScript, CommunityScriptIndex, CommunityScriptTarget} from "./CommunityIndex"
 import {WclapIndex} from "./WclapIndex"
+import {CloudAccess} from "./CloudAccess"
 import {DrippyContent} from "@/ui/logic/drippy/DrippyContent"
 
 export class CommunityAPI {
@@ -29,7 +30,10 @@ export class CommunityAPI {
     private constructor() {}
 
     // the community WebCLAPs, built from source by the opendaw-commons CI, same format and naming as the cloud ones
-    wclaps(): Promise<WclapIndex> {return this.#wclaps().catch(() => WclapIndex.Empty)}
+    // Drippy Beats: assets.opendaw.studio only answers openDAW's origins, so skip the fetch elsewhere
+    wclaps(): Promise<WclapIndex> {
+        return CloudAccess.available() ? this.#wclaps().catch(() => WclapIndex.Empty) : Promise.resolve(WclapIndex.Empty)
+    }
 
     loadWclap(uuid: string, progress: Progress.Handler = Progress.Empty, signal?: AbortSignal): Promise<ArrayBuffer> {
         return retryTransient(() => fetch(`${CommunityAPI.FileRoot}/wclaps/${uuid}.wclap`, {...OpenDAWHeaders, signal})
@@ -41,6 +45,7 @@ export class CommunityAPI {
     // a missing or broken index is an empty catalogue, the editors work without it
     // Drippy Beats' bundled scripts come first and are available offline
     scripts(): Promise<CommunityScriptIndex> {
+        if (!CloudAccess.available()) {return Promise.resolve(CommunityIndex.EmptyScripts)}
         return this.#scripts().catch(() => CommunityIndex.EmptyScripts)
             .then(index => ({...index, scripts: [...DrippyContent.Scripts, ...index.scripts]}))
     }

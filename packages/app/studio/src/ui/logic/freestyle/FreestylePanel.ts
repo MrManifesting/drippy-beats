@@ -1,4 +1,6 @@
 import css from "./FreestylePanel.sass?inline"
+import {AccountPanel} from "@/cloud/AccountPanel"
+import {DrippyCloud} from "@/cloud/DrippyCloud"
 import {CloudAccess} from "@/opendaw-api/CloudAccess"
 import {Dialogs} from "@/ui/components/dialogs"
 import {Html} from "@opendaw/lib-dom"
@@ -514,7 +516,9 @@ export namespace FreestylePanel {
             const text = (room === null
                 ? (CloudAccess.roomsAvailable()
                     ? "Not in a live room. Invite opens one; the link lets a friend join from their browser."
-                    : "Live rooms need openDAW's room server, which only accepts openDAW's own site and local installs (see the Freestyle guide).")
+                    : DrippyCloud.get().state.getValue().status !== "off"
+                        ? "Invite opens a Drippy room: video, voice and chat with friends. Everyone records on their own computer."
+                        : "Live rooms need openDAW's room server, which only accepts openDAW's own site and local installs (see the Freestyle guide).")
                 : `Live room "${room.roomName}" · friends join at ${RouteLocation.toUrl(`/join/${room.roomName}`)}`)
                 + (others.length > 0 ? ` · ${others.join(" · ")}` : "")
             if (this.#els.room.textContent !== text) {this.#els.room.textContent = text}
@@ -687,6 +691,11 @@ export namespace FreestylePanel {
                 const link = RouteLocation.toUrl(`/join/${room.roomName}`)
                 await navigator.clipboard?.writeText(link).catch(() => {})
                 this.#flash("Room link copied")
+                return
+            }
+            if (!CloudAccess.roomsAvailable() && DrippyCloud.get().state.getValue().status !== "off") {
+                // no openDAW room server here: a Drippy room gives video, voice and chat
+                AccountPanel.open(this.#service, "rooms")
                 return
             }
             if (!CloudAccess.roomsAvailable()) {

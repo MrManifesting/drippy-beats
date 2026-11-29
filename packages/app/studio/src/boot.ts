@@ -5,6 +5,8 @@ import "./main.sass"
 if (localStorage.getItem("opendaw-suppress-unload-guard") !== null) {
     window.addEventListener("beforeunload", event => event.stopImmediatePropagation(), {capture: true})
 }
+import {AccountPanel} from "@/cloud/AccountPanel"
+import {DrippyCloud} from "@/cloud/DrippyCloud"
 import {App} from "@/ui/App.tsx"
 import {EmptyExec, isDefined, panic, Progress, RuntimeNotification, RuntimeNotifier, UUID} from "@opendaw/lib-std"
 import {StudioService} from "@/service/StudioService"
@@ -197,6 +199,8 @@ export const boot = async ({workersUrl, workletsUrl, wasmProcessorUrl, wasmOffli
     replaceChildren(surface.ground, App(service))
     void Tour // the openDAW tour offer is replaced by the Drippy Beats welcome (Help > Take the Studio Tour)
     DrippyGuides.installWelcome(service)
+    // Drippy Cloud (accounts, cloud projects, rooms): guest mode unless Supabase is configured
+    DrippyCloud.get().init().then(() => AccountPanel.handleRoomLink(service), console.warn)
     {
         const providers = new WeakMap<Element, () => {clientX: number, clientY: number, text: string}>()
         DrippyTips.install(document, (element, text) => {

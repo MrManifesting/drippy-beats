@@ -286,6 +286,13 @@ component
     &.video > .avatar
       display: none
 
+    // Drippy Beats: "Hide video" keeps the tile (name, level ring) but drops the picture
+    &.video.video-hidden > video
+      display: none
+
+    &.video.video-hidden > .avatar
+      display: flex
+
     &.screen > video
       object-fit: contain
 
@@ -455,6 +462,10 @@ component
         > svg
           width: 11px
           height: 11px
+
+        &.glyph
+          font-size: 10px
+          line-height: 1
 
       > .volume > input
         width: 40px

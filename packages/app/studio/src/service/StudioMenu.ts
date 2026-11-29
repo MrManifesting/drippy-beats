@@ -1,4 +1,6 @@
 import {DrippyTemplate} from "@/ui/logic/drippy/DrippyTemplate"
+import {AccountPanel} from "@/cloud/AccountPanel"
+import {DrippyCloud} from "@/cloud/DrippyCloud"
 import {FreestylePanel} from "@/ui/logic/freestyle/FreestylePanel"
 import {DrippyGuides} from "@/ui/logic/guide/DrippyGuides"
 import {EmptyExec} from "@opendaw/lib-std"
@@ -37,6 +39,10 @@ export const populateStudioMenu = (service: StudioService) => {
                         label: "Freestyle (record vocals)",
                         selectable: service.hasProfile
                     }).setTriggerProcedure(() => FreestylePanel.toggle(service)),
+                    MenuItem.default({
+                        label: "Drippy Cloud (account, cloud projects, rooms)",
+                        selectable: DrippyCloud.get().state.getValue().status !== "off"
+                    }).setTriggerProcedure(() => AccountPanel.toggle(service)),
                     MenuItem.default({
                         label: "Open...",
                         shortcut: Global["project-open"].shortcut.format()

@@ -38,6 +38,17 @@ const DuckGain = 0.25
 const VoiceBitrate = 48_000
 const MusicBitrate = 128_000
 export const MaxCallSize = 6
+
+// The channel that carries offers, answers and ICE candidates. openDAW rooms use RoomSignaling on the
+// live server; Drippy rooms (src/cloud) plug in a Supabase Realtime channel instead.
+export type CallSignalingChannel = Terminable & {
+    ready(): Promise<void>
+    publish(signal: CallSignal): void
+}
+export type CallServiceOptions = {
+    readonly signaling?: (topic: string, onSignal: (signal: CallSignal) => void, onReconnect: () => void) => CallSignalingChannel
+    readonly rtcConfig?: RTCConfiguration
+}
 const CallFullMessage = `The call is full. Up to ${MaxCallSize} people can take part.`
 
 export type CallEvent =
@@ -116,7 +127,8 @@ export class CallService implements Terminable {
     readonly speakerId: DefaultObservableValue<string>
 
     #session: Nullable<Terminator> = null
-    #signaling: Nullable<RoomSignaling<CallSignal>> = null
+    #signaling: Nullable<CallSignalingChannel> = null
+    readonly #options: CallServiceOptions
     #meter: Nullable<CallMeter> = null
     #peerId: string = ""
     #joinedAt: number = 0
@@ -130,7 +142,9 @@ export class CallService implements Terminable {
     #hiddenKinds: ReadonlyArray<MediaDeviceKind> = []
     #lastCallSize: number = 0
 
-    constructor(service: StudioService, awareness: Awareness, roomName: string, serverUrl: string) {
+    constructor(service: StudioService, awareness: Awareness, roomName: string, serverUrl: string,
+                options: CallServiceOptions = {}) {
+        this.#options = options
         this.#service = service
         this.#awareness = awareness
         this.#topic = `call:${roomName}`
@@ -293,8 +307,11 @@ export class CallService implements Terminable {
         session.own({terminate: () => {this.#meter?.terminate()}})
         const micStarted = await this.#startMic()
         this.mic.setValue(micStarted)
-        const signaling = session.own(new RoomSignaling<CallSignal>(`${this.#serverUrl}/signaling`, this.#topic,
-            asCallSignal, signal => this.#onSignal(signal), () => this.#onSignalingReconnect()))
+        const onSignal = (signal: CallSignal) => this.#onSignal(signal)
+        const onReconnect = () => this.#onSignalingReconnect()
+        const signaling: CallSignalingChannel = session.own(isDefined(this.#options.signaling)
+            ? this.#options.signaling(this.#topic, onSignal, onReconnect)
+            : new RoomSignaling<CallSignal>(`${this.#serverUrl}/signaling`, this.#topic, asCallSignal, onSignal, onReconnect))
         this.#signaling = signaling
         await Promise.race([signaling.ready(), Wait.timeSpan(TimeSpan.seconds(SignalingTimeoutSeconds))])
         if (this.#session !== session) {return}
@@ -685,7 +702,7 @@ export class CallService implements Terminable {
             signal => this.#signaling?.publish(signal), () => {
                 this.#syncPlayback()
                 this.#notifyChange()
-            })
+            }, this.#options.rtcConfig)
         this.#peers.set(peerId, peer)
         this.#peerCreated.set(peerId, Date.now())
         this.#attachMain(peer)

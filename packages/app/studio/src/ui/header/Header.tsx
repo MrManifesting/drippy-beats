@@ -1,4 +1,6 @@
 import css from "./Header.sass?inline"
+import {AccountPanel} from "@/cloud/AccountPanel"
+import {DrippyCloud} from "@/cloud/DrippyCloud"
 import {Icon} from "@/ui/components/Icon.tsx"
 import {Lifecycle, Nullable, ObservableValue, Observer, Subscription, Terminator} from "@opendaw/lib-std"
 import {TransportGroup} from "@/ui/header/TransportGroup.tsx"
@@ -62,6 +64,17 @@ export const Header = ({lifecycle, service}: Construct) => {
                     }))
         })
     }))
+    // Drippy Cloud: hidden in guest mode (no Supabase configured)
+    const accountButton: HTMLButtonElement = (
+        <button className="drippy-account-button hidden" data-logic="account-button" data-tip="Account"
+                onclick={() => AccountPanel.toggle(service)}>👤 Sign in</button>
+    )
+    lifecycle.own(DrippyCloud.get().state.catchupAndSubscribe(owner => {
+        const state = owner.getValue()
+        accountButton.classList.toggle("hidden", state.status === "off" || state.status === "loading")
+        accountButton.textContent = state.status === "signed-in" ? `👤 ${state.profile.display_name}` : "👤 Sign in"
+        accountButton.style.setProperty("--account-color", state.status === "signed-in" ? state.profile.color : "#888")
+    }))
     const {preferences} = service.engine
     const transport: HTMLElement = <TransportGroup lifecycle={lifecycle} service={service}/>
     const timecodes: HTMLElement = <TimeStateDisplay lifecycle={lifecycle} service={service}/>
@@ -108,6 +121,7 @@ export const Header = ({lifecycle, service}: Construct) => {
             </MenuButton>
             <button className="drippy-freestyle-button" data-logic="freestyle-button" data-tip="Freestyle"
                     onclick={() => service.hasProfile ? FreestylePanel.toggle(service) : undefined}>🎤 Freestyle</button>
+            {accountButton}
             <LogicViewButtons lifecycle={lifecycle} service={service}/>
             <Group onInit={element => StudioPreferences.catchupAndSubscribe(enabled =>
                 element.classList.toggle("hidden", !enabled), "visibility", "enable-history-buttons")}>

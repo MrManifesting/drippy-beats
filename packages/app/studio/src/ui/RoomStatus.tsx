@@ -1,5 +1,5 @@
 import css from "./RoomStatus.sass?inline"
-import {createElement, replaceChildren} from "@opendaw/lib-jsx"
+import {createElement, replaceChildren, RouteLocation} from "@opendaw/lib-jsx"
 import {isDefined, Lifecycle, Nullable, Optional, Terminator} from "@opendaw/lib-std"
 import {Clipboard, Html} from "@opendaw/lib-dom"
 import {Surface} from "@/ui/surface/Surface"
@@ -62,7 +62,7 @@ export const RoomStatus = ({lifecycle, service}: Construct) => {
                     <span className="room-name"
                           title="Click to copy join link"
                           onclick={async () => {
-                              const joinUrl = `${location.origin}/join/${awareness.roomName}`
+                              const joinUrl = RouteLocation.toUrl(`/join/${awareness.roomName}`)
                               const {status} = await Promises.tryCatch(Clipboard.writeText(joinUrl))
                               if (status === "resolved") {
                                   Surface.get(element).toast("Join link copied to clipboard", IconSymbol.Copy)

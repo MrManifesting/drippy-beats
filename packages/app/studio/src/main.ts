@@ -1,3 +1,4 @@
+import {Hosting} from "./hosting"
 import "./main.sass"
 import mobileCss from "./mobile.sass?inline"
 import workersUrl from "@opendaw/studio-core/workers-main.js?worker&url"
@@ -10,19 +11,20 @@ import {DisplayPaint} from "@/ui/devices/DisplayPaint"
 import {Browser, Html} from "@opendaw/lib-dom"
 import {mountMobileContestPage} from "@/ui/pages/contest/MobileContestPage"
 
+Hosting.install()
 initializeColors(document.documentElement)
 DisplayPaint.initialize(document.documentElement)
-const mobileContest = /^\/contests\/([^/]+)\/?$/.exec(location.pathname)
+const mobileContest = /^\/contests\/([^/]+)\/?$/.exec(Hosting.routePath())
 if (Browser.isMobile() && mobileContest !== null) {
     mountMobileContestPage(document.body, mobileContest[1])
 } else if (Browser.isMobile()) {
     const className = Html.adoptStyleSheet(mobileCss, "Mobile")
     document.body.innerHTML = `<div class="${className}">
         <div>
-            <img class="logo" src="/favicon.svg" alt="Drippy Beats logo">
+            <img class="logo" src="${Hosting.base}/favicon.svg" alt="Drippy Beats logo">
             <h1>Drippy Beats</h1>
             <p class="claim">Create Music Online</p>
-            <img class="screenshot" src="/images/studio-meta.jpg" alt="The Drippy Beats timeline, devices and mixer running in a web browser.">
+            <img class="screenshot" src="${Hosting.base}/images/studio-meta.jpg" alt="The Drippy Beats timeline, devices and mixer running in a web browser.">
             <p>Hey there, thanks for stopping by!</p>
             <p>Drippy Beats (based on openDAW) is a full music studio and needs the screen space of a computer, so it does not run on your phone.</p>
             <p>It is well worth coming back on a desktop or laptop browser. See you there!</p>

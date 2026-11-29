@@ -8,6 +8,7 @@ import {
     Progress,
     RuntimeNotifier
 } from "@opendaw/lib-std"
+import {CloudAccess} from "@/opendaw-api/CloudAccess"
 import {AudioData, WavFile} from "@opendaw/lib-dsp"
 import {Promises} from "@opendaw/lib-runtime"
 import {type FFmpegWorker, OpusEncoder} from "@opendaw/studio-core"
@@ -81,7 +82,7 @@ export namespace AudioFormats {
         const {FFmpegWorker} = await Promises.guardedRetry(() =>
             import("@opendaw/studio-core/FFmpegWorker"), (_, count) => count < 60)
         const {status, value, error} = await Promises.tryCatch(
-            withProgress("Loading FFmpeg...", progress => FFmpegWorker.load(progress)))
+            withProgress("Loading FFmpeg...", progress => FFmpegWorker.load(progress, CloudAccess.ffmpegURLs())))
         if (status === "rejected") {
             console.warn(error)
             RuntimeNotifier.notify({message: "Could not load FFmpeg.", icon: "Warning"})

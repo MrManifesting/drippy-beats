@@ -1,5 +1,6 @@
 import css from "./FreestylePanel.sass?inline"
 import {Html} from "@opendaw/lib-dom"
+import {RouteLocation} from "@opendaw/lib-jsx"
 import {Option, Subscription} from "@opendaw/lib-std"
 import {PPQN} from "@opendaw/lib-dsp"
 import {AudioRegionBox, AudioUnitBox} from "@opendaw/studio-boxes"
@@ -510,7 +511,7 @@ export namespace FreestylePanel {
                 .filter((line): line is string => line !== null)
             const text = (room === null
                 ? "Not in a live room. Invite opens one; the link lets a friend join from their browser."
-                : `Live room "${room.roomName}" · friends join at ${location.origin}/join/${room.roomName}`)
+                : `Live room "${room.roomName}" · friends join at ${RouteLocation.toUrl(`/join/${room.roomName}`)}`)
                 + (others.length > 0 ? ` · ${others.join(" · ")}` : "")
             if (this.#els.room.textContent !== text) {this.#els.room.textContent = text}
             this.#els.invite.textContent = room === null ? "👥 Invite a friend" : "📋 Copy room link"
@@ -679,7 +680,7 @@ export namespace FreestylePanel {
         async #invite(): Promise<void> {
             const room = this.#service.roomAwareness.getValue()
             if (room !== null) {
-                const link = `${location.origin}/join/${room.roomName}`
+                const link = RouteLocation.toUrl(`/join/${room.roomName}`)
                 await navigator.clipboard?.writeText(link).catch(() => {})
                 this.#flash("Room link copied")
                 return

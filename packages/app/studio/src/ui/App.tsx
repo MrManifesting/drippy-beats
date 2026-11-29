@@ -83,7 +83,7 @@ export const App = (service: StudioService) => {
                     {path: "/stats", factory: DashboardPage},
                     {
                         path: "/users", factory: (context) => {
-                            history.replaceState(null, "", "/stats")
+                            history.replaceState(null, "", RouteLocation.toBrowserPath("/stats"))
                             return DashboardPage(context)
                         }
                     },

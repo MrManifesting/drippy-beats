@@ -1,6 +1,25 @@
 import {isDefined, Lazy, Notifier, Observer, Option, Subscription} from "@opendaw/lib-std"
 
+// The app can be served below a sub path (e.g. https://user.github.io/app/): the host page sets
+// globalThis.__ROUTE_BASE__ ("/app", no trailing slash) before the first route is read. Routes stay root-relative.
+const routeBase = (): string => {
+    const base = (globalThis as { __ROUTE_BASE__?: unknown }).__ROUTE_BASE__
+    return typeof base === "string" ? base.replace(/\/$/, "") : ""
+}
+
 export class RouteLocation {
+    // the browser path for an app route ("/join/x" → "/app/join/x")
+    static toBrowserPath(path: string): string {return `${routeBase()}${path}`}
+    // the app route for a browser path ("/app/join/x" → "/join/x")
+    static fromBrowserPath(pathname: string): string {
+        const base = routeBase()
+        if (base === "" || !pathname.startsWith(base)) {return pathname}
+        const path = pathname.slice(base.length)
+        return path.startsWith("/") ? path : `/${path}`
+    }
+    // an absolute URL for an app route, for links shared with other people
+    static toUrl(path: string): string {return `${location.origin}${RouteLocation.toBrowserPath(path)}`}
+
     @Lazy
     static get(): RouteLocation {return new RouteLocation()}
 
@@ -16,7 +35,7 @@ export class RouteLocation {
         if (this.path === path) {
             return false
         }
-        history.pushState(null, "", path)
+        history.pushState(null, "", RouteLocation.toBrowserPath(path))
         this.#setCanonical()
         this.#notifier.notify(this)
         return true
@@ -28,7 +47,7 @@ export class RouteLocation {
         if (this.path === path) {
             return false
         }
-        history.replaceState(null, "", path)
+        history.replaceState(null, "", RouteLocation.toBrowserPath(path))
         this.#setCanonical()
         this.#notifier.notify(this)
         return true
@@ -39,7 +58,7 @@ export class RouteLocation {
         return this.#notifier.subscribe(observer)
     }
 
-    get path(): string {return location.pathname}
+    get path(): string {return RouteLocation.fromBrowserPath(location.pathname)}
 
     #setCanonical(): void {
         const url = location.href

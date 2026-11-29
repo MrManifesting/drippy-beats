@@ -4,7 +4,7 @@ import {RouteLocation, RouteMatcher} from "../routes"
 
 export const LocalLink = ({href, className}: { href: string, className?: string }) => TerminatorUtils
     .watchWeak<HTMLAnchorElement>(
-        <a href={href}
+        <a href={RouteLocation.toBrowserPath(href)}
            className={className}
            onclick={(event: Event) => {
                event.preventDefault()

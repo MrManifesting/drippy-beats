@@ -1,6 +1,7 @@
 import {
     asDefined, DefaultObservableValue, isDefined, Lazy, panic, Procedure, RuntimeNotifier, tryCatch, unitValue, UUID
 } from "@opendaw/lib-std"
+import {CloudAccess} from "./CloudAccess"
 import {network, Promises} from "@opendaw/lib-runtime"
 import {AccessKey} from "./AccessKey"
 import {base64Credentials, OpenDAWHeaders} from "./OpenDAWHeaders"
@@ -18,6 +19,7 @@ export class OpenPresetAPI {
 
     @Lazy
     async list(): Promise<ReadonlyArray<PresetMeta>> {
+        if (!CloudAccess.available()) {return DrippyPresets.list()}
         const url = `${OpenPresetAPI.FileRoot}/index.json?t=${Date.now()}`
         const result = await Promises.tryCatch(Promises.retry(() =>
             network.defaultFetch(url, OpenDAWHeaders).then(response => response.json())))

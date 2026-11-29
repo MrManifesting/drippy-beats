@@ -1,1 +1,3 @@
-export const openManual = (path: string): void => {window.open(path, "manuals")}
+import {Hosting} from "@/hosting"
+
+export const openManual = (path: string): void => {window.open(Hosting.docsUrl(path), "manuals")}

@@ -1,4 +1,5 @@
-import {createElement} from "@opendaw/lib-jsx"
+import {createElement, RouteLocation} from "@opendaw/lib-jsx"
+import {Hosting} from "@/hosting"
 import {EmptyExec} from "@opendaw/lib-std"
 import {MenuItem} from "@opendaw/studio-core"
 import {IconSymbol} from "@opendaw/studio-enums"
@@ -304,7 +305,7 @@ export namespace DrippyGuides {
     export const installWelcome = (service: StudioService): void => {
         if (welcomeAnswered()) {return}
         // a friend opening a room link goes straight into the room, the welcome can wait
-        if (location.pathname.startsWith("/join")) {return}
+        if (RouteLocation.get().path.startsWith("/join")) {return}
         setTimeout(() => {if (!welcomeAnswered() && !DrippyCoach.isRunning()) {offerWelcome(service)}}, 1200)
     }
 
@@ -316,7 +317,12 @@ export namespace DrippyGuides {
             .setTriggerProcedure(() => DrippyTips.enabled.setValue(!DrippyTips.enabled.getValue())),
         MenuItem.default({label: "Show Welcome Again"}).setTriggerProcedure(() => offerWelcome(service)),
         MenuItem.default({label: "Keyboard Shortcuts (Logic + FL)"}).setTriggerProcedure(() =>
-            window.open("https://github.com/MrManifesting/drippy-beats/blob/track-management/docs/drippy-beats/keyboard-shortcuts.md", "_blank"))
+            window.open(`${Hosting.SourceCodeUrl}/blob/track-management/docs/drippy-beats/keyboard-shortcuts.md`, "_blank")),
+        // AGPL-3.0: the running app links to its complete corresponding source
+        MenuItem.default({label: "Source Code (AGPL-3.0) on GitHub", separatorBefore: true}).setTriggerProcedure(() =>
+            window.open(Hosting.SourceCodeUrl, "_blank", "noopener")),
+        MenuItem.default({label: "About Drippy Beats"}).setTriggerProcedure(() =>
+            window.open(`${Hosting.SourceCodeUrl}#readme`, "_blank", "noopener"))
     ]
 
     // the Help submenu of the Drippy Beats menu

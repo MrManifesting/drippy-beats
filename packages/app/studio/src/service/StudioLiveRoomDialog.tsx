@@ -2,7 +2,7 @@ import css from "./StudioLiveRoomDialog.sass?inline"
 import {Errors, isDefined, Optional} from "@opendaw/lib-std"
 import {Promises} from "@opendaw/lib-runtime"
 import {Clipboard, Html} from "@opendaw/lib-dom"
-import {createElement} from "@opendaw/lib-jsx"
+import {createElement, RouteLocation} from "@opendaw/lib-jsx"
 import {Colors, IconSymbol} from "@opendaw/studio-enums"
 import {Dialog} from "@/ui/components/Dialog"
 import {Surface} from "@/ui/surface/Surface"
@@ -54,7 +54,7 @@ export const showConnectRoomDialog = (prefillRoomName?: Optional<string>): Promi
               }}/>
     )
     const updateUrlPreview = () => {
-        urlPreview.textContent = `${location.origin}/join/${roomInput.value}`
+        urlPreview.textContent = RouteLocation.toUrl(`/join/${roomInput.value}`)
         const copyable = roomInput.value.trim().length > 0 && roomInput.checkValidity()
         urlPreview.classList.toggle("copyable", copyable)
     }

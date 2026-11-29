@@ -19,7 +19,11 @@ export default defineConfig(({command}) => {
     const isCI = process.env.CI === "true"
     const branchName = process.env.BRANCH_NAME || "main"
     const envFolder = process.env.DEPLOY_ENV || (branchName === "main" ? "main" : "dev")
-    const base = (command === "build" && isCI) ? `/${envFolder}/releases/${uuid}/` : "/"
+    // DRIPPY_BASE: a sub path for a static deployment, e.g. "/drippy-beats/" for GitHub Pages
+    const drippyBase = process.env.DRIPPY_BASE
+    const base = (command === "build" && drippyBase !== undefined && drippyBase !== "")
+        ? `/${drippyBase.replace(/^\/|\/$/g, "")}/`.replace(/^\/\/$/, "/")
+        : (command === "build" && isCI) ? `/${envFolder}/releases/${uuid}/` : "/"
 
     return {
         base,

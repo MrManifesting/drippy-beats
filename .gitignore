@@ -31,3 +31,7 @@ packages/app/studio/.env
 /announcements/temp.txt
 /tmp/
 /packages/studio/docs/scripting/
+
+# Drippy Beats: GitHub Pages build output and FFmpeg core download cache
+/pages-site/
+/.ffmpeg-core-*/

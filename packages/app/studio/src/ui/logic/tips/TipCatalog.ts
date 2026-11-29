@@ -41,6 +41,7 @@ export const TipCatalog: Record<string, TipEntry> = {
     "timeline": e("The arrange window (FL: playlist). Drag regions, loop them, cut them.", {fl: "F5"}),
     "tracks": e("The arrange window (FL: playlist).", {fl: "F5"}),
     "help": e("Guided tour and walkthroughs, tooltip settings."),
+    "source code": e("Drippy Beats is free software (AGPL-3.0). This opens its complete source on GitHub."),
     "drippy beats": e("Main menu: new beat, open, save, export, help."),
     "manuals": e("Open the device and feature manuals."),
     // channel rack

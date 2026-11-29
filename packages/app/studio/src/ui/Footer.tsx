@@ -1,4 +1,5 @@
 import css from "./Footer.sass?inline"
+import {Hosting} from "@/hosting"
 import {createElement, Frag, LocalLink, replaceChildren, RouteLocation} from "@opendaw/lib-jsx"
 import {isDefined, isNotNull, Lifecycle, Nullable, Terminator, TimeSpan} from "@opendaw/lib-std"
 import {StudioService} from "@/service/StudioService"
@@ -248,7 +249,8 @@ export const Footer = ({lifecycle, service}: Construct) => {
                  })}/>
             <div style={{flex: "1"}}/>
             <div style={{color: Colors.cream.toString()}}>
-                <LocalLink href="/privacy">Privacy</LocalLink> · <LocalLink href="/imprint">Imprint</LocalLink>
+                <a href={Hosting.SourceCodeUrl} target="_blank" rel="noopener noreferrer" data-logic="source-code"
+                   data-tip="Source code">Source code (AGPL)</a> · <LocalLink href="/privacy">Privacy</LocalLink> · <LocalLink href="/imprint">Imprint</LocalLink>
             </div>
         </footer>
     )

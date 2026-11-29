@@ -77,16 +77,18 @@ export namespace ChopPlanner {
         return Math.max(1, Math.ceil(last / (Quarter * 4) - 1e-6))
     }
 
-    // Sample tempo vs project tempo: pick the octave (x0.5, x1, x2) that needs the least stretching
+    // Sample tempo vs project tempo: read the sample at double or half speed only when that lands within 15%
+    // of the project tempo and the plain reading does not (a 70 BPM loop in a 140 beat, not a 92 one)
     export const tempoMatch = (sampleBpm: number, projectBpm: number): {bpm: number, ratio: number, octave: number} => {
         if (!(sampleBpm > 0) || !(projectBpm > 0)) {return {bpm: sampleBpm, ratio: 1, octave: 1}}
-        let best = {bpm: sampleBpm, ratio: projectBpm / sampleBpm, octave: 1}
-        for (const octave of [0.5, 2]) {
+        const close = (ratio: number) => Math.abs(Math.log(ratio)) <= Math.log(1.15)
+        const plain = {bpm: sampleBpm, ratio: projectBpm / sampleBpm, octave: 1}
+        if (close(plain.ratio)) {return plain}
+        for (const octave of [2, 0.5]) {
             const bpm = sampleBpm * octave
-            const ratio = projectBpm / bpm
-            if (Math.abs(Math.log(ratio)) < Math.abs(Math.log(best.ratio)) - 1e-9) {best = {bpm, ratio, octave}}
+            if (close(projectBpm / bpm)) {return {bpm, ratio: projectBpm / bpm, octave}}
         }
-        return best
+        return plain
     }
 
     // semitones to move a sample in key `from` into the project key `to` (relative major/minor counts as a match)

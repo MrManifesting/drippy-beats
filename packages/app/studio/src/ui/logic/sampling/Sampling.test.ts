@@ -106,7 +106,8 @@ describe("ChopPlanner", () => {
     })
     it("matches tempo octaves and keys", () => {
         expect(ChopPlanner.tempoMatch(70, 140)).toEqual({bpm: 140, ratio: 1, octave: 2})
-        expect(ChopPlanner.tempoMatch(100, 140).octave).toBe(1)
+        expect(ChopPlanner.tempoMatch(92, 140).octave).toBe(1)
+        expect(ChopPlanner.tempoMatch(150, 75).octave).toBe(0.5)
         expect(ChopPlanner.keyShift({root: 9, minor: true}, {root: 0, minor: true})).toBe(3)
         expect(ChopPlanner.keyShift({root: 0, minor: false}, {root: 9, minor: true})).toBe(0) // relative minor
         expect(ChopPlanner.keyShift({root: 7, minor: false}, {root: 0, minor: false})).toBe(5)

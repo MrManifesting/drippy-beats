@@ -130,7 +130,12 @@ export namespace SampleTools {
             const pulsesPerSecond = sampleBpm / 60 * ChopPlanner.Quarter
             const first = markers.reduce((a, b) => a.seconds.getValue() <= b.seconds.getValue() ? a : b)
             const base = first.position.getValue() - first.seconds.getValue() * pulsesPerSecond
-            markers.forEach(marker => marker.position.setValue(Math.round(base + marker.seconds.getValue() * pulsesPerSecond)))
+            const positions = markers.map(marker => base + marker.seconds.getValue() * pulsesPerSecond)
+            // a loop that is within 1% of whole beats lands exactly on them (the tempo reading is never perfect)
+            const end = Math.max(...positions) - Math.max(0, base)
+            const beats = Math.round(end / ChopPlanner.Quarter)
+            const snap = beats > 0 && Math.abs(beats * ChopPlanner.Quarter - end) / end < 0.01 ? beats * ChopPlanner.Quarter / end : 1
+            markers.forEach((marker, i) => marker.position.setValue(Math.round(Math.max(0, base) + (positions[i] - Math.max(0, base)) * snap)))
             const last = markers.reduce((a, b) => a.position.getValue() >= b.position.getValue() ? a : b)
             const span = last.position.getValue() - Math.max(0, base)
             if (span > 0) {

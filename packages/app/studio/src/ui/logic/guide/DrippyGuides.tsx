@@ -10,6 +10,7 @@ import {LogicViews} from "@/ui/logic/LogicViews"
 import {DrippyTemplate} from "@/ui/logic/drippy/DrippyTemplate"
 import {DrippyTips} from "@/ui/logic/tips/DrippyTips"
 import {FreestylePanel} from "@/ui/logic/freestyle/FreestylePanel"
+import {SampleLab} from "@/ui/logic/sampling/SampleLab"
 import {AccountPanel} from "@/cloud/AccountPanel"
 import {DrippyMidi} from "@/ui/logic/midi/DrippyMidi"
 import {AiPanel} from "@/ui/logic/ai/AiPanel"
@@ -406,7 +407,52 @@ export namespace DrippyGuides {
         ]
     }
 
-    export const Walkthroughs: ReadonlyArray<CoachTour> = [FirstBeat, ChannelRack, GraphPolymeter, MidiPads, AiProducer, PianoGlide, MixingSidechain, RecordFreestyle, FreestyleToSong, CoProduce]
+    const openLab = (tab: "stems" | "chop") => async (service: StudioService): Promise<void> => {
+        await ensureBeat(service)
+        SampleLab.open(service, tab)
+        await new Promise(resolve => setTimeout(resolve, 400))
+    }
+    const lab = (logic: string) => (): Element | null => q(`[data-logic=sample-lab] [data-logic=${logic}]`)
+
+    export const Sampling: CoachTour = {
+        id: "sampling", name: "Sampling: chop, stretch, split stems", steps: [
+            {
+                title: "The Sample Lab", target: () => q("[data-logic=sample-lab-button]"), before: ensureBeat,
+                text: "🎛 Samples opens the Sample Lab: split a song into stems, or chop and stretch a sample to fit your beat. Everything runs in your browser."
+            },
+            {
+                title: "Split stems", target: () => q("[data-logic=sample-lab] [data-page=stems] .stems"), before: openLab("stems"),
+                text: "Pick a region from your project (or choose a song file) and tick the stems you want: drums, bass, vocals, other. Vocals only gives you an acapella; everything but vocals an instrumental."
+            },
+            {
+                title: "Know the cost first", target: lab("stem-estimate"),
+                text: "Before anything starts you see the one-time model download (about 250 MB), the memory it needs and how long it takes. Red means it may run out of memory: trim the song or close tabs. The graphics card (WebGPU) is fastest; if it fails, the processor takes over by itself."
+            },
+            {
+                title: "Progress and cancel", target: lab("stem-split"),
+                text: "Split shows each stage with the time left, and Cancel stops it at any point without touching your project. The stems land on new tracks lined up with the original, which gets muted. Ctrl+Z undoes it all.",
+                keys: [k("⌘Z")]
+            },
+            {
+                title: "Chop & stretch", target: lab("chop-source"), before: openLab("chop"),
+                text: "Pick any audio region, or import a sample. Its tempo, key and hits are read straight away. Importing anywhere else (drag and drop, Import → Audio Files) shows a small card with the same facts."
+            },
+            {
+                title: "Tempo and key", target: lab("sample-bpm"),
+                text: "The tempo openDAW measured and the key we hear. If the tempo reads double or half, press ½ or ×2. The line below says how much it needs stretching and how many semitones to fit your song key."
+            },
+            {
+                title: "Stretch to the project tempo", target: lab("stretch"),
+                text: "One click and the sample follows your tempo, even when you change it later. Tick \"Also move to the project key\" to transpose it too."
+            },
+            {
+                title: "Chop into pads", target: lab("chop"),
+                text: "Cut on the hits, on the beat grid or into equal parts (up to 16). Chop makes a drum-machine track with one pad per slice and a pattern that replays them in time, then opens the Channel Rack so you can flip it."
+            }
+        ]
+    }
+
+    export const Walkthroughs: ReadonlyArray<CoachTour> = [FirstBeat, ChannelRack, GraphPolymeter, MidiPads, AiProducer, PianoGlide, MixingSidechain, RecordFreestyle, FreestyleToSong, Sampling, CoProduce]
 
     export const run = (service: StudioService, tour: CoachTour): void => {
         DrippyCoach.start(service, tour)

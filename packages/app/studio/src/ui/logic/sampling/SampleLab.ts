@@ -3,7 +3,7 @@ import {Html} from "@opendaw/lib-dom"
 import {Errors, Subscription, UUID} from "@opendaw/lib-std"
 import {AudioData} from "@opendaw/lib-dsp"
 import {Sample} from "@opendaw/studio-adapters"
-import {AudioRegionBox} from "@opendaw/studio-boxes"
+import {AudioRegionBox, AudioSignalsmithBox, AudioUnitBox, NoteRegionBox, PlayfieldSampleBox} from "@opendaw/studio-boxes"
 import {Files} from "@opendaw/lib-dom"
 import {StudioService} from "@/service/StudioService"
 import {LogicViews} from "@/ui/logic/LogicViews"
@@ -49,6 +49,31 @@ export namespace SampleLab {
     export const splitFile = (service: StudioService): void => {
         open(service, "stems")
         active?.chooseStemFile()
+    }
+
+    // read-only project summary for the headless tests
+    export const facts = (service: StudioService) => {
+        if (!service.hasProfile) {return null}
+        const project = service.project
+        const boxes = project.boxGraph.boxes()
+        const audio = boxes.filter((box): box is AudioRegionBox => box instanceof AudioRegionBox).map(region => {
+            const mode = region.playMode.targetVertex.map(vertex => vertex.box).unwrapOrNull()
+            return {
+                label: region.label.getValue(), mute: region.mute.getValue(), timeBase: region.timeBase.getValue(),
+                mode: mode === null ? "none" : mode.name, transpose: mode instanceof AudioSignalsmithBox ? mode.transpose.getValue() : 0,
+                position: region.position.getValue(), duration: region.duration.getValue(), loopDuration: region.loopDuration.getValue()
+            }
+        })
+        const pads = boxes.filter((box): box is PlayfieldSampleBox => box instanceof PlayfieldSampleBox)
+        const chopPads = pads.filter(pad => pad.sampleStart.getValue() > 0 || pad.sampleEnd.getValue() < 1)
+        const chopRegion = boxes.find((box): box is NoteRegionBox => box instanceof NoteRegionBox && box.label.getValue() === "Chops")
+        return {
+            bpm: project.timelineBox.bpm.getValue(), key: SampleTools.projectKey(project), audio,
+            chopPads: chopPads.map(pad => ({index: pad.index.getValue(), start: pad.sampleStart.getValue(), end: pad.sampleEnd.getValue(), pitch: pad.pitch.getValue()})),
+            chopNotes: chopRegion?.events.targetVertex.mapOr(vertex => vertex.box.pointerHub.incoming().length, 0) ?? 0,
+            chopBars: chopRegion === undefined ? 0 : chopRegion.loopDuration.getValue() / 3840,
+            tracks: boxes.filter((box): box is AudioUnitBox => box instanceof AudioUnitBox).length
+        }
     }
 
     interface SourceOption {readonly region: AudioRegionBox, readonly label: string, readonly uuid: string}
@@ -250,7 +275,7 @@ export namespace SampleLab {
                     this.#refreshSources()
                 }, 250)
             }))
-            ;(window as any).drippySampling = {state: () => this.state()}
+            ;(window as any).drippySampling = {state: () => this.state(), facts: () => SampleLab.facts(service), card: () => SampleImportWatcher.lastCard()}
         }
 
         state() {

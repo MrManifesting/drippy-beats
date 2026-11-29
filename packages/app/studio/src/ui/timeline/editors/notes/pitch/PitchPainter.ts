@@ -10,6 +10,7 @@ import {NoteModifier} from "@/ui/timeline/editors/notes/NoteModifier.ts"
 import {NoteEventOwnerReader} from "@/ui/timeline/editors/EventOwnerReader.ts"
 import {CanvasPainter, TimelineRange} from "@opendaw/studio-core"
 import {GhostNotes} from "@/ui/logic/ghost/GhostNotes"
+import {NoteTools} from "@/ui/logic/piano/NoteTools"
 
 type Construct = {
     canvas: HTMLCanvasElement,
@@ -77,6 +78,8 @@ export const createNotePitchPainter =
             const unitMin = range.unitMin - range.unitPadding - reader.offset
             const unitMax = range.unitMax - reader.offset
             const eventCollection = reader.content
+            // geometries of the notes painted this frame, for the slide connectors below
+            const drawn = new Map<object, {position: ppqn, duration: ppqn, pitch: int}>()
             const render = (strategy: NoteModifyStrategy, filterSelected: boolean, hideSelected: boolean) => {
                 for (const noteEvent of strategy
                     .iterateRange(eventCollection.events, unitMin - eventCollection.maxDuration, unitMax)) {
@@ -85,6 +88,7 @@ export const createNotePitchPainter =
                     const position = strategy.readPosition(noteEvent)
                     const complete = strategy.readComplete(noteEvent)
                     const pitch = strategy.readPitch(noteEvent)
+                    drawn.set(noteEvent, {position, duration: complete - position, pitch})
                     const x0 = unitToX(position)
                     const x1 = unitToX(complete)
                     const y0 = pitchToY(pitch)
@@ -118,6 +122,39 @@ export const createNotePitchPainter =
             const selectedStrategy = strategy.selectedModifyStrategy()
             render(unselectedStrategy, true, !strategy.showOrigin())
             render(selectedStrategy, false, false)
+
+            // SLIDE CONNECTORS (Drippy Beats): a note that starts while an earlier note is still held glides
+            // on overlap-glide instruments (Drip 808) — draw the glide so slides are visible, not just audible
+            const drawnNotes = [...drawn.values()].sort((a, b) => a.position - b.position)
+            context.strokeStyle = "rgba(255, 255, 255, 0.55)"
+            context.fillStyle = "rgba(255, 255, 255, 0.55)"
+            context.lineWidth = 1.5 * devicePixelRatio
+            for (const next of drawnNotes) {
+                let source: {position: ppqn, duration: ppqn, pitch: int} | null = null
+                for (const prev of drawnNotes) {
+                    if (prev.position >= next.position) {break}
+                    if (!NoteTools.isSlidePair(prev, next)) {continue}
+                    if (source === null || prev.position + prev.duration > source.position + source.duration) {source = prev}
+                }
+                if (source === null) {continue}
+                const sx = unitToX(source.position + source.duration)
+                const sy = pitchToY(source.pitch) + noteHeight / 2
+                const tx = unitToX(next.position)
+                const ty = pitchToY(next.pitch) + noteHeight / 2
+                if (tx - sx < 4 * devicePixelRatio) {continue}
+                context.beginPath()
+                context.moveTo(sx, sy)
+                context.lineTo(tx, ty)
+                context.stroke()
+                const head = 5 * devicePixelRatio
+                const angle = Math.atan2(ty - sy, tx - sx)
+                context.beginPath()
+                context.moveTo(tx, ty)
+                context.lineTo(tx - head * Math.cos(angle - 0.45), ty - head * Math.sin(angle - 0.45))
+                context.lineTo(tx - head * Math.cos(angle + 0.45), ty - head * Math.sin(angle + 0.45))
+                context.closePath()
+                context.fill()
+            }
 
             // painting the notes on the scroller track
             //

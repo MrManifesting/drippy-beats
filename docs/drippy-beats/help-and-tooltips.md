@@ -55,12 +55,14 @@ The tour has nine steps:
 | Make your first beat | Add kicks in the Channel Rack, paint hi-hats, set velocity, play, make a longer pattern, save |
 | Using the Channel Rack | Rows, mute light and knobs, solo, patterns, length and resolution, velocity, the Piano Roll and Step Seq tabs |
 | Graph editor, polymeter & ghost notes | The graph editor and its lanes, selecting a channel and the channel menu, per-channel step counts, ghost notes, Ctrl+B and Alt+Q |
+| MIDI pads & controller check | The Pads button and permission, which pad plays which channel, Learn pad, recording pad hits, Help → MIDI check |
+| AI producer (bring your own key) | The ✨ AI button and Alt+A, provider and key settings (kept in this browser), asking, preview and Apply, one-step undo |
 | Piano roll & 808 glide | The 808 pattern, slides by overlapping notes, the Slide and Punch knobs, the mono-glide preset |
 | Record a freestyle | The 🎤 Freestyle button, beat and loop, mic and level, monitoring and latency, the big record button, takes, comping, Drippy Vocal, bounce and invite (9 steps) |
 | Mixing & sidechain | The mixer pane, the kick sidechain on the pad and 808, devices and the Drippy presets, the master limiter, export |
 
 You can start them from the **Help** button in the header (next to the Drippy Beats menu) or from *Drippy Beats menu →
-Help*. The same menus have *Take the Studio Tour*, *Tooltips* (on/off), *Show Welcome Again* and *Keyboard Shortcuts*.
+Help*. The same menus have *Take the Studio Tour*, *MIDI check…*, *Tooltips* (on/off), *Show Welcome Again* and *Keyboard Shortcuts*.
 
 Every Freestyle control has a tooltip too (beat, loop length, count-in, microphone, input level, mic gain,
 monitoring, headphone latency, measure latency, record take, play beat, the take buttons, the comp grid and buttons,

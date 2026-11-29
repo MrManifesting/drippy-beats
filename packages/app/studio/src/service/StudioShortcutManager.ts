@@ -1,3 +1,4 @@
+import {AiPanel} from "@/ui/logic/ai/AiPanel"
 import {
     Arrays,
     isNull,
@@ -89,6 +90,7 @@ export namespace StudioShortcutManager {
             gc.register(gs["fl-piano-roll"].shortcut, () => LogicViews.togglePianoRoll(service)),
             gc.register(gs["fl-mixer"].shortcut, () => LogicViews.toggleMixer(service)),
             gc.register(gs["fl-browser"].shortcut, () => LogicViews.toggleLibrary(service)),
+            gc.register(gs["toggle-ai-assistant"].shortcut, () => AiPanel.toggle(service)),
             gc.register(gs["fl-rename"].shortcut, () => service.runIfProject(project => {LogicTracks.rename(project).catch(console.warn)})),
             gc.register(gs["toggle-track-stack"].shortcut, () => service.runIfProject(LogicTracks.toggleStack)),
             gc.register(gs["ungroup-tracks"].shortcut, () => service.runIfProject(TrackGrouping.ungroupSelectedTracks)),

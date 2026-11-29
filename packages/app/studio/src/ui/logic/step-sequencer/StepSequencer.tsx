@@ -3,8 +3,12 @@ import {int, isDefined, Lifecycle, Option, UUID} from "@opendaw/lib-std"
 import {createElement} from "@opendaw/lib-jsx"
 import {AnimationFrame, Events, Html} from "@opendaw/lib-dom"
 import {ppqn} from "@opendaw/lib-dsp"
+import {Box} from "@opendaw/lib-box"
+import {Pointers} from "@opendaw/studio-enums"
 import {
     AudioUnitBoxAdapter,
+    MetaData,
+    NoteSignal,
     NoteEventBoxAdapter,
     NoteRegionBoxAdapter,
     PlayfieldDeviceBoxAdapter,
@@ -12,13 +16,15 @@ import {
 } from "@opendaw/studio-adapters"
 import {Terminator} from "@opendaw/lib-std"
 import {Runtime} from "@opendaw/lib-runtime"
-import {ContextMenu, MenuItem} from "@opendaw/studio-core"
+import {ContextMenu, MenuItem, MidiDevices} from "@opendaw/studio-core"
 import {PPQN} from "@opendaw/lib-dsp"
 import {Knob} from "@/ui/components/Knob"
 import {RelativeUnitValueDragging} from "@/ui/wrapper/RelativeUnitValueDragging"
 import {StudioService} from "@/service/StudioService"
 import {NoteEventOwnerReader} from "@/ui/timeline/editors/EventOwnerReader"
 import {StepSequencerModel as Model} from "./StepSequencerModel"
+import {DrippyPadsModel as Pads} from "@/ui/logic/midi/DrippyPadsModel"
+import {DrippyMidi} from "@/ui/logic/midi/DrippyMidi"
 
 const className = Html.adoptStyleSheet(css, "StepSequencer")
 
@@ -38,16 +44,28 @@ type PatternState = {
     selectedRow: int | null // the row the graph editor edits
 }
 const patternStates = new Map<string, PatternState>()
-// row lengths and the graph lane are kept per pattern in this browser (the repeated notes themselves are in the project)
+// The graph lane is a per-browser view preference. Row lengths (polymeter) live in the project: a MetaDataBox on
+// every region/clip that owns the note collection, so they travel with exports, bundles and cloud saves.
+// Older builds kept row lengths in localStorage; they are moved into the project once (see migrateRowSteps).
 const PersistPrefix = "drippy:step-seq:"
+export const RowStepsOrigin = "drippy-beats.step-sequencer.row-steps.v1"
 type Persisted = { rowSteps?: Record<string, number>, lane?: Model.Lane | "off" }
+const parseRowSteps = (value: unknown): Map<int, int> | null => {
+    if (value === null || typeof value !== "object" || Array.isArray(value)) {return null}
+    const map = new Map<int, int>()
+    Object.entries(value as Record<string, unknown>).forEach(([pitch, steps]) => {
+        const p = parseInt(pitch)
+        if (Number.isInteger(p) && typeof steps === "number" && Number.isInteger(steps) && steps >= 1) {map.set(p, steps)}
+    })
+    return map
+}
 const loadPersisted = (key: string): Persisted => {
     try {return JSON.parse(localStorage.getItem(PersistPrefix + key) ?? "{}") as Persisted} catch {return {}}
 }
 const savePersisted = (key: string, state: PatternState): void => {
     try {
         localStorage.setItem(PersistPrefix + key, JSON.stringify({
-            rowSteps: Object.fromEntries(state.rowSteps), lane: state.lane
+            lane: state.lane
         } satisfies Persisted))
     } catch {/* private mode */}
 }
@@ -72,13 +90,61 @@ export const StepSequencer = ({lifecycle, service, reader}: Construct) => {
         const created: PatternState = {
             resolution, steps: Model.stepsFor(reader.loopDuration, resolution),
             extraRows: new Set(), solo: new Set(), soloMuted: new Set(),
-            rowSteps: new Map(Object.entries(persisted.rowSteps ?? {}).map(([pitch, steps]) => [parseInt(pitch), steps])),
+            rowSteps: new Map(), // filled from the project below (syncRowSteps)
             lane: persisted.lane ?? "velocity", selectedRow: null
         }
         patternStates.set(key, created)
         return created
     })()
     let mode: "note" | "velocity" = "note"
+
+    // ---------- polymeter storage (project) ----------
+    type MetaTarget = Box<Pointers.MetaData | Pointers>
+    const ownerBoxes = (): ReadonlyArray<MetaTarget> => collection.box.owners.pointerHub
+        .filter(Pointers.NoteEventCollection).map(({box}) => box as unknown as MetaTarget)
+    const readRowSteps = (): Map<int, int> | null => {
+        for (const owner of ownerBoxes()) {
+            const value = parseRowSteps(MetaData.read(owner, RowStepsOrigin))
+            if (value !== null) {return value}
+        }
+        return null
+    }
+    // must run inside an editing transaction (it is part of the row-length gesture, so undo restores it)
+    const writeRowSteps = (): void => {
+        const value = Object.fromEntries([...state.rowSteps].map(([pitch, steps]) => [String(pitch), steps]))
+        ownerBoxes().forEach(owner => state.rowSteps.size === 0
+            ? MetaData.clear(owner, RowStepsOrigin)
+            : MetaData.store(owner, value, RowStepsOrigin))
+    }
+    const syncRowSteps = (): boolean => {
+        const next = readRowSteps() ?? new Map<int, int>()
+        const same = next.size === state.rowSteps.size && [...next].every(([pitch, steps]) => state.rowSteps.get(pitch) === steps)
+        if (!same) {state.rowSteps = next}
+        return !same
+    }
+    // one-time move of row lengths saved by older builds (localStorage) into the project
+    const migrateRowSteps = (): void => {
+        const legacy = parseRowSteps(loadPersisted(key).rowSteps ?? null)
+        if (legacy !== null && legacy.size > 0 && readRowSteps() === null && ownerBoxes().length > 0) {
+            state.rowSteps = legacy
+            // outside the undo history (like the plugin-URL repair in WclapMissing): undo must not drop it again
+            const {boxGraph} = project
+            if (boxGraph.inTransaction()) {writeRowSteps()} else {
+                boxGraph.beginTransaction()
+                writeRowSteps()
+                boxGraph.endTransaction()
+            }
+        }
+        if (legacy !== null) {
+            try {
+                const persisted = loadPersisted(key)
+                delete persisted.rowSteps
+                localStorage.setItem(PersistPrefix + key, JSON.stringify(persisted))
+            } catch {/* private mode */}
+        }
+    }
+    migrateRowSteps()
+    syncRowSteps()
 
     // ---------- instrument / rows ----------
     const playfield = (): Option<PlayfieldDeviceBoxAdapter> => reader.trackBoxAdapter
@@ -180,8 +246,8 @@ export const StepSequencer = ({lifecycle, service, reader}: Construct) => {
     }
     const setRowLength = (pitch: int, length: int): void => {
         if (length >= state.steps) {state.rowSteps.delete(pitch)} else {state.rowSteps.set(pitch, Math.max(1, length))}
-        savePersisted(key, state)
         gestureOpen = false
+        change(() => writeRowSteps())
         propagateRow(pitch)
         gestureOpen = false
         renderGrid()
@@ -357,6 +423,7 @@ export const StepSequencer = ({lifecycle, service, reader}: Construct) => {
                 String(state.resolution), value => applyLength(state.steps, parseFloat(value)), "step-resolution"),
             <span className="info">{`Loop ${Number.isInteger(bars) ? bars : bars.toFixed(2)} bar${bars === 1 ? "" : "s"}`}</span>,
             <div className="modes">{modeButton("note", "Note")}{modeButton("velocity", "Velocity")}</div>,
+            midiButton(),
             select("Graph", [["off", "Off"], ...(Object.keys(Model.Lanes) as Array<Model.Lane>)
                     .map(lane => [lane, Model.Lanes[lane].label] as [string, string])], state.lane, value => {
                 state.lane = value as Model.Lane | "off"
@@ -419,7 +486,8 @@ export const StepSequencer = ({lifecycle, service, reader}: Construct) => {
                     <div className={Html.buildClassList("row-header", row.pad && "pad")}>
                         {mute}
                         {knobs}
-                        <span className="name" title={row.label} data-tip="Select channel"
+                        <span className="name" title={`${row.label} · MIDI ${padLabel(row.pitch)}`} data-tip="Select channel"
+                              data-pad={String(padNote(row.pitch) ?? "")}
                               onclick={() => selectRow(row.pitch)}
                               onInit={(name: HTMLElement) => rowLifecycle.own(ContextMenu.subscribe(name, collector => {
                                   selectRow(row.pitch)
@@ -432,7 +500,11 @@ export const StepSequencer = ({lifecycle, service, reader}: Construct) => {
                                       MenuItem.default({label: "Rotate right", shortcut: "Ctrl+Shift+→"})
                                           .setTriggerProcedure(() => rotateRow(row.pitch, 1)),
                                       MenuItem.default({label: "Clear steps", separatorBefore: true})
-                                          .setTriggerProcedure(() => clearRow(row.pitch))
+                                          .setTriggerProcedure(() => clearRow(row.pitch)),
+                                      MenuItem.default({label: learning === row.pitch ? "Learning… hit a pad" : `Learn pad (now ${padLabel(row.pitch)})`,
+                                          separatorBefore: true}).setTriggerProcedure(() => startLearn(row.pitch)),
+                                      MenuItem.default({label: "Forget learned pad", selectable: learnedFor(row.pitch) !== null})
+                                          .setTriggerProcedure(() => forgetPad(row.pitch))
                                   )
                               }))}>{row.label}</span>
                         {lengthSelect}
@@ -637,6 +709,141 @@ export const StepSequencer = ({lifecycle, service, reader}: Construct) => {
     )
 
     // ---------- sync ----------
+    // ---------- MIDI pads (Web MIDI) ----------
+    // incoming notes play the matching channel; while recording they are written into the pattern (snapped to steps)
+    const unitBox = () => reader.trackBoxAdapter.map(track => track.audioUnit).unwrapOrNull()
+    const learnedPads = (): Map<int, int> => {
+        const unit = unitBox()
+        return unit === null ? new Map() : Pads.fromJSON(MetaData.read(unit as unknown as MetaTarget, Pads.Origin))
+    }
+    const rowPitches = (): ReadonlyArray<int> => rowsOf().map(row => row.pitch)
+    const learnedFor = (pitch: int): int | null => [...learnedPads()].find(([, row]) => row === pitch)?.[0] ?? null
+    // the MIDI note that plays this row (learned, same pitch or sequential from 36)
+    const padNote = (pitch: int): int | null => {
+        const learned = learnedFor(pitch)
+        if (learned !== null) {return learned}
+        const rows = rowPitches()
+        const map = learnedPads()
+        if (!map.has(pitch) && Pads.resolve(pitch, rows, map) === pitch) {return pitch} // same note (GM drums)
+        for (let note = 0; note < 128; note++) {
+            if (!map.has(note) && Pads.resolve(note, rows, map) === pitch) {return note}
+        }
+        return null
+    }
+    const padLabel = (pitch: int): string => {
+        const note = padNote(pitch)
+        return note === null ? "no pad" : `${Pads.noteName(note)} (${note})${learnedFor(pitch) !== null ? ", learned" : ""}`
+    }
+    let learning: int | null = null
+    const startLearn = (pitch: int): void => {
+        learning = pitch
+        if (!DrippyMidi.granted()) {DrippyMidi.enable().then(syncMidi)}
+        grid.querySelectorAll(".row.learning").forEach(element => element.classList.remove("learning"))
+        grid.querySelector(`.row[data-pitch="${pitch}"]`)?.classList.add("learning")
+        midiStatus("Hit a pad to assign it…")
+    }
+    const writePads = (map: Map<int, int>): void => {
+        const unit = unitBox()
+        if (unit === null) {return}
+        gestureOpen = false
+        change(() => map.size === 0
+            ? MetaData.clear(unit as unknown as MetaTarget, Pads.Origin)
+            : MetaData.store(unit as unknown as MetaTarget, Pads.toJSON(map), Pads.Origin))
+        gestureOpen = false
+    }
+    const forgetPad = (pitch: int): void => {
+        writePads(new Map([...learnedPads()].filter(([, row]) => row !== pitch)))
+        renderGrid()
+    }
+    const armed = (): boolean => {
+        const unit = unitBox()
+        return unit !== null && project.captureDevices.get(unit.address.uuid).mapOr(capture => capture.armed.getValue(), false)
+    }
+    const held = new Map<int, int>() // MIDI note → row pitch (for note-off)
+    let padHits = 0
+    let recordedHits = 0
+    const flash = (pitch: int): void => {
+        const element = grid.querySelector(`.row[data-pitch="${pitch}"]`)
+        element?.classList.remove("pad-hit")
+        void (element as HTMLElement | null)?.offsetWidth
+        element?.classList.add("pad-hit")
+        midiLight.classList.remove("hit")
+        void midiLight.offsetWidth
+        midiLight.classList.add("hit")
+    }
+    const recordHit = (pitch: int, velocity: number): void => {
+        if (!engine.isRecording.getValue() || reader.loopDuration <= 0) {return}
+        const position = engine.position.getValue()
+        if (position < reader.position || position >= reader.complete) {return}
+        const local = reader.mapPlaybackCursor(position) - reader.offset
+        const step = Pads.stepAt(local, state.resolution, state.steps)
+        const previous = lastVelocity
+        lastVelocity = Model.clampVelocity(velocity)
+        gestureOpen = false
+        setStep(pitch, step, true)
+        gestureOpen = false
+        lastVelocity = previous
+        recordedHits++
+    }
+    const onMidi = (data: Uint8Array | null): void => {
+        const message = Pads.parse(data)
+        if (message === null) {return}
+        const unit = unitBox()
+        if (message.type === "off") {
+            const pitch = held.get(message.note)
+            held.delete(message.note)
+            if (pitch !== undefined && unit !== null && !armed()) {engine.noteSignal(NoteSignal.off(unit.address.uuid, pitch))}
+            return
+        }
+        if (learning !== null) {
+            const row = learning
+            learning = null
+            writePads(Pads.learn(learnedPads(), message.note, row))
+            midiStatus(`Pad ${Pads.noteName(message.note)} (${message.note}) → ${rowsOf().find(r => r.pitch === row)?.label ?? row}`)
+            renderGrid()
+            flash(row)
+            return
+        }
+        const pitch = Pads.resolve(message.note, rowPitches(), learnedPads())
+        if (pitch === null) {return}
+        padHits++
+        flash(pitch)
+        // an armed track already hears (and records) its MIDI input through the engine
+        if (unit !== null && !armed()) {
+            held.set(message.note, pitch)
+            engine.noteSignal(NoteSignal.on(unit.address.uuid, pitch, message.velocity))
+            recordHit(pitch, message.velocity)
+        }
+    }
+    const midiLight: HTMLElement = <span className="midi-light"/>
+    const midiText: HTMLElement = <span className="midi-text">Pads</span>
+    let statusTimer: ReturnType<typeof setTimeout> | undefined
+    const midiStatus = (text: string): void => {
+        midiText.textContent = text
+        clearTimeout(statusTimer)
+        statusTimer = setTimeout(() => midiText.textContent = "Pads", 2500)
+    }
+    const midiButtonElement: HTMLButtonElement = (
+        <button className="midi-pads" data-logic="step-midi" data-tip="MIDI pads">{midiLight}{midiText}</button>
+    )
+    midiButtonElement.onclick = () => DrippyMidi.granted() ? DrippyMidi.showCheck() : DrippyMidi.enable().then(syncMidi)
+    const syncMidi = (): void => {
+        midiButtonElement.classList.toggle("active", DrippyMidi.granted())
+        midiButtonElement.classList.toggle("unsupported", !DrippyMidi.supported())
+    }
+    const midiButton = (): HTMLElement => midiButtonElement
+    syncMidi()
+    lifecycle.ownAll(
+        MidiDevices.subscribeMessageEvents(event => onMidi(event.data)),
+        MidiDevices.available().subscribe(() => syncMidi()),
+        {terminate: () => {
+            clearTimeout(statusTimer)
+            const unit = unitBox()
+            if (unit !== null) {held.forEach(pitch => engine.noteSignal(NoteSignal.off(unit.address.uuid, pitch)))}
+            held.clear()
+        }}
+    )
+
     let rowsKey = ""
     const onContentChange = () => {
         const nextKey = rowsOf().map(row => row.pitch).join(",")
@@ -666,6 +873,10 @@ export const StepSequencer = ({lifecycle, service, reader}: Construct) => {
     lifecycle.ownAll(
         collection.subscribeChange(onContentChange),
         reader.subscribeChange(() => renderHeader()),
+        // row lengths changed by undo/redo, a loaded project or a collaborator
+        ...ownerBoxes().map(owner => MetaData.catchupAndSubscribe(owner, RowStepsOrigin, () => {
+            if (syncRowSteps()) {renderGrid()}
+        })),
         // pad mute/solo can also change in the Playfield device: keep the lights in sync
         Runtime.scheduleInterval(() => update(), 500),
         AnimationFrame.add(playhead)
@@ -676,6 +887,9 @@ export const StepSequencer = ({lifecycle, service, reader}: Construct) => {
     ;(window as any).drippyStepSeq = {
         steps: () => state.steps, resolution: () => state.resolution, lane: () => state.lane, selected: () => selectedRow(),
         rowLength: (pitch: int) => rowLength(pitch),
+        storedRowSteps: () => Object.fromEntries(readRowSteps() ?? new Map()), key: () => key,
+        pads: () => ({learned: Pads.toJSON(learnedPads()), hits: padHits, recorded: recordedHits, learning,
+            noteFor: Object.fromEntries(rowPitches().map(pitch => [String(pitch), padNote(pitch)]))}),
         notes: () => notes().map(note => ({
             step: note.position / state.resolution, pitch: note.pitch, velocity: note.velocity, cent: note.cent,
             length: note.duration / state.resolution, chance: note.chance, playCount: note.playCount

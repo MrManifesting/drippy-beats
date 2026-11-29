@@ -8,7 +8,8 @@ features: they write ordinary openDAW notes and regions, so the engine, saving, 
 See [step-sequencer.md](step-sequencer.md#graph-editor-per-step-values). In short:
 
 - **Graph editor** under the rack for the selected channel: velocity, fine pitch, release (length), chance, ratchet.
-- **Polymeter**: a step count per channel; short rows repeat to the end of the pattern.
+- **Polymeter**: a step count per channel; short rows repeat to the end of the pattern. The lengths are saved in the
+  project, so they travel with the beat when it is shared.
 - **Channel menu** (right-click a name): fill each 2/4/8 steps, rotate, clear. `↑`/`↓` select, `Ctrl+Shift+←/→` rotate.
 
 ## Ghost notes (piano roll)

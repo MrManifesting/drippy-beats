@@ -186,7 +186,7 @@ The full map, the details of each device and the sample licensing are in
 - **Studio tour.** Coach marks cover the transport, Channel Rack, piano roll, mixer, library and export, with Back,
   Next and Skip.
 - **Walkthroughs.** *Make your first beat*, *Using the Channel Rack*, *Graph editor, polymeter & ghost notes*,
-  *Piano roll & 808 glide*, *Mixing & sidechain* and *Record a freestyle* run anytime from the **Help** button in the header.
+  *MIDI pads & controller check*, *AI producer (bring your own key)*, *Piano roll & 808 glide*, *Mixing & sidechain* and *Record a freestyle* run anytime from the **Help** button in the header.
 - More in [docs/drippy-beats/help-and-tooltips.md](docs/drippy-beats/help-and-tooltips.md).
 
 <p align="center"><img src="assets/drippy-beats/tour.png" width="900" alt="Studio tour"/></p>
@@ -216,7 +216,12 @@ The full map, the details of each device and the sample licensing are in
 - **Graph editor** under the rack, like FL's: draw **velocity, fine pitch, release (note length), chance or ratchet
   (rolls up to ×8)** per step for the selected channel. Right-click resets a step.
 - **Polymeter:** every channel has its own step count. A 3-step hi-hat over a 16-step kick repeats across the pattern;
-  the repeats are real notes, so playback, export and the piano roll hear them. Patterns keep their own lengths too.
+  the repeats are real notes, so playback, export and the piano roll hear them. The lengths are **saved in the
+  project**, so they travel with shared beats, bundles and cloud saves. Patterns keep their own lengths too.
+- **MIDI pads:** a pad controller plays the channels (note 36 = first channel, GM drum notes, or right-click →
+  *Learn pad*, saved in the project). While recording, hits are written into the pattern, snapped to steps.
+  *Help → MIDI check…* shows the controllers the browser sees and lights up on every note (Chromium browsers only).
+  See [docs/drippy-beats/midi-and-pads.md](docs/drippy-beats/midi-and-pads.md).
 - **Channel tools:** right-click a channel name to *Fill each 2/4/8 steps*, *Rotate* or *Clear*. `↑`/`↓` select a
   channel, `Ctrl+Shift+←/→` rotates its steps (FL keys).
 - See [docs/drippy-beats/step-sequencer.md](docs/drippy-beats/step-sequencer.md).
@@ -228,6 +233,15 @@ The full map, the details of each device and the sample licensing are in
 - See [docs/drippy-beats/fl-power-tools.md](docs/drippy-beats/fl-power-tools.md).
 
 <p align="center"><img src="assets/drippy-beats/channel-rack.png" width="900" alt="Channel Rack"/></p>
+
+### ✨ AI producer (bring your own key, `Alt+A`)
+- Chat with an AI producer using **your own** OpenAI, Anthropic, xAI, OpenRouter or Gemini key. The key stays in your
+  browser's localStorage and is never saved in projects or the cloud; *Forget key* removes it.
+- It reads a compact summary of the beat and proposes **drum patterns with hat rolls, 808 lines, chords and
+  melodies, tempo changes and mix tips**. You preview every change; **Apply** is one undo step, *Discard* drops it.
+- Bad keys, rate limits and network errors get plain messages. See [docs/drippy-beats/ai-assistant.md](docs/drippy-beats/ai-assistant.md).
+
+<p align="center"><img src="assets/drippy-beats/ai-proposal.png" width="900" alt="AI producer"/></p>
 
 ### Docked mixer (`X` / `F9`)
 - A mixer docked at the bottom of the arrange window, as in Logic. You can resize it by dragging its divider.
@@ -287,6 +301,7 @@ On macOS, `Ctrl` in openDAW shortcuts means `⌘`, and `Alt` means `⌥`.
 | `F8` | Plugin picker / browser | library |
 | `F9` | Mixer | mixer pane |
 | `F2` | Rename | rename the selected track |
+| `Alt+A` | — | AI producer panel |
 | `Ctrl+B` | Duplicate selection | piano roll notes, playlist regions |
 | `Alt+Q` | Quick quantize | piano roll (`Ctrl+Q` would quit the browser on macOS) |
 | `↑` `↓` / `Ctrl+Shift+←→` | Channel Rack: select channel / rotate steps | same |
@@ -419,9 +434,10 @@ For details, see [docs/drippy-beats/architecture.md](docs/drippy-beats/architect
 - **Step Sequencer:** volume and pan knobs exist only for drum pads. Mute and solo on pitched rows work through note
   chance. There is no per-step pan in the graph editor: openDAW notes have no pan field, and adding one would change
   the engine and the file format. Use the pad's pan knob (or automation) instead.
-- **Polymeter row lengths** are remembered per pattern in this browser. The repeated notes are saved in the project,
-  so the song sounds the same everywhere; on another computer the row shows full length with the repeats as normal
-  steps.
+- **MIDI pads** need Web MIDI: Chromium browsers (Chrome, Edge, Brave, Opera, Arc) on desktop. Safari and iOS have
+  none. Recorded pad hits are snapped to steps.
+- **AI producer** answers depend on the model you pick, and they cost whatever your provider charges. Your key stays in
+  your browser; the request includes a small project summary. It can't add devices or automation yet.
 - **Ghost notes** show other patterns at the same time in the arrangement (FL shows other channels of the same
   pattern; in a linear arrangement that is the same idea). They are not shown for clips.
 - **Slides are overlapping notes.** There is no separate slide flag on notes, because that would change the saved

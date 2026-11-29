@@ -59,6 +59,34 @@ component
           background-color: hsl(212, 70%, 45%)
           color: white
 
+    > .midi-pads
+      display: flex
+      align-items: center
+      column-gap: 6px
+      height: 20px
+      padding: 0 8px
+      border-radius: 4px
+      border: 1px solid rgba(black, 0.6)
+      background-color: hsl(0, 0%, 26%)
+      color: var(--color-gray)
+      font: inherit
+      cursor: pointer
+
+      > .midi-light
+        width: 7px
+        height: 7px
+        border-radius: 50%
+        background-color: hsl(0, 0%, 40%)
+
+        &.hit
+          animation: drippy-pad-hit 260ms ease-out
+
+      &.active > .midi-light
+        background-color: hsl(140, 45%, 35%)
+
+      &.unsupported
+        opacity: 0.5
+
   > .grid
     flex: 1 0 0
     overflow: auto
@@ -158,6 +186,12 @@ component
           &.active
             background-color: hsl(50, 95%, 55%)
             color: black
+
+      &.learning > .row-header > .name
+        animation: drippy-pad-learn 700ms ease-in-out infinite alternate
+
+      &.pad-hit > .row-header > .name
+        animation: drippy-pad-flash 260ms ease-out
 
       &.selected > .row-header > .name
         border-color: hsl(var(--hue, 120), 70%, 55%)
@@ -275,3 +309,18 @@ component
 
         &.echo
           opacity: 0.45
+
+@keyframes drippy-pad-hit
+  from
+    background-color: hsl(140, 80%, 60%)
+    box-shadow: 0 0 6px hsl(140, 80%, 60%)
+
+@keyframes drippy-pad-flash
+  from
+    background-color: hsla(var(--hue, 120), 70%, 55%, 0.55)
+
+@keyframes drippy-pad-learn
+  from
+    box-shadow: inset 0 0 0 1px hsl(30, 95%, 55%)
+  to
+    box-shadow: inset 0 0 0 2px hsl(30, 95%, 65%), 0 0 6px hsl(30, 95%, 55%)

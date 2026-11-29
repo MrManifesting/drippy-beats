@@ -77,8 +77,16 @@ per-channel pattern length or an Elektron polymeter. The number turns orange, an
 
 - Edit the first *N* steps; clicks on a striped step edit the step it repeats, and the repeats follow.
 - The repeats are real notes, so playback, export, the piano roll and collaborators all hear them.
-- Row lengths are remembered per pattern in this browser. Elsewhere the repeats simply show as normal steps.
+- **Row lengths are saved in the project**, as metadata on the pattern (region or clip), so they travel with exports,
+  bundles, cloud saves and shared beats. Changing a length is one undo step. Older builds kept lengths in this
+  browser's localStorage; opening such a pattern moves them into the project once, and the project wins if both exist.
+  Older projects without lengths simply open at full length.
 - Patterns are polymetric too: each pattern (region) keeps its own **Length**, and loops on its own.
+
+## MIDI pads
+
+A pad controller plays the channels (note 36 = first channel, GM drum notes, or *Learn pad*), and hits are
+recorded into the pattern while recording. See [MIDI pads and the MIDI check](midi-and-pads.md).
 
 ## Channel tools
 

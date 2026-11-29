@@ -49,6 +49,7 @@ FL Studio's window keys work alongside the Logic ones wherever they don't clash.
 | Plugin picker / Browser | `F8` | shows or hides the library |
 | Mixer | `F9` | shows or hides the mixer pane |
 | Rename | `F2` | renames the selected track |
+| — | `Alt+A` | AI producer panel (Drippy) |
 | Duplicate selection | `Ctrl+B` | piano roll: duplicates the selected notes after themselves; playlist: the selected regions |
 | Quick quantize | `Alt+Q` | piano roll: snaps the selected notes (or all) to the grid. FL uses `Ctrl+Q`, which quits the browser on macOS |
 | Channel Rack: select channel | `↑` / `↓` | moves the graph editor's channel |
@@ -75,6 +76,7 @@ This table is generated from `GlobalShortcuts.ts`.
 | `F7` | Open or close the Piano Roll (FL Studio: F7) | `fl-piano-roll` |
 | `F8` | Show or hide the library / browser (FL Studio: F8 plugin picker, Alt+F8 browser) | `fl-browser` |
 | `F2` | Rename the selected track (FL Studio: F2) | `fl-rename` |
+| `Alt+A` | Show or hide the AI producer panel | `toggle-ai-assistant` |
 | `F9` | Show or hide the mixer pane (FL Studio: F9) | `fl-mixer` |
 | `Ctrl/⌘+Alt/⌥+S` | Open or close the selected track stack | `toggle-track-stack` |
 | `Ctrl/⌘+Shift+G` | Remove the selected group buses (keep tracks) | `ungroup-tracks` |
@@ -139,3 +141,10 @@ Panels have their own contexts as well (note editor, regions, device panel, soft
 - **Tour keys.** In the tour and the walkthroughs, `→` / `Enter` goes to the next step, `←` goes back and `Esc` skips.
 - **Help menu.** The header's **Help** button has the tour, the walkthroughs and the tooltip switch. See
   [help-and-tooltips.md](help-and-tooltips.md).
+
+## Channel Rack: MIDI pads and recording
+
+| Key | Action |
+|---|---|
+| `R` / `Shift+R` | Record (with / without count-in); pad hits are written into the pattern, snapped to steps |
+| Right-click a channel → *Learn pad* | The next pad you hit plays that channel (saved in the project) |

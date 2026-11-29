@@ -42,6 +42,10 @@ export const GlobalShortcutsFactory = ShortcutValidator.validate({
         shortcut: Shortcut.of(Key.F7),
         description: "Open or close the Piano Roll (FL Studio: F7)"
     },
+    "toggle-ai-assistant": {
+        shortcut: Shortcut.of(Key.KeyA, {alt}),
+        description: "Show or hide the AI producer panel"
+    },
     "fl-browser": {
         shortcut: Shortcut.of(Key.F8),
         description: "Show or hide the library / browser (FL Studio: F8 plugin picker, Alt+F8 browser)"

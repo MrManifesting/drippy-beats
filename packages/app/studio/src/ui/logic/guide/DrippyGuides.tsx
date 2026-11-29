@@ -10,6 +10,8 @@ import {LogicViews} from "@/ui/logic/LogicViews"
 import {DrippyTemplate} from "@/ui/logic/drippy/DrippyTemplate"
 import {DrippyTips} from "@/ui/logic/tips/DrippyTips"
 import {FreestylePanel} from "@/ui/logic/freestyle/FreestylePanel"
+import {DrippyMidi} from "@/ui/logic/midi/DrippyMidi"
+import {AiPanel} from "@/ui/logic/ai/AiPanel"
 import {CoachStep, CoachTour, DrippyCoach} from "./DrippyCoach"
 
 // Guided help: the first-launch welcome, the studio tour and the walkthroughs (Help menu)
@@ -201,6 +203,56 @@ export namespace DrippyGuides {
         ]
     }
 
+    export const MidiPads: CoachTour = {
+        id: "midi-pads", name: "MIDI pads & controller check", steps: [
+            {
+                title: "Plug in your pads", before: openRack, target: () => q("[data-logic=step-midi]"),
+                text: "Click Pads to switch on Web MIDI (the browser asks once). The light blinks on every hit. Works in Chrome, Edge, Brave, Opera and Arc; Safari has no Web MIDI."
+            },
+            {
+                title: "Pads play channels", target: () => rackRow(0)(),
+                text: "Note 36 (C1, pad 1 on most controllers) plays the first channel, 37 the next and so on; rows that sit on a GM drum note (38 snare, 42 hat …) answer to that note. Hover a channel name to see its pad."
+            },
+            {
+                title: "Learn pad", target: () => rackRow(0)(),
+                text: "Right-click a channel name → Learn pad, then hit any pad. The mapping is saved in the project, so it travels with the beat."
+            },
+            {
+                title: "Record pad hits", target: () => q("[data-logic=step-sequencer] .steps"),
+                text: "Press Shift+R (record without count-in) or R and play: each hit is written into the pattern, snapped to the nearest step. Space stops; ⌘Z undoes a hit.",
+                keys: [k("R"), k("Shift+R"), k("Space")]
+            },
+            {
+                title: "MIDI check", target: menuButton,
+                text: "Help → MIDI check lists the controllers the browser sees and lights up on every note, handy when a pad seems dead."
+            }
+        ]
+    }
+
+    export const AiProducer: CoachTour = {
+        id: "ai-producer", name: "AI producer (bring your own key)", steps: [
+            {
+                title: "AI producer", before: ensureBeat, target: () => q("[data-logic=ai-button]"),
+                text: "✨ AI (or Alt+A) opens a chat with an AI producer. It reads a small summary of the beat and proposes edits: drum patterns with hat rolls, 808 lines, chords, tempo, mix tips.",
+                keys: [k("Alt+A")]
+            },
+            {
+                title: "Your own key", before: service => {if (!AiPanel.isOpen()) {AiPanel.open(service)}},
+                target: () => q("[data-logic=ai-settings-toggle]"),
+                text: "⚙ settings: pick OpenAI, Anthropic, xAI, OpenRouter or Gemini, paste your API key and Save. It is kept in this browser only, never in projects or the cloud. Forget key removes it."
+            },
+            {
+                title: "Ask", target: () => q("[data-logic=ai-prompt]"),
+                text: "Type what you want (\"bouncy trap drums at 145\", \"808 that follows the kick\") or tap a suggestion. Enter sends."
+            },
+            {
+                title: "Preview, then Apply", target: () => q("[data-logic=ai-log]"),
+                text: "Nothing changes until you press Apply on the proposal card (Discard throws it away). One ⌘Z / Ctrl+Z undoes everything the AI applied.",
+                keys: [k("⌘Z")]
+            }
+        ]
+    }
+
     export const PianoGlide: CoachTour = {
         id: "piano-glide", name: "Piano roll & 808 glide", steps: [
             {
@@ -296,7 +348,7 @@ export namespace DrippyGuides {
         ]
     }
 
-    export const Walkthroughs: ReadonlyArray<CoachTour> = [FirstBeat, ChannelRack, GraphPolymeter, PianoGlide, MixingSidechain, RecordFreestyle]
+    export const Walkthroughs: ReadonlyArray<CoachTour> = [FirstBeat, ChannelRack, GraphPolymeter, MidiPads, AiProducer, PianoGlide, MixingSidechain, RecordFreestyle]
 
     export const run = (service: StudioService, tour: CoachTour): void => {
         DrippyCoach.start(service, tour)
@@ -340,7 +392,8 @@ export namespace DrippyGuides {
         MenuItem.default({label: "Take the Studio Tour"}).setTriggerProcedure(() => run(service, StudioTour)),
         ...Walkthroughs.map((tour, index) => MenuItem.default({label: tour.name, separatorBefore: index === 0})
             .setTriggerProcedure(() => run(service, tour))),
-        MenuItem.default({label: "Tooltips", checked: DrippyTips.enabled.getValue(), separatorBefore: true})
+        MenuItem.default({label: "MIDI check…", separatorBefore: true}).setTriggerProcedure(() => DrippyMidi.showCheck()),
+        MenuItem.default({label: "Tooltips", checked: DrippyTips.enabled.getValue()})
             .setTriggerProcedure(() => DrippyTips.enabled.setValue(!DrippyTips.enabled.getValue())),
         MenuItem.default({label: "Show Welcome Again"}).setTriggerProcedure(() => offerWelcome(service)),
         MenuItem.default({label: "Keyboard Shortcuts (Logic + FL)"}).setTriggerProcedure(() =>

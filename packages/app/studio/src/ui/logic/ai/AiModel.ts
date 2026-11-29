@@ -51,7 +51,7 @@ Actions (steps are 16th notes, step 0 = the downbeat; the project summary lists 
 - {"type":"set_channel","channel":"Drums","volumeDb":-6,"pan":-0.2}
   channel = a mixer channel name from the summary (mixer list). volumeDb in dB (-60..+6, 0 = unity), pan -1 (left) .. +1 (right), 0 = centre. Give at least one of volumeDb/pan.
 - {"type":"set_eq","channel":"Drums","band":"lowShelf","frequency":120,"gain":4,"q":1.2,"enabled":true}
-  band = highPass, lowShelf, lowBell, midBell, highBell, highShelf or lowPass (the Revamp EQ on that channel; one is added if the channel has none). frequency 20..20000 Hz, gain -24..+24 dB (shelves and bells only), q 0.01..10 (bells and passes only). Give at least one of frequency/gain/q/enabled.
+  band = highPass, lowShelf, lowBell, midBell, highBell, highShelf or lowPass (the Revamp EQ on that channel; one is added if the channel has none). frequency 20..20000 Hz, gain -24..+24 dB (shelves and bells only), q 0.01..10 (bells and passes only). Setting frequency, gain or Q turns the band on unless enabled:false is given. Give at least one of frequency/gain/q/enabled.
 - {"type":"set_compressor","channel":"Bass","threshold":-18,"ratio":4,"attack":10,"release":120,"knee":2,"makeup":3,"mix":100}
   threshold -60..0 dB, ratio 1..24, attack 0..100 ms, release 5..1500 ms, knee 0..24 dB, makeup -40..+40 dB, mix 0..100% (100 = fully compressed). (The Compressor on that channel; one is added if the channel has none.)
 - {"type":"set_master","amount":80,"gain":1.5,"ceiling":-1,"width":120,"limiter":true}

@@ -217,7 +217,13 @@ export namespace AiProject {
         } else if (action.q !== undefined) {
             parts.push(`Q → ${round2(action.q)}`)
         }
-        parts.push(changeFlag("band", action.enabled, params?.enabled.getValue() ?? false, adapter !== null))
+        if (action.enabled !== undefined) {
+            parts.push(changeFlag("band", action.enabled, params?.enabled.getValue() ?? false, adapter !== null))
+        } else if (action.frequency !== undefined || action.gain !== undefined || action.q !== undefined) {
+            // shaping a band turns it on (a fresh Revamp has every band off except the high-pass)
+            if (adapter === null) {parts.push("band on")}
+            else if (params?.enabled.getValue() === false) {parts.push("band off → on")}
+        }
         return joinParts(parts)
     }
     const compParts = (adapter: CompressorDeviceBoxAdapter | null, action: Extract<AiModel.Action, { type: "set_compressor" }>): string => {
@@ -413,6 +419,9 @@ export namespace AiProject {
                     if (adapter === null) {continue}
                     const params = adapter.namedParameter[action.band]
                     if (action.enabled !== undefined) {params.enabled.setValue(action.enabled)}
+                    else if (action.frequency !== undefined || action.gain !== undefined || action.q !== undefined) {
+                        params.enabled.setValue(true)
+                    }
                     if (action.frequency !== undefined) {params.frequency.setValue(action.frequency)}
                     if (action.gain !== undefined && "gain" in params) {params.gain.setValue(action.gain)}
                     if (action.q !== undefined && "q" in params) {params.q.setValue(action.q)}

@@ -11,7 +11,9 @@ component
   padding: 1.75em 2em 0 2em
   color: var(--color-dark)
   overflow-y: auto
-  @include colors.panel-background
+  // Drippy Beats wallpaper shows through: the dashboard root stays transparent
+  // so the fixed wallpaper layer behind the app is visible (was panel-background).
+  background-color: transparent
 
   a
     color: var(--color-blue)

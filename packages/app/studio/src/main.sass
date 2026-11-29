@@ -47,6 +47,15 @@ html, body
     object-fit: cover
     opacity: 0.6
 
+// index.html paints body dark for the preloader, which would hide the layer (z-index -1 sits under the
+// body's own background). Let it through, and let the start screen (dashboard) show the wallpaper
+// under a dark veil; the studio workspace panels stay opaque so tracks and text stay easy to read.
+body:has(> .drippy-wallpaper)
+  background-color: transparent !important
+
+  [class^="Dashboard"]:not([class^="DashboardPage"])
+    background-color: color-mix(in srgb, var(--color-panel-background) 80%, transparent)
+
 @media (prefers-reduced-motion: reduce)
   .drippy-wallpaper video
     display: none

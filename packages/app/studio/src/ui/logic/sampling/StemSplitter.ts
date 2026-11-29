@@ -141,6 +141,11 @@ export namespace StemSplitter {
         // CPU inference competes with the audio thread: pause playback while it runs (as Neural Demux does)
         const wasRunning = service.audioContext.state === "running"
         if (wasRunning) {await service.audioContext.suspend()}
+        // the wallpaper video would compete with the model for the CPU/GPU; pause it while splitting
+        const wallpaper = typeof document === "undefined" ? null
+            : document.querySelector<HTMLVideoElement>(".drippy-wallpaper video")
+        const wallpaperWasPlaying = wallpaper !== null && !wallpaper.paused
+        if (wallpaperWasPlaying) {wallpaper.pause()}
         let output
         try {
             try {
@@ -162,6 +167,7 @@ export namespace StemSplitter {
             }
         } finally {
             if (wasRunning) {await service.audioContext.resume()}
+            if (wallpaperWasPlaying) {wallpaper?.play().catch(() => {})}
         }
         throwIfAborted()
         onState({stage: "import", progress: 0, engine, message: "Adding the stems to your project…"})

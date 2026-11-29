@@ -37,6 +37,34 @@ describe("AiModel", () => {
         expect(notes.bars).toBe(1)
         expect(answer.actions[3]).toEqual({type: "mix_tip", text: "Cut 300 Hz on the pad"})
     })
+    it("validates mix and master actions and drops bad ones", () => {
+        const answer = M.parseAnswer(JSON.stringify({
+            reply: "Mixed", actions: [
+                {type: "set_channel", channel: "Drums", volumeDb: -100, pan: 2},
+                {type: "set_channel", channel: "Bass"},
+                {type: "set_channel", volumeDb: -6},
+                {type: "set_eq", channel: "Drums", band: "low-shelf", frequency: 5, gain: 30, q: 99},
+                {type: "set_eq", channel: "Drums", band: "highPass", gain: 6, frequency: 40},
+                {type: "set_eq", channel: "Drums", band: "cowbell"},
+                {type: "set_eq", channel: "Pad", band: "MIDBELL", frequency: 640, gain: -3},
+                {type: "set_compressor", channel: "Bass", threshold: -99, ratio: 99, release: 1, mix: 50},
+                {type: "set_compressor", channel: "Bass"},
+                {type: "set_master", amount: 150, gain: 99, ceiling: -99, width: 250, limiter: "yes"},
+                {type: "set_master"}
+            ]
+        }))
+        expect(answer.dropped).toBe(5)
+        expect(answer.actions[0]).toEqual({type: "set_channel", channel: "Drums", volumeDb: -96, pan: 1})
+        // a shelf has no Q, so q is dropped; frequency and gain are clamped to the Revamp ranges
+        expect(answer.actions[1]).toEqual({type: "set_eq", channel: "Drums", band: "lowShelf", frequency: 20, gain: 24})
+        // a pass has no gain, so gain is dropped
+        expect(answer.actions[2]).toEqual({type: "set_eq", channel: "Drums", band: "highPass", frequency: 40})
+        expect(answer.actions[3]).toEqual({type: "set_eq", channel: "Pad", band: "midBell", frequency: 640, gain: -3})
+        expect(answer.actions[4]).toEqual({type: "set_compressor", channel: "Bass", threshold: -60, ratio: 24, release: 5, mix: 0.5})
+        expect(answer.actions[5]).toEqual({type: "set_master", amount: 1, gain: 12, ceiling: -6, width: 2})
+        expect(M.describe(answer.actions[0])).toBe("Drums: volume → -96.0 dB, pan → 1.00")
+        expect(M.describe(answer.actions[5])).toBe("Master: amount → 100%, gain → +12.0 dB, ceiling → -6.00 dB, width → 200%")
+    })
     it("plain text answers become a reply", () => {
         expect(M.parseAnswer("Try a half-time feel.")).toEqual({reply: "Try a half-time feel.", actions: [], dropped: 0})
     })

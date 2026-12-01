@@ -12,7 +12,8 @@ type Construct = {
     parameter: AutomatableParameterFieldAdapter<boolean>
 }
 
-// TODO Create/Remove automation and midi learning
+// Automation and MIDI learning come from the AutomationControl wrapper at the call sites
+// (Compressor and Gate editors): it attaches the parameter context menu to the button.
 
 export const ParameterToggleButton = ({lifecycle, editing, parameter}: Construct) => (
     <div className={className} onInit={element => {

@@ -45,7 +45,7 @@ export class CommunityAPI {
     // a missing or broken index is an empty catalogue, the editors work without it
     // Drippy Beats' bundled scripts come first and are available offline
     scripts(): Promise<CommunityScriptIndex> {
-        if (!CloudAccess.available()) {return Promise.resolve(CommunityIndex.EmptyScripts)}
+        if (!CloudAccess.available()) {return Promise.resolve({...CommunityIndex.EmptyScripts, scripts: [...DrippyContent.Scripts]})}
         return this.#scripts().catch(() => CommunityIndex.EmptyScripts)
             .then(index => ({...index, scripts: [...DrippyContent.Scripts, ...index.scripts]}))
     }

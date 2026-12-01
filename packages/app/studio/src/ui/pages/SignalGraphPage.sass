@@ -6,7 +6,8 @@ component
   display: flex
   flex-direction: column
   overflow: hidden
-  @include colors.panel-background
+  // Drippy glass: bed is transparent so the wallpaper shows through
+  background-color: transparent
 
   p.summary, p.legend
     color: var(--color-dark)

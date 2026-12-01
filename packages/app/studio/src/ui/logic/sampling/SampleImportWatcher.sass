@@ -1,0 +1,57 @@
+component
+  position: fixed
+  left: 12px
+  bottom: 36px
+  z-index: 870
+  min-width: 240px
+  max-width: 340px
+  padding: 0.7em 0.8em 0.6em
+  background: linear-gradient(180deg, #23272b, #1a1d20)
+  border: 1px solid rgba(#7fd1a8, 0.35)
+  border-radius: 8px
+  box-shadow: 0 0.6em 2em rgba(black, 0.55)
+  color: #ddd
+  font-size: 0.78rem
+  display: flex
+  flex-direction: column
+  gap: 0.35em
+
+  .title
+    font-weight: 600
+    color: white
+    padding-right: 1.4em
+    overflow: hidden
+    text-overflow: ellipsis
+    white-space: nowrap
+  .facts
+    color: #ffd28a
+  .actions
+    display: flex
+    gap: 0.4em
+    flex-wrap: wrap
+  button
+    font: inherit
+    color: inherit
+    background: #2b2f34
+    border: 1px solid rgba(white, 0.1)
+    border-radius: 4px
+    padding: 0.3em 0.6em
+    cursor: pointer
+    &:hover
+      background: #353a40
+  .link
+    align-self: flex-start
+    background: none
+    border: none
+    padding: 0
+    opacity: 0.5
+    font-size: 0.7rem
+    &:hover
+      opacity: 0.9
+      background: none
+  .close
+    position: absolute
+    top: 0.35em
+    right: 0.4em
+    background: none
+    border: none

@@ -13,6 +13,14 @@ import {StudioService} from "@/service/StudioService"
 import {connectRoom} from "@/service/StudioLiveRoomConnect"
 import {FreestyleSession} from "./FreestyleSession"
 import {FreestyleTools} from "./FreestyleTools"
+import {autoComp, choicesToCells} from "./AutoComp"
+import {VocalPresets, vocalPreset} from "./VocalPresets"
+import {describePlan, SongArranger} from "./SongArranger"
+import {MetaData} from "@opendaw/studio-adapters"
+import {DrippyCollab} from "@/cloud/collab/DrippyCollab"
+
+const PresetOrigin = "drippy-beats.vocal-preset.v1"
+type MetaTarget = Parameters<typeof MetaData.read>[0]
 
 const className = Html.adoptStyleSheet(css, "DrippyFreestyle")
 
@@ -63,6 +71,7 @@ export namespace FreestylePanel {
         readonly #root: HTMLElement
         readonly #subscriptions: Array<Subscription> = []
         readonly #els: Record<string, HTMLElement> = {}
+        #presetTouched = false
         #timer: number = 0
         #frame: number = 0
         #analyser: AnalyserNode | null = null
@@ -111,6 +120,10 @@ export namespace FreestylePanel {
                         sameProject: this.#service.hasProfile && this.#service.project === project,
                         takes: unit === undefined ? [] : FreestyleSession.takes(project, unit).map(take => take.label),
                         comps: unit === undefined ? 0 : FreestyleSession.compRegions(unit).length,
+                        compLabels: unit === undefined ? [] : FreestyleSession.compRegions(unit).map(region => region.label.getValue()),
+                        effects: FreestyleTools.effectLabels(project, this.#vocalLabel),
+                        markers: project.timelineBoxAdapter.markerTrack.events.asArray().map(marker => marker.label),
+                        regions: project.boxGraph.boxes().filter(box => box.name === "NoteRegionBox" || box.name === "AudioRegionBox").length,
                         vocalLabel: this.#vocalLabel,
                         vocals: FreestyleSession.audioUnits(project).filter(FreestyleSession.isVocalUnit).map(vocal => ({
                             label: FreestyleSession.unitLabel(vocal),
@@ -222,8 +235,14 @@ export namespace FreestylePanel {
                 onclick: () => this.#autoComp()}, "Auto comp")
             els.clear = h("button", {className: "small", "data-freestyle": "clear-comp", ...tip("Clear comp"),
                 onclick: () => this.#writeCells(this.#cells.map(() => null))}, "Clear")
+            els.preset = h("select", {"data-freestyle": "vocal-preset", ...tip("Vocal preset"),
+                onchange: () => {this.#presetTouched = true}},
+                ...VocalPresets.map(preset => h("option", {value: preset.id, title: preset.description}, `${preset.emoji} ${preset.name}`)))
             els.chain = h("button", {className: "action", "data-freestyle": "vocal-chain", ...tip("Drippy Vocal"),
-                onclick: () => this.#vocalChain()}, "✨ Drippy Vocal")
+                onclick: () => this.#vocalChain()}, "✨ Apply vocal chain")
+            els.arrange = h("button", {className: "action", "data-freestyle": "arrange", ...tip("Make it a song"),
+                onclick: () => this.#arrange()}, "🎼 Make it a song")
+            els.plan = h("p", {className: "hint", "data-freestyle": "song-plan"})
             els.range = h("select", {"data-freestyle": "bounce-range", ...tip("Bounce range")},
                 h("option", {value: "song"}, "Whole song"), h("option", {value: "loop"}, "Loop only"))
             els.bounce = h("button", {className: "action", "data-freestyle": "bounce", ...tip("Bounce song"),
@@ -254,7 +273,8 @@ export namespace FreestylePanel {
                     section("4 · Comp", h("p", {className: "hint"},
                         "Click or swipe across a take's row to use those beats. The comp plays instead of the takes."),
                         els.comp, h("div", {className: "buttons"}, els.listen, els.auto, els.clear)),
-                    section("5 · Finish", h("div", {className: "buttons"}, els.chain),
+                    section("5 · Finish", h("div", {className: "buttons"}, els.preset, els.chain),
+                        h("div", {className: "buttons"}, els.arrange), els.plan,
                         h("div", {className: "buttons"}, els.range, els.bounce),
                         h("div", {className: "buttons"}, els.invite), els.room)))
         }
@@ -460,9 +480,17 @@ export namespace FreestylePanel {
             this.#updateBeats()
             this.#updateInfo()
             this.#updateRoom()
-            const chain = FreestyleTools.hasChain(project, this.#vocalLabel)
+            const presetId = unit === undefined ? null : MetaData.read(unit as unknown as MetaTarget, PresetOrigin)
+            const applied = typeof presetId === "string" ? vocalPreset(presetId) : null
+            const chain = applied !== null ? FreestyleTools.hasChain(project, this.#vocalLabel, applied)
+                : FreestyleTools.hasChain(project, this.#vocalLabel)
             this.#els.chain.classList.toggle("done", chain)
-            this.#els.chain.textContent = chain ? "✓ Drippy Vocal on" : "✨ Drippy Vocal"
+            this.#els.chain.textContent = chain ? `✓ ${(applied ?? VocalPresets[0]).name} on` : "✨ Apply vocal chain"
+            this.#els.chain.setAttribute("data-applied", chain ? (applied ?? VocalPresets[0]).id : "")
+            if (applied !== null && document.activeElement !== this.#els.preset && !this.#presetTouched) {
+                (this.#els.preset as HTMLSelectElement).value = applied.id
+            }
+            this.#updatePlan()
             if (signature === this.#takesSignature || this.#dragTake !== null) {return}
             this.#takesSignature = signature
             this.#renderTakes(takes)
@@ -647,10 +675,51 @@ export namespace FreestylePanel {
             this.#refresh()
         }
 
+        // per bar: the take with the most words, no clipping and a healthy level, with as few cuts as possible
         #autoComp(): void {
             const unit = FreestyleSession.findVocal(this.#project, this.#vocalLabel)
             if (unit === undefined) {return}
-            this.#writeCells(FreestyleSession.defaultCells(this.#project, unit, this.#cells.length))
+            const takes = FreestyleSession.takes(this.#project, unit)
+            if (takes.length === 0) {
+                this.#flash("Record a take first")
+                return
+            }
+            const bars = Math.max(1, FreestyleSession.loopBars(this.#project))
+            const stats = takes.map(take => FreestyleSession.barStats(this.#project, take, bars))
+            const choices = autoComp(stats)
+            this.#writeCells(choicesToCells(choices, takes.map(take => take.region), this.#cells.length))
+            const summary = choices.map(choice => `${choice.bar + 1}:${choice.take === null ? "-" : takes[choice.take].label}`)
+            this.#root.setAttribute("data-auto-comp", summary.join("|"))
+            const cuts = choices.filter((choice, index) => index > 0 && choice.take !== choices[index - 1].take).length
+            const first = choices.find(choice => choice.take !== null)
+            this.#flash(`Auto comp: ${bars} bars, ${cuts} cut${cuts === 1 ? "" : "s"}` +
+                (first === undefined ? " (no singing found)" : ` · bar ${first.bar + 1}: ${takes[first.take!].label} (${first.reason})`), 9000)
+            this.#els.comp.title = choices.map(choice =>
+                `Bar ${choice.bar + 1}: ${choice.take === null ? "empty" : `${takes[choice.take].label}, ${choice.reason}`}`).join("\n")
+        }
+
+        #updatePlan(): void {
+            const {sections, fromMarkers} = SongArranger.plan(this.#project)
+            const text = `${fromMarkers ? "From your markers" : "Plan"}: ${describePlan(sections)} bars. ` +
+                "Hooks get the comp, verses stay open for new verses."
+            if (this.#els.plan.textContent !== text) {this.#els.plan.textContent = text}
+        }
+
+        #arrange(): void {
+            if (this.#project.engine.isRecording.getValue()) {return}
+            const sources = SongArranger.sources(this.#project)
+            if (sources.length === 0) {
+                this.#flash("Nothing in the loop to arrange yet")
+                return
+            }
+            const result = SongArranger.arrange(this.#project)
+            this.#root.setAttribute("data-arranged", `${result.sections.length}:${result.copies}`)
+            this.#flash(`Song made: ${result.sections.map(section => section.label).join(" → ")} (${result.copies} clips). ` +
+                "Ctrl+Z undoes it in one step.", 9000)
+            this.#project.engine.setPosition(result.start)
+            // show the whole song in the timeline
+            this.#service.timeline.range.showUnitInterval(0, result.end + PPQN.Bar)
+            this.#refresh()
         }
 
         #listenComp(): void {
@@ -663,12 +732,18 @@ export namespace FreestylePanel {
         // ---- finish
 
         async #vocalChain(): Promise<void> {
+            const preset = vocalPreset((this.#els.preset as HTMLSelectElement).value)
             this.#els.chain.textContent = "Adding…"
             this.#unit // make sure the track exists
-            const ok = await FreestyleTools.applyVocalChain(this.#service, this.#vocalLabel)
-            this.#flash(ok ? "Drippy Vocal chain added" : "Vocal chain failed")
+            const ok = await FreestyleTools.applyVocalChain(this.#service, this.#vocalLabel, preset)
+            this.#flash(ok ? `${preset.emoji} ${preset.name} chain added` : "Vocal chain failed")
             // the script swaps the project's boxes in place: rebind to the current project
             if (this.#service.hasProfile) {this.#project = this.#service.project}
+            const unit = FreestyleSession.findVocal(this.#project, this.#vocalLabel)
+            if (ok && unit !== undefined) {
+                this.#project.editing.modify(() => MetaData.store(unit as unknown as MetaTarget, preset.id, PresetOrigin))
+            }
+            this.#presetTouched = false
             this.#refresh()
         }
 
@@ -686,6 +761,12 @@ export namespace FreestylePanel {
         }
 
         async #invite(): Promise<void> {
+            const collab = DrippyCollab.current.getValue()
+            if (collab !== null) {
+                await navigator.clipboard?.writeText(collab.link).catch(() => {})
+                this.#flash("Co-producing invite link copied")
+                return
+            }
             const room = this.#service.roomAwareness.getValue()
             if (room !== null) {
                 const link = RouteLocation.toUrl(`/join/${room.roomName}`)
@@ -694,8 +775,8 @@ export namespace FreestylePanel {
                 return
             }
             if (!CloudAccess.roomsAvailable() && DrippyCloud.get().state.getValue().status !== "off") {
-                // no openDAW room server here: a Drippy room gives video, voice and chat
-                AccountPanel.open(this.#service, "rooms")
+                // no openDAW room server here: co-produce through Drippy Cloud (project sync, chat and video)
+                AccountPanel.open(this.#service, "collab")
                 return
             }
             if (!CloudAccess.roomsAvailable()) {

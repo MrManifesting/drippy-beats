@@ -45,10 +45,21 @@
             width: 100%;
             height: 100%;
             color: red;
-            background-color: hsl(200, 9%, 9%);
             font-family: Rubik, sans-serif;
             overflow: hidden;
             display: flex
+        }
+
+        /* The Drippy Beats wallpaper layer is position:fixed with z-index:-1.
+           A background on <body> paints above a negative z-index child, so it
+           would hide the wallpaper completely. Keep the dark base color on
+           <html> only (it sits behind the layer) and leave <body> transparent. */
+        html {
+            background-color: hsl(200, 9%, 9%);
+        }
+
+        body {
+            background-color: transparent;
         }
 
         #preloader {
@@ -98,7 +109,7 @@
 <body>
 <span id="preloader"></span>
 <div itemscope itemtype="https://schema.org/SoftwareApplication https://schema.org/LearningResource">
-    <meta itemprop="name" content="openDAW Studio"/>
+    <meta itemprop="name" content="Drippy Beats"/>
     <link itemprop="url" href="https://mrmanifesting.github.io/drippy-beats/"/>
     <meta itemprop="description"
           content="Drippy Beats is a Logic Pro-style, open-source digital audio workstation that runs in your browser. Drippy Beats is based on openDAW by André Michelle."/>

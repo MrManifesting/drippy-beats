@@ -35,9 +35,9 @@ export const ActionButtons = ({service}: Construct) => (
                 onclick={() => service.importBundle()}>
             <Icon symbol={IconSymbol.Folder}/><span>Open Bundle</span>
         </button>
-        <button className="action" title="Split a music file into drums, bass, vocals and other."
+        <button className="action" title="Split a song into drums, bass, vocals and other (runs in your browser)."
                 onclick={() => NeuralDemux.run(service).catch(EmptyExec)}>
-            <Icon symbol={IconSymbol.Robot}/><span>Neural Demux</span>
+            <Icon symbol={IconSymbol.Robot}/><span>Split Stems</span>
         </button>
     </div>
 )

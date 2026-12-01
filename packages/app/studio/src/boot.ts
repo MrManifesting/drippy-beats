@@ -6,7 +6,15 @@ if (localStorage.getItem("opendaw-suppress-unload-guard") !== null) {
     window.addEventListener("beforeunload", event => event.stopImmediatePropagation(), {capture: true})
 }
 import {AccountPanel} from "@/cloud/AccountPanel"
+import {CloudSync} from "@/cloud/sync/CloudSync"
+import {ShareComments} from "@/cloud/share/ShareComments"
+import {CommentPins} from "@/cloud/share/CommentPins"
+import {ResponsiveLayout} from "@/ui/layout/ResponsiveLayout"
 import {DrippyCloud} from "@/cloud/DrippyCloud"
+import {CollabOverlay} from "@/cloud/collab/CollabOverlay"
+import {SampleImportWatcher} from "@/ui/logic/sampling/SampleImportWatcher"
+import {SampleLab} from "@/ui/logic/sampling/SampleLab"
+import {DrippyCollab} from "@/cloud/collab/DrippyCollab"
 import {App} from "@/ui/App.tsx"
 import {EmptyExec, isDefined, panic, Progress, RuntimeNotification, RuntimeNotifier, UUID} from "@opendaw/lib-std"
 import {StudioService} from "@/service/StudioService"
@@ -199,8 +207,30 @@ export const boot = async ({workersUrl, workletsUrl, wasmProcessorUrl, wasmOffli
     replaceChildren(surface.ground, App(service))
     void Tour // the openDAW tour offer is replaced by the Drippy Beats welcome (Help > Take the Studio Tour)
     DrippyGuides.installWelcome(service)
+    // fit the studio to the window (small laptop screens): panel sizes, side panels, compact header
+    ResponsiveLayout.install(service)
     // Drippy Cloud (accounts, cloud projects, rooms): guest mode unless Supabase is configured
     DrippyCloud.get().init().then(() => AccountPanel.handleRoomLink(service), console.warn)
+    CollabOverlay.install(service, () => AccountPanel.open(service, "collab"))
+    // cloud sync (autosave, conflicts, offline queue), share-link comments and their timeline pins
+    CloudSync.get(service).install()
+    ShareComments.get(service).install()
+    CommentPins.install(service)
+    SampleImportWatcher.install(service, (region, tab) => SampleLab.open(service, tab, region))
+    // read-only hook for the end-to-end tests
+    Object.defineProperty(window, "drippyCollab", {configurable: true, get: () => {
+        const collab = DrippyCollab.current.getValue()
+        if (collab === null) {return null}
+        return {
+            room: collab.room.name, status: collab.status.getValue(), isLeader: collab.isLeader, isOwner: collab.isOwner,
+            peers: collab.peers.getValue().map(({name, panel, self, cursor}) => ({name, panel, self, cursor})),
+            sent: collab.transport?.sentBytes ?? 0, received: collab.transport?.receivedBytes ?? 0,
+            boxes: collab.project?.boxGraph.boxes().length ?? 0,
+            notes: collab.project?.boxGraph.boxes().filter(box => box.name === "NoteEventBox").length ?? 0,
+            bpm: collab.project?.timelineBox.bpm.getValue() ?? 0,
+            current: collab.project !== null && service.hasProfile && service.project === collab.project
+        }
+    }})
     {
         const providers = new WeakMap<Element, () => {clientX: number, clientY: number, text: string}>()
         DrippyTips.install(document, (element, text) => {

@@ -7,8 +7,9 @@ component
   column-gap: 0.75em
   display: flex
   place-items: center
-  background: linear-gradient(hsl(0, 0%, 23%), hsl(0, 0%, 18%))
-  border-bottom: 1px solid black
+  // Drippy glass: control bar is a translucent gradient
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03))
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08)
   box-shadow: inset 0 1px 0 rgba(white, 0.07)
 
   h5
@@ -33,6 +34,44 @@ component
     border: none
     outline: none
     background-color: rgba(white, 0.08)
+
+  > .drippy-share-button, > .drippy-sync-chip
+    flex-shrink: 0
+    font: inherit
+    font-size: 0.72rem
+    font-weight: 600
+    color: #e8e8e8
+    background: #2a2e33
+    border: 1px solid rgba(white, 0.14)
+    border-radius: 4px
+    padding: 0.2em 0.6em
+    cursor: pointer
+    white-space: nowrap
+    &.hidden
+      display: none
+    &:hover, &.active
+      background: #353a40
+      border-color: #61afef
+
+  > .drippy-sync-chip
+    flex-shrink: 1
+    min-width: 0
+    max-width: 12em
+    overflow: hidden
+    text-overflow: ellipsis
+    font-weight: 500
+    color: #aab
+    background: transparent
+    &[data-tone=ok]
+      color: #59d38a
+    &[data-tone=busy]
+      color: #61afef
+    &[data-tone=warn]
+      color: #ffb84d
+      border-color: rgba(#ffb84d, 0.5)
+    &[data-tone=bad]
+      color: #ff8a8a
+      border-color: rgba(#e06c75, 0.7)
 
   > .drippy-account-button
     flex-shrink: 0
@@ -67,6 +106,20 @@ component
     cursor: pointer
     &:hover, &.active
       background: linear-gradient(180deg, #43357a, #2f2457)
+
+  > .drippy-samples-button
+    flex-shrink: 0
+    font: inherit
+    font-size: 0.72rem
+    font-weight: 600
+    color: #d4f5e4
+    background: linear-gradient(180deg, #1f4535, #173428)
+    border: 1px solid rgba(127, 209, 168, 0.45)
+    border-radius: 4px
+    padding: 0.2em 0.65em
+    cursor: pointer
+    &:hover, &.active
+      background: linear-gradient(180deg, #275a45, #1c4232)
 
   > .drippy-freestyle-button
     flex-shrink: 0

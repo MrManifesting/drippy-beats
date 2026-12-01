@@ -1,3 +1,4 @@
+import {BarStats} from "./AutoComp"
 import {asInstanceOf, isInstanceOf, Option, UUID} from "@opendaw/lib-std"
 import {PPQN, ppqn, TimeBase} from "@opendaw/lib-dsp"
 import {
@@ -329,5 +330,54 @@ export namespace FreestyleSession {
             levels.push(n === 0 ? 0 : Math.sqrt(sum / n))
         }
         return levels
+    }
+
+    // ---- per-bar measurements for the auto-comp (see AutoComp.ts)
+
+    export const barStats = (project: Project, take: Take, bars: number): ReadonlyArray<BarStats> => {
+        const [from, to] = loopRange(project)
+        const bar = (to - from) / Math.max(1, bars)
+        const file = take.region.file.targetVertex.unwrapOrNull()?.box
+        const empty = (covered: boolean): BarStats => ({rms: 0, peak: 0, clipped: 0, active: 0, covered})
+        const data = file === undefined ? null : project.env.sampleManager.getOrCreate(file.address.uuid).data
+        const stats: Array<BarStats> = []
+        for (let index = 0; index < bars; index++) {
+            const a = from + index * bar, b = a + bar
+            // a take counts for a bar when it recorded at least half of it
+            const overlap = Math.min(b, take.end) - Math.max(a, take.start)
+            const covered = overlap >= bar * 0.5
+            if (!covered || data === null || data.isEmpty()) {
+                stats.push(empty(covered))
+                continue
+            }
+            const audio = data.unwrap()
+            const {sampleRate, frames, numberOfFrames} = audio
+            const s0 = take.region.waveformOffset.getValue() + project.tempoMap.intervalToSeconds(take.start, Math.max(a, take.start))
+            const s1 = s0 + project.tempoMap.intervalToSeconds(Math.max(a, take.start), Math.min(b, take.end))
+            const f0 = Math.max(0, Math.floor(s0 * sampleRate)), f1 = Math.min(numberOfFrames, Math.floor(s1 * sampleRate))
+            const gain = Math.pow(10, take.region.gain.getValue() / 20)
+            const channel = frames[0]
+            const blocks = 16, blockSize = Math.max(1, Math.floor((f1 - f0) / blocks))
+            let sum = 0, n = 0, peak = 0, clipped = 0, active = 0
+            for (let block = 0; block < blocks; block++) {
+                let blockSum = 0, blockN = 0
+                const end = Math.min(f1, f0 + (block + 1) * blockSize)
+                for (let f = f0 + block * blockSize; f < end; f += 2) {
+                    const raw = Math.abs(channel[f])
+                    if (raw >= 0.98) {clipped++}
+                    const value = raw * gain
+                    if (value > peak) {peak = value}
+                    blockSum += value * value
+                    blockN++
+                }
+                if (blockN > 0) {
+                    sum += blockSum
+                    n += blockN
+                    if (Math.sqrt(blockSum / blockN) > 0.01) {active++} // about -40 dBFS
+                }
+            }
+            stats.push({rms: n === 0 ? 0 : Math.sqrt(sum / n), peak, clipped: n === 0 ? 0 : clipped / n, active: active / blocks, covered})
+        }
+        return stats
     }
 }

@@ -24,6 +24,7 @@ import {StudioService} from "@/service/StudioService"
 import {Promises} from "@opendaw/lib-runtime"
 import {RegionsShortcuts} from "@/ui/shortcuts/RegionsShortcuts"
 import {TempoDetection} from "@/service/TempoDetection"
+import {SampleLab} from "@/ui/logic/sampling/SampleLab"
 import {AudioMaterialDialog} from "@/ui/analysis/AudioMaterialDialog"
 import {Bounces} from "@/service/Bounces"
 import {MonoConversions} from "@/service/MonoConversions"
@@ -249,6 +250,18 @@ export const installRegionContextMenu =
                         }
                     )
                 )),
+                MenuItem.default({
+                    label: "Split Stems...",
+                    hidden: region.type !== "audio-region"
+                }).setTriggerProcedure(() => {
+                    if (isInstanceOf(region, AudioRegionBoxAdapter)) {SampleLab.open(service, "stems", region.box)}
+                }),
+                MenuItem.default({
+                    label: "Chop & Stretch...",
+                    hidden: region.type !== "audio-region"
+                }).setTriggerProcedure(() => {
+                    if (isInstanceOf(region, AudioRegionBoxAdapter)) {SampleLab.open(service, "chop", region.box)}
+                }),
                 MenuItem.default({
                     label: "Detect BPM (AI)...",
                     hidden: region.type !== "audio-region" || !Browser.isLocalHost()

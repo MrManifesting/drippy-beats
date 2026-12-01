@@ -1,11 +1,14 @@
 import css from "./AccountPanel.sass?inline"
 import {Html} from "@opendaw/lib-dom"
-import {Option, Subscription, UUID} from "@opendaw/lib-std"
-import {ProjectBundle} from "@opendaw/studio-core"
+import {Subscription} from "@opendaw/lib-std"
 import {StudioService} from "@/service/StudioService"
 import {Dialogs} from "@/ui/components/dialogs"
 import {CloudProject, CloudState, DrippyCloud} from "./DrippyCloud"
 import {DrippyRoom, RoomMember, RoomNamePattern} from "./DrippyRoom"
+import {CollabRoomInfo, DrippyCollab, panelName} from "./collab/DrippyCollab"
+import {StatusText} from "./collab/CollabOverlay"
+import {CloudSync} from "./sync/CloudSync"
+import {SharePanel} from "./share/SharePanel"
 
 const className = Html.adoptStyleSheet(css, "drippy-account")
 
@@ -34,9 +37,10 @@ const errorText = (error: unknown): string => error instanceof Error ? error.mes
 export namespace AccountPanel {
     let active: Panel | null = null
     let pendingRoom: string | null = null
+    let pendingInvite: { id: string, code: string } | null = null
 
     export const isOpen = (): boolean => active !== null
-    export const open = (service: StudioService, section?: "rooms" | "projects", room?: string): void => {
+    export const open = (service: StudioService, section?: "rooms" | "projects" | "collab", room?: string): void => {
         if (room !== undefined) {pendingRoom = room}
         if (active === null) {active = new Panel(service)}
         if (section !== undefined) {active.focus(section)}
@@ -49,6 +53,12 @@ export namespace AccountPanel {
 
     // ?room=<name> links: open the rooms section and join once signed in
     export const handleRoomLink = (service: StudioService): void => {
+        const invite = DrippyCollab.parseLink()
+        if (invite !== null) {
+            pendingInvite = invite
+            open(service, "collab")
+            return
+        }
         const params = new URLSearchParams(location.search)
         const room = params.get("room")
         if (room === null || !RoomNamePattern.test(room)) {return}
@@ -66,6 +76,9 @@ export namespace AccountPanel {
         #busy = false
         #roomInput: HTMLInputElement | null = null
         #membersSubscription: Subscription | null = null
+        #collabSubscriptions: Array<Subscription> = []
+        #collabRooms: ReadonlyArray<CollabRoomInfo> | null = null
+        #collabInput: HTMLInputElement | null = null
 
         constructor(service: StudioService) {
             this.#service = service
@@ -79,11 +92,12 @@ export namespace AccountPanel {
             document.body.appendChild(this.#root)
             this.#subscriptions.push(this.#cloud.state.subscribe(() => this.#render()))
             this.#subscriptions.push(DrippyRoom.current.subscribe(() => this.#render()))
+            this.#subscriptions.push(DrippyCollab.current.subscribe(() => this.#render()))
             this.#cloud.init().finally(() => this.#render())
             this.#render()
         }
 
-        focus(section: "rooms" | "projects"): void {
+        focus(section: "rooms" | "projects" | "collab"): void {
             requestAnimationFrame(() => this.#root.querySelector(`[data-section=${section}]`)?.scrollIntoView({block: "start"}))
         }
 
@@ -113,12 +127,20 @@ export namespace AccountPanel {
             const state = this.#cloud.state.getValue()
             this.#membersSubscription?.terminate()
             this.#membersSubscription = null
+            this.#collabSubscriptions.forEach(subscription => subscription.terminate())
+            this.#collabSubscriptions = []
             this.#root.dataset.state = state.status
             Html.empty(this.#body)
             this.#body.append(this.#accountSection(state))
             if (state.status === "signed-in") {
-                this.#body.append(this.#projectsSection(), this.#roomsSection())
+                this.#body.append(this.#collabSection(), this.#projectsSection(), this.#roomsSection())
                 if (this.#projects === null) {this.#loadProjects().finally()}
+                if (this.#collabRooms === null) {this.#loadCollabRooms().finally()}
+                if (pendingInvite !== null && DrippyCollab.current.getValue() === null && !this.#busy) {
+                    const invite = pendingInvite
+                    pendingInvite = null
+                    setTimeout(() => this.#joinCollab(invite.id, invite.code), 0)
+                }
                 if (pendingRoom !== null && DrippyRoom.current.getValue() === null && !this.#busy) {
                     const room = pendingRoom
                     pendingRoom = null
@@ -127,7 +149,9 @@ export namespace AccountPanel {
             } else if (state.status === "signed-out") {
                 this.#body.append(h("section", {className: "hint", "data-section": "rooms"},
                     h("h3", {}, "Rooms and cloud projects"),
-                    h("p", {}, pendingRoom !== null
+                    h("p", {}, pendingInvite !== null
+                        ? "Sign in to join the co-producing room you were invited to."
+                        : pendingRoom !== null
                         ? `Sign in to join the room "${pendingRoom}".`
                         : "Sign in to save projects to the cloud and to video chat with friends in a room.")))
             }
@@ -190,7 +214,9 @@ export namespace AccountPanel {
                             })}, "Save profile"),
                         h("button", {"data-account": "sign-out", "data-tip": "Sign out", onclick: () => this.#run("Signing out…", async () => {
                             DrippyRoom.current.getValue()?.terminate()
+                            await DrippyCollab.current.getValue()?.leave()
                             this.#projects = null
+                            this.#collabRooms = null
                             await this.#cloud.signOut()
                             this.#say("Signed out.")
                         })}, "Sign out")))
@@ -241,11 +267,25 @@ export namespace AccountPanel {
                 h("button", {className: "primary", "data-account": "save-project", "data-tip": "Save to cloud",
                     disabled: profile.isEmpty(), onclick: () => profile.ifSome(current => this.#run(
                         `Uploading "${current.meta.name || "Untitled"}"…`, async () => {
-                            const saved = await this.#cloud.saveProject(current, value =>
-                                this.#say(`Bundling "${current.meta.name || "Untitled"}"… ${Math.round(value * 100)}%`))
+                            const sync = CloudSync.get(this.#service)
+                            const outcome = await sync.save("manual")
+                            if (outcome === null) {
+                                const status = sync.status.getValue()
+                                this.#say(status.kind === "queued" ? "You're offline: the save uploads when you're back."
+                                    : status.kind === "error" ? status.message : "Not saved.", status.kind === "error")
+                                return
+                            }
+                            if (outcome.status === "conflict") {
+                                this.#say("This beat changed on another device: choose which version to keep.", true)
+                                return
+                            }
+                            const saved = outcome.project
                             this.#projects = [saved, ...(this.#projects ?? []).filter(entry => entry.id !== saved.id)]
-                            this.#say(`Saved "${saved.name}" to the cloud (${kb(saved.size_bytes)}).`)
+                            this.#say(`Saved "${saved.name}" to the cloud (${kb(saved.size_bytes)}).` +
+                                (outcome.legacy ? "" : " Autosave is on for it; versions are under 🔗 Share → Versions."))
                         }))}, profile.isEmpty() ? "Open a project to save it" : "☁ Save current project"),
+                profile.isEmpty() ? null : h("button", {"data-account": "versions", "data-tip": "Version History",
+                    onclick: () => SharePanel.open(this.#service, "versions")}, "🕘 Versions of this beat"),
                 list)
         }
 
@@ -253,13 +293,9 @@ export namespace AccountPanel {
             this.#run(`Downloading "${project.name}"…`, async () => {
                 const projects = this.#service.projectProfileService
                 if (!await projects.approveLosingChanges()) {return}
-                const buffer = await this.#cloud.downloadProject(project)
-                // opening the cloud copy of the project that is open right now replaces it (the user approved above)
-                const current = projects.getValue().map(({uuid}) => UUID.toString(uuid)).unwrapOrUndefined()
-                if (current === project.project_uuid) {projects.setValue(Option.None)}
-                const exclude = projects.getValue().map(({uuid}) => uuid).unwrapOrUndefined()
-                const profile = await ProjectBundle.decode(this.#service, buffer, exclude)
-                projects.setValue(Option.wrap(profile))
+                // opening the cloud copy of the project that is open right now replaces it (the user approved above);
+                // sync remembers its revision, so later saves notice another device's changes
+                await CloudSync.get(this.#service).openCloud(project, project.storage_path, true)
                 this.#say(`Opened "${project.name}".`)
             }).finally()
         }
@@ -322,7 +358,97 @@ export namespace AccountPanel {
             return section
         }
 
+        async #loadCollabRooms(): Promise<void> {
+            try {
+                this.#collabRooms = await DrippyCollab.listRooms()
+            } catch (error) {
+                this.#collabRooms = []
+                this.#say(errorText(error), true)
+            }
+            this.#render()
+        }
+
+        #joinCollab(id: string, code: string): void {
+            this.#run("Joining the co-producing room…", async () => {
+                const collab = await DrippyCollab.joinByInvite(this.#service, id, code)
+                history.replaceState(null, "", location.pathname)
+                this.#collabRooms = null
+                this.#say(`Co-producing in "${collab.room.name}". Every edit syncs live.`)
+            }).finally()
+        }
+
+        #startCollab(room: CollabRoomInfo): void {
+            this.#run(`Opening "${room.name}"…`, async () => {
+                const collab = await DrippyCollab.start(this.#service, room)
+                this.#say(`Co-producing in "${collab.room.name}". Share the invite link.`)
+            }).finally()
+        }
+
+        #collabSection(): HTMLElement {
+            const collab = DrippyCollab.current.getValue()
+            const section = h("section", {"data-section": "collab"}, h("h3", {}, "🎛 Co-produce live"))
+            if (collab === null) {
+                const input = h("input", {value: this.#collabInput?.value ?? "", placeholder: "Session name, e.g. Friday trap",
+                    "data-account": "collab-name", "data-tip": "Session name", maxlength: 80, onkeydown: (event: KeyboardEvent) => {
+                        event.stopPropagation()
+                        if (event.key === "Enter") {create()}
+                    }}) as HTMLInputElement
+                this.#collabInput = input
+                const create = () => this.#run("Creating the room…", async () => {
+                    const created = await DrippyCollab.createRoom(this.#service, input.value || "Beat session")
+                    input.value = ""
+                    this.#collabRooms = null
+                    await navigator.clipboard?.writeText(created.link).catch(() => {})
+                    this.#say(`Room "${created.room.name}" is live. Invite link copied: send it to a friend.`)
+                }).finally()
+                const list = h("div", {className: "projects", "data-account": "collab-rooms"})
+                if (this.#collabRooms === null) {
+                    list.append(h("p", {className: "small"}, "Loading…"))
+                } else {
+                    this.#collabRooms.forEach(room => list.append(h("div", {className: "project", "data-collab-room": room.name},
+                        h("div", {className: "meta"}, h("b", {}, room.name),
+                            h("span", {className: "small"}, new Date(room.created_at).toLocaleString())),
+                        h("button", {"data-act": "open", "data-tip": "Open co-producing room", onclick: () => this.#startCollab(room)}, "Open"))))
+                }
+                section.append(
+                    h("p", {className: "small"}, "Make the beat together in real time: every note, pattern and mixer move syncs " +
+                        "instantly. Your open project becomes the room's beat. Friends join with the invite link (signed in)."),
+                    h("div", {className: "row"}, input,
+                        h("button", {className: "primary", "data-account": "collab-create", "data-tip": "Start co-producing",
+                            onclick: create}, "Start")),
+                    list)
+                return section
+            }
+            const status = h("p", {"data-account": "collab-room"})
+            const peers = h("ul", {className: "members", "data-account": "collab-peers"})
+            const render = () => {
+                status.textContent = `In "${collab.room.name}" · ${StatusText[collab.status.getValue()]}`
+                Html.empty(peers)
+                collab.peers.getValue().forEach(peer => peers.append(h("li", {style: `--member:${peer.color}`}, h("i", {}),
+                    `${peer.name}${peer.self ? " (you)" : ""}${peer.panel !== null ? ` · ${panelName(peer.panel)}` : ""}`,
+                    peer.recording ? h("span", {className: "rec"}, "● REC") : null)))
+            }
+            render()
+            this.#collabSubscriptions.push(collab.status.subscribe(render), collab.peers.subscribe(render))
+            section.append(status,
+                h("div", {className: "row"},
+                    h("input", {value: collab.link, readonly: true, "data-account": "collab-link", "data-tip": "Invite link"}),
+                    h("button", {"data-account": "copy-collab", "data-tip": "Copy invite link", onclick: () => {
+                        navigator.clipboard?.writeText(collab.link).then(() => this.#say("Invite link copied."), () => this.#say(collab.link))
+                    }}, "Copy")),
+                h("p", {className: "small"}, "Who's here and what they're editing:"), peers,
+                h("p", {className: "small"}, "The invite link lets any signed-in person join this room, so share it only with " +
+                    "people you trust. Chat and video are in the chat tab on the right edge."),
+                h("button", {"data-account": "collab-leave", "data-tip": "Leave co-producing room", onclick: () => this.#run(
+                    "Saving and leaving…", async () => {
+                        await collab.leave()
+                        this.#say("Left the room. The beat stays open here as your own copy.")
+                    }).finally()}, "Leave room"))
+            return section
+        }
+
         close(): void {
+            this.#collabSubscriptions.forEach(subscription => subscription.terminate())
             this.#subscriptions.forEach(subscription => subscription.terminate())
             this.#membersSubscription?.terminate()
             this.#root.remove()

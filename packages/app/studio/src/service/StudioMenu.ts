@@ -1,4 +1,6 @@
 import {DrippyTemplate} from "@/ui/logic/drippy/DrippyTemplate"
+import {SharePanel} from "@/cloud/share/SharePanel"
+import {ResponsiveLayout} from "@/ui/layout/ResponsiveLayout"
 import {AccountPanel} from "@/cloud/AccountPanel"
 import {DrippyCloud} from "@/cloud/DrippyCloud"
 import {FreestylePanel} from "@/ui/logic/freestyle/FreestylePanel"
@@ -46,9 +48,20 @@ export const populateStudioMenu = (service: StudioService) => {
                         selectable: service.hasProfile
                     }).setTriggerProcedure(() => AiPanel.toggle(service)),
                     MenuItem.default({
+                        label: "Fit to Window (small screens)"
+                    }).setTriggerProcedure(() => ResponsiveLayout.fit()),
+                    MenuItem.default({
                         label: "Drippy Cloud (account, cloud projects, rooms)",
                         selectable: DrippyCloud.get().state.getValue().status !== "off"
                     }).setTriggerProcedure(() => AccountPanel.toggle(service)),
+                    MenuItem.default({
+                        label: "Share Beat (listen link + comments)...",
+                        selectable: service.hasProfile && DrippyCloud.get().state.getValue().status !== "off"
+                    }).setTriggerProcedure(() => SharePanel.open(service, "share")),
+                    MenuItem.default({
+                        label: "Version History...",
+                        selectable: service.hasProfile && DrippyCloud.get().state.getValue().status !== "off"
+                    }).setTriggerProcedure(() => SharePanel.open(service, "versions")),
                     MenuItem.default({
                         label: "Open...",
                         shortcut: Global["project-open"].shortcut.format()
@@ -79,7 +92,7 @@ export const populateStudioMenu = (service: StudioService) => {
                                 .setTriggerProcedure(() => service.sampleService.browse(true)),
                             MenuItem.default({label: "Stems (Zip)..."})
                                 .setTriggerProcedure(() => service.importStems()),
-                            MenuItem.default({label: "Neural Demux..."})
+                            MenuItem.default({label: "Split Stems (Neural Demux)..."})
                                 .setTriggerProcedure(() => NeuralDemux.run(service).catch(EmptyExec)),
                             MenuItem.default({label: "Soundfont Files..."})
                                 .setTriggerProcedure(() => service.soundfontService.browse(true)),

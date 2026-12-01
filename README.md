@@ -66,6 +66,17 @@ appears in the header:
 
 - **Sign in** with an email magic link or Google. Pick a **display name** and colour, shown to friends in rooms.
 - **☁ Save current project** to your private cloud storage (project + samples), and open or delete it from any browser.
+- **🎛 Co-produce live:** start a room from the beat you have open and send the invite link. Everyone signed in with
+  the link edits **the same beat at the same time**: notes, patterns, mixer, devices and Freestyle recordings sync
+  instantly, with coloured cursors, who's-editing-where and a sync pill (*Live / Syncing / Reconnecting*). The room
+  is saved in the cloud, so friends can join later even when nobody is online.
+  See [docs/drippy-beats/co-producing.md](docs/drippy-beats/co-producing.md).
+- **🔗 Share a beat as a link:** friends play a bounced preview in any browser (no account) and leave comments pinned
+  to the exact moment. Comments show as pins on your timeline; mark them done or reply. **🕘 Version history** keeps
+  every cloud save (autosaves, saves, named versions) with one-click restore, pruned to fit the free plan.
+- **☁ Cloud sync:** autosave after you pause editing, a status chip (*Saved / Unsaved / Offline · 1 waiting /
+  Conflict*), saves that wait offline and upload by themselves, and a keep-mine-or-theirs choice when another device
+  changed the beat. See [docs/drippy-beats/sharing.md](docs/drippy-beats/sharing.md).
 - **Rooms:** pick a room name and send the link (`…/drippy-beats/?room=<name>`). Everyone signed in sees who's here
   (and who's recording), chats, and starts **video or voice** in the chat tab. Each video tile can be **muted**,
   **hidden** or **popped out** (Picture-in-Picture). Freestyle's **Invite a friend** opens a room on the live site.
@@ -151,8 +162,13 @@ Hit **🎤 Freestyle** in the header. It opens a recording drawer:
    the *Freestyle Vocals* track. You can audition (solo), mute, rename and delete takes; undo works.
 4. **Comp.** Swipe across the take rows to build one comp from the best lines. Short crossfades are added for you.
 5. **Finish.**
-   - **✨ Drippy Vocal** adds a one-click chain: high-pass and EQ, compressor, **Drip De-Esser**, autotune in the
-     project key, and reverb and delay sends.
+   - **Auto comp** picks the best take for every bar (most words, no clipping, few cuts).
+   - **✨ Vocal chain presets** (Drippy Vocal, Hard Tune, Smooth, Ad-libs, Raw): high-pass and EQ, compressor,
+     **Drip De-Esser** (JS), tuning in the project key (Autotune, or the small JS **Drip Tune**), and reverb and
+     delay sends.
+   - **🎼 Make it a song** copies the loop into Intro, Verse, Hook, Verse, Hook and Outro (or follows your markers),
+     with drums, 808 and the comp dropping in and out. One undo step.
+     See [docs/drippy-beats/freestyle-to-song.md](docs/drippy-beats/freestyle-to-song.md).
    - **⤓ Bounce song** saves a zip with a WAV mixdown, an MP3, and **Beat** and **Vocals** stems.
    - **👥 Invite a friend** opens a live room. Your friend joins from a link and records on their own track.
 
@@ -160,6 +176,22 @@ Hit **🎤 Freestyle** in the header. It opens a recording drawer:
 what was tested, is in [docs/drippy-beats/freestyle.md](docs/drippy-beats/freestyle.md).
 
 <p align="center"><img src="assets/drippy-beats/freestyle-takes.png" width="900" alt="Freestyle: takes and comping"/></p>
+
+### 🎛 Sample Lab: split stems, chop and stretch
+
+- **✂️ Split stems:** drums, bass, vocals and other from any song or region, right in the browser (openDAW's
+  htdemucs v4 Neural Demux).
+  - You see the one-time download, the memory it needs and the time it takes before it starts.
+  - Progress shows the time left, and **Cancel** works at every stage.
+  - The graphics card (WebGPU) is used when there is one, with the processor (CPU) as the fallback.
+  - The stems land lined up with the original (which gets muted), in one undo step.
+- **🔪 Chop & stretch:**
+  - The tempo and key of any sample are read straight away, and a card shows them when you import audio.
+  - **⏩ Stretch to the project tempo** (optionally into the project key) takes one click.
+  - **Chop into pads** cuts on hits, the beat grid or equal slices into a drum-machine track, with a pattern that
+    replays them in time. Then flip it in the Channel Rack.
+
+See [docs/drippy-beats/sampling.md](docs/drippy-beats/sampling.md).
 
 ### Instruments & effects (FL Studio equivalents)
 
@@ -413,15 +445,22 @@ For details, see [docs/drippy-beats/architecture.md](docs/drippy-beats/architect
 - [Track management](docs/drippy-beats/track-management.md)
 - [Instruments & Effects (FL → Drippy map, sample licensing)](docs/drippy-beats/instruments-and-effects.md)
 - [Freestyle mode](docs/drippy-beats/freestyle.md)
+- [Freestyle to song](docs/drippy-beats/freestyle-to-song.md)
+- [Co-producing live](docs/drippy-beats/co-producing.md)
+- [Share links, comments, versions and cloud sync](docs/drippy-beats/sharing.md)
+- [Sampling: split stems, chop and stretch](docs/drippy-beats/sampling.md)
 - [FL power tools (graph editor, polymeter, ghost notes, FL keys)](docs/drippy-beats/fl-power-tools.md)
 - [Drippy Cloud setup (Supabase accounts, cloud projects, video rooms, TURN)](docs/drippy-beats/cloud-setup.md)
 - [Help, tour and tooltips](docs/drippy-beats/help-and-tooltips.md)
+- [Small screens (fits laptops at 100% zoom, Fit to Window)](docs/drippy-beats/small-screens.md)
 - [Contributing](docs/drippy-beats/contributing.md)
 
 ---
 
 ## Known limitations
 
+- **Small screens:** below 1024x560 some panels get very short. On a 1280 px wide window the header uses two
+  rows. Use *Fit to Window* or browser zoom (90%) for more room.
 - **Folder stacks don't exist.** openDAW groups are routing-based, so every Track Stack is a summing stack: its
   children are summed into a group bus. A folder that doesn't sum would need a change to the data model.
 - **Track colour lives on regions and clips.** The model has no track colour field, so the header colour comes from
@@ -471,10 +510,28 @@ For details, see [docs/drippy-beats/architecture.md](docs/drippy-beats/architect
   exchange are tested against a local Supabase stack. The audio/video stream itself could not be tested here: the
   test machine's managed browser policy blocks WebRTC network candidates. Without a TURN server, calls between
   strict networks (some mobile carriers, offices) connect signaling but show no picture; see the TURN options in the
-  setup guide. Drippy rooms don't share one project for co-editing (that is still openDAW's live room server).
+  setup guide.
 - **Magic-link email** through Supabase's built-in mailer only reaches the Supabase organization's members (2 per
   hour). Use Google sign-in or add a custom SMTP sender for friends.
-- **Comping** snaps to ½-, 1- or 2-beat cells inside the current loop.
+- **Comping** snaps to ½-, 1- or 2-beat cells inside the current loop. Auto comp judges level, words and clipping,
+  not lyrics or timing.
+- **Share links and versions** need the share migration (`supabase/migrations/20261129200000_drippy_share.sql`) run
+  once on the live database; until then saves work as before and the Share/Versions tabs say so. Previews are
+  128 kbps MP3s of the whole song (max 15 MB, about 15 minutes), bounced in your browser. Anyone with a link can
+  comment; there is no moderation beyond delete and per-minute limits. Comment polling (20 s on the listen page,
+  60 s in the studio) is not live push. Conflicts are per file: you keep one version or the other, there is no
+  note-by-note merge (use co-producing for that).
+- **Co-producing** was tested end to end against a local Supabase stack only. The live site needs the collab
+  migration run once (see the cloud setup guide). The invite link lets anyone signed in join, and the last write
+  wins when two people change the same value. Soundfonts and plugins aren't shared.
+- **Stem splitting** downloads about 290 MB once and needs roughly 1.4 GB of memory for a short song (more for long
+  ones; over 12 minutes is likely to run out). On GitHub Pages the model comes from the same files on Hugging Face,
+  because openDAW's asset server only serves its own sites. A browser without a usable GPU runs it on the CPU
+  (about the song's length on the test machine).
+- **Tempo and key detection** can read double or half time (½ and ×2 fix it) and has no key for drums. Chop pads all
+  show the sample's name in the Channel Rack.
+- **Drip Tune** (the JS pitch correction in the Ad-libs preset) is basic: no formant preservation, about 43 ms of
+  latency. The other presets use openDAW's Autotune.
 
 ## Roadmap
 

@@ -10,6 +10,9 @@ import {LogicViews} from "@/ui/logic/LogicViews"
 import {DrippyTemplate} from "@/ui/logic/drippy/DrippyTemplate"
 import {DrippyTips} from "@/ui/logic/tips/DrippyTips"
 import {FreestylePanel} from "@/ui/logic/freestyle/FreestylePanel"
+import {SampleLab} from "@/ui/logic/sampling/SampleLab"
+import {AccountPanel} from "@/cloud/AccountPanel"
+import {SharePanel} from "@/cloud/share/SharePanel"
 import {DrippyMidi} from "@/ui/logic/midi/DrippyMidi"
 import {AiPanel} from "@/ui/logic/ai/AiPanel"
 import {CoachStep, CoachTour, DrippyCoach} from "./DrippyCoach"
@@ -335,11 +338,11 @@ export namespace DrippyGuides {
             },
             {
                 title: "Comp the best lines", target: fsSection("comp"),
-                text: "Each row is a take, each box a beat. Click or swipe across a row to use that take there. The comp plays instead of the takes. Auto comp starts from the newest take."
+                text: "Each row is a take, each box a beat. Click or swipe across a row to use that take there. The comp plays instead of the takes. Auto comp picks the best take per bar for you."
             },
             {
                 title: "Drippy Vocal", target: fs("vocal-chain"),
-                text: "One click adds a high-pass and EQ, a compressor, a de-esser, autotune in the song's key, and reverb and delay sends."
+                text: "Pick a preset and one click adds a high-pass and EQ, a compressor, a de-esser, tuning in the song's key, and reverb and delay sends."
             },
             {
                 title: "Bounce the song", target: fsSection("bounce"),
@@ -348,7 +351,144 @@ export namespace DrippyGuides {
         ]
     }
 
-    export const Walkthroughs: ReadonlyArray<CoachTour> = [FirstBeat, ChannelRack, GraphPolymeter, MidiPads, AiProducer, PianoGlide, MixingSidechain, RecordFreestyle]
+    export const FreestyleToSong: CoachTour = {
+        id: "freestyle-to-song", name: "Freestyle to song", steps: [
+            {
+                title: "From takes to a song", target: fsSection("comp"), before: openFreestyle,
+                text: "Record a few passes over the loop first. Then three clicks turn them into a finished song: Auto comp, a vocal preset, Make it a song."
+            },
+            {
+                title: "Auto comp, per bar", target: fs("auto-comp"),
+                text: "Auto comp listens to every take and picks the best one for each bar: the most words, no clipping, a healthy level, and as few cuts as possible. Hover the grid to read why; swipe a row to overrule it."
+            },
+            {
+                title: "Vocal chain presets", target: fs("vocal-preset"),
+                text: "Drippy Vocal is the all-rounder, Hard Tune snaps like trap autotune, Smooth is gentle R&B, Ad-libs is a thin phone voice with the JS Drip Tune, Raw has no tuning. Apply it; apply another to swap."
+            },
+            {
+                title: "Make it a song", target: fs("arrange"),
+                text: "Copies the loop into Intro, Verse 1, Hook, Verse 2, Hook and Outro after your music. The intro is just the melody, verses add drums and 808, hooks add the comp, the outro strips down. Ctrl+Z undoes it in one step.",
+                keys: [k("⌘Z")]
+            },
+            {
+                title: "Your own structure", target: fs("song-plan"),
+                text: "Double-click the marker lane to add markers and name them Intro, Verse, Hook, Bridge or Outro: Make it a song follows them instead. Note clips stay linked to the loop's pattern, so editing one edits every copy."
+            }
+        ]
+    }
+
+    const openAccount = async (service: StudioService): Promise<void> => {
+        await ensureBeat(service)
+        AccountPanel.open(service, "collab")
+        await new Promise(resolve => setTimeout(resolve, 300))
+    }
+
+    export const CoProduce: CoachTour = {
+        id: "co-produce", name: "Co-produce live", steps: [
+            {
+                title: "Make beats together", target: () => q("[data-logic=account-button]"), before: ensureBeat,
+                text: "Sign in with 👤 (a magic link to your email). Co-producing needs an account so only people you invite can get in."
+            },
+            {
+                title: "Start a room", target: () => q("[data-section=collab]"), before: openAccount,
+                text: "Name the session and press Start: the beat you have open becomes the room's beat and the invite link is copied. Send it to a friend; they sign in and land in the same beat."
+            },
+            {
+                title: "Everything syncs", target: () => q("[data-logic=collab-status]") ?? q("[data-section=collab]"),
+                text: "Notes, patterns, the mixer, devices and recordings sync instantly. The pill at the top says Live, Syncing or Reconnecting (your edits are kept and sent when you're back) and shows who's here."
+            },
+            {
+                title: "See each other", target: () => q("[data-logic=collab-status]") ?? q("[data-section=collab]"),
+                text: "Coloured cursors show where the others point, and each panel header shows who's working in it. Chat and video are in the chat tab on the right edge."
+            },
+            {
+                title: "Come back any time", target: () => q("[data-section=collab]"),
+                text: "The room is saved in the cloud as you go, so anyone can open it later, even when nobody else is online. Recorded and imported samples are uploaded to the room too."
+            }
+        ]
+    }
+
+    const openShare = (tab: "share" | "comments" | "versions") => async (service: StudioService): Promise<void> => {
+        await ensureBeat(service)
+        SharePanel.open(service, tab)
+        await new Promise(resolve => setTimeout(resolve, 350))
+    }
+    const visible = (selector: string): Element | null => {
+        const element = q(selector)
+        return element !== null && (element as HTMLElement).offsetWidth > 0 ? element : null
+    }
+
+    export const ShareVersions: CoachTour = {
+        id: "share-versions", name: "Share, comments & versions", steps: [
+            {
+                title: "Share a beat as a link", target: () => q("[data-logic=share-button]"), before: ensureBeat,
+                text: "🔗 Share bounces a preview of your song and gives you a link. Friends open it in any browser, no account needed, and press play. You need to be signed in (👤) to make one."
+            },
+            {
+                title: "Make the link", target: () => q("[data-logic=share-panel] [data-logic=share-publish]") ?? q("[data-logic=share-panel]"), before: openShare("share"),
+                text: "Give it a title and press Create. Changed the beat? Update preview re-bounces it and the link stays the same. Delete turns the link off right away."
+            },
+            {
+                title: "Comments at the exact moment", target: () => q("[data-logic=share-panel]"), before: openShare("comments"),
+                text: "Friends pause at a moment and write what they hear. Their comments show up here and as orange pins on the timeline ruler: click a pin to play from there or mark it done."
+            },
+            {
+                title: "Every save is a version", target: () => q("[data-logic=share-panel]"), before: openShare("versions"),
+                text: "Saves, autosaves and named versions are kept in the cloud. Restore opens an old one; unsaved changes are saved first, so nothing is lost. Name the ones you want to keep: they are pruned last."
+            },
+            {
+                title: "Sync status", target: () => visible("[data-logic=sync-status]") ?? q("[data-logic=share-button]"),
+                text: "The chip at the top says Saved, Unsaved, Saving or Offline. Offline saves wait on this computer and upload by themselves. If another device saved the same beat, you choose: keep yours or use theirs (the other stays in Versions)."
+            }
+        ]
+    }
+
+    const openLab = (tab: "stems" | "chop") => async (service: StudioService): Promise<void> => {
+        await ensureBeat(service)
+        SampleLab.open(service, tab)
+        await new Promise(resolve => setTimeout(resolve, 400))
+    }
+    const lab = (logic: string) => (): Element | null => q(`[data-logic=sample-lab] [data-logic=${logic}]`)
+
+    export const Sampling: CoachTour = {
+        id: "sampling", name: "Sampling: chop, stretch, split stems", steps: [
+            {
+                title: "The Sample Lab", target: () => q("[data-logic=sample-lab-button]"), before: ensureBeat,
+                text: "🎛 Samples opens the Sample Lab: split a song into stems, or chop and stretch a sample to fit your beat. Everything runs in your browser."
+            },
+            {
+                title: "Split stems", target: () => q("[data-logic=sample-lab] [data-page=stems] .stems"), before: openLab("stems"),
+                text: "Pick a region from your project (or choose a song file) and tick the stems you want: drums, bass, vocals, other. Vocals only gives you an acapella; everything but vocals an instrumental."
+            },
+            {
+                title: "Know the cost first", target: lab("stem-estimate"),
+                text: "Before anything starts you see the one-time model download (about 290 MB), the memory it needs and how long it takes. Red means it may run out of memory: trim the song or close tabs. The graphics card (WebGPU) is fastest; if it fails, the processor takes over by itself."
+            },
+            {
+                title: "Progress and cancel", target: lab("stem-split"),
+                text: "Split shows each stage with the time left, and Cancel stops it at any point without touching your project. The stems land on new tracks lined up with the original, which gets muted. Ctrl+Z undoes it all.",
+                keys: [k("⌘Z")]
+            },
+            {
+                title: "Chop & stretch", target: lab("chop-source"), before: openLab("chop"),
+                text: "Pick any audio region, or import a sample. Its tempo, key and hits are read straight away. Importing anywhere else (drag and drop, Import → Audio Files) shows a small card with the same facts."
+            },
+            {
+                title: "Tempo and key", target: lab("sample-bpm"),
+                text: "The tempo openDAW measured and the key we hear. If the tempo reads double or half, press ½ or ×2. The line below says how much it needs stretching and how many semitones to fit your song key."
+            },
+            {
+                title: "Stretch to the project tempo", target: lab("stretch"),
+                text: "One click and the sample follows your tempo, even when you change it later. Tick \"Also move to the project key\" to transpose it too."
+            },
+            {
+                title: "Chop into pads", target: lab("chop"),
+                text: "Cut on the hits, on the beat grid or into equal parts (up to 16). Chop makes a drum-machine track with one pad per slice and a pattern that replays them in time, then opens the Channel Rack so you can flip it."
+            }
+        ]
+    }
+
+    export const Walkthroughs: ReadonlyArray<CoachTour> = [FirstBeat, ChannelRack, GraphPolymeter, MidiPads, AiProducer, PianoGlide, MixingSidechain, RecordFreestyle, FreestyleToSong, Sampling, CoProduce, ShareVersions]
 
     export const run = (service: StudioService, tour: CoachTour): void => {
         DrippyCoach.start(service, tour)

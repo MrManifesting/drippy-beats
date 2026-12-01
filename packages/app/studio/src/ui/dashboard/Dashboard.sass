@@ -11,7 +11,9 @@ component
   padding: 1.75em 2em 0 2em
   color: var(--color-dark)
   overflow-y: auto
-  @include colors.panel-background
+  // Drippy Beats wallpaper shows through: the dashboard root stays transparent
+  // so the fixed wallpaper layer behind the app is visible (was panel-background).
+  background-color: transparent
 
   a
     color: var(--color-blue)
@@ -60,8 +62,10 @@ component
       flex-direction: column
       padding: 1em 1.25em
       border-radius: 8px
-      border: 1px solid rgba(white, 0.08)
-      background: rgba(white, 0.01)
+      // Drippy glass: Projects panel
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015))
+      border: 1px solid rgba(255, 255, 255, 0.07)
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3)
 
     > .rail
       grid-column: span 2

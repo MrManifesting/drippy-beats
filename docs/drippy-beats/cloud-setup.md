@@ -34,7 +34,21 @@ projects pause after a week without activity (open the dashboard to resume).
 
 ## 2. Create the tables, bucket and policies
 
-Either paste `supabase/migrations/20261129000000_drippy_cloud.sql` into *SQL Editor → New query → Run*, or with the CLI:
+Paste these files into *SQL Editor → New query → Run*, **in this order**:
+
+1. `supabase/migrations/20261129000000_drippy_cloud.sql` (accounts, cloud projects, rooms). Skip it if it already
+   ran; it is not meant to run twice.
+2. `supabase/migrations/20261129120000_drippy_collab.sql` (live co-producing). It is safe to run again.
+
+To check what is there, run:
+
+```sql
+select to_regclass('public.profiles') as cloud, to_regclass('public.collab_rooms') as collab;
+```
+
+Both columns show a table name once both migrations have run; `null` means that one is still missing.
+
+Or with the CLI:
 
 ```bash
 npx supabase login            # opens the browser
@@ -44,7 +58,11 @@ npx supabase db push          # applies supabase/migrations
 
 This creates `profiles` (filled automatically on sign-up from the Google name or the email prefix), `projects`, the
 private `projects` bucket (50 MB per file) and the policies on `realtime.messages` that let signed-in users use
-`room:*` channels.
+`room:*` channels. The collab migration adds `collab_rooms` / `collab_members`, the `create_collab_room` and
+`join_collab_room` functions, members-only policies for `collab:<room>` channels, and the private `collab` bucket
+(see [co-producing.md](co-producing.md#security-supabase)). The share migration (`20261129200000_drippy_share.sql`)
+adds revisions and `project_versions`, `shares`, `share_comments`, the public `shares` bucket for previews and the
+`get_share` / `add_share_comment` functions for listeners (see [sharing.md](sharing.md#setup)).
 
 ## 3. Auth settings
 

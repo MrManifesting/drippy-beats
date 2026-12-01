@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💧 Listen · Drippy Beats</title>
+<meta name="description" content="Listen to a beat made in Drippy Beats and leave comments at the exact moment.">
+<meta name="robots" content="noindex">
+<meta property="og:site_name" content="Drippy Beats">
+<meta property="og:title" content="A new beat on Drippy Beats">
+<meta property="og:description" content="Press play and leave a comment at the moment you like (or don't).">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="stylesheet" href="./listen.css">
+</head>
+<body>
+<main class="wrap" data-state="loading">
+  <header>
+    <a class="brand" href="./" title="Make your own beats">💧 Drippy Beats</a>
+  </header>
+  <section class="player" aria-live="polite">
+    <p class="loading" data-listen="loading">Loading the beat…</p>
+    <div class="missing" data-listen="missing" hidden>
+      <h1>This link doesn't work</h1>
+      <p>The beat was removed or the link is incomplete. Ask whoever sent it for a new one.</p>
+    </div>
+    <div class="ready" data-listen="ready" hidden>
+      <div class="title-row">
+        <button class="play" data-listen="play" aria-label="Play" title="Play / pause (Space)">▶</button>
+        <div class="titles">
+          <h1 data-listen="title">Untitled</h1>
+          <p class="sub" data-listen="sub"></p>
+        </div>
+      </div>
+      <div class="wave" data-listen="wave" title="Click to jump there">
+        <canvas data-listen="canvas"></canvas>
+        <div class="pins" data-listen="pins"></div>
+        <div class="tooltip" data-listen="tooltip" hidden></div>
+      </div>
+      <div class="times"><span data-listen="time">0:00</span><span data-listen="duration">0:00</span></div>
+      <audio data-listen="audio" preload="auto" crossorigin="anonymous"></audio>
+    </div>
+  </section>
+  <section class="comments" data-listen="comments-box" hidden>
+    <h2>Comments <span data-listen="count"></span></h2>
+    <form class="add" data-listen="form" autocomplete="on">
+      <div class="row">
+        <label class="at">at <input data-listen="at" value="0:00" inputmode="decimal" aria-label="Time" title="Where in the song (pauses while you type)"></label>
+        <input data-listen="name" maxlength="40" placeholder="Your name" aria-label="Your name" required autocomplete="nickname">
+      </div>
+      <div class="row">
+        <textarea data-listen="body" maxlength="500" rows="2" placeholder="What do you hear here? 🔥 / too loud / love this part…" aria-label="Comment" required></textarea>
+        <button type="submit" data-listen="post">Post</button>
+      </div>
+      <p class="note" data-listen="note">Your comment lands at the time shown. Pause or click the waveform to pick the moment.</p>
+    </form>
+    <p class="closed" data-listen="closed" hidden>Comments are turned off for this beat.</p>
+    <ol class="list" data-listen="list"></ol>
+  </section>
+  <footer>Made with <a href="./">Drippy Beats</a>, a free DAW in your browser. Comments are visible to everyone with this link.</footer>
+</main>
+<script src="./listen.js"></script>
+</body>
+</html>

@@ -1,6 +1,9 @@
 @use "@/colors"
 @use "@/mixins"
 
+html
+  background-color: var(--color-background)
+
 html, body
   font-size: 16px
   // Logic Pro uses the system UI font (SF Pro on macOS); fall back to Rubik elsewhere
@@ -20,8 +23,50 @@ html, body
   row-gap: 1px
   fill: white
   color: var(--color-bright)
-  background-color: var(--color-background)
   touch-action: pan-x pan-y
+
+// Drippy Beats wallpaper: a fixed layer behind the whole studio, installed by
+// DrippyWallpaper.ts. The static image is the layer's own background, so it
+// shows while the video loads, if the video fails, or for reduced motion.
+// (The base color lives on html so it still shows through if the layer is gone,
+// e.g. on the mobile "come back on desktop" screen.)
+.drippy-wallpaper
+  position: fixed
+  inset: 0
+  z-index: -1
+  pointer-events: none
+  overflow: hidden
+  background-image: url("./assets/wallpaper/drippy-beats-wallpaper.webp")
+  background-position: center
+  background-size: cover
+  background-repeat: no-repeat
+
+  video
+    width: 100%
+    height: 100%
+    object-fit: cover
+    opacity: 0.6
+
+// index.html paints body dark for the preloader, which would hide the layer (z-index -1 sits under the
+// body's own background). Let it through, and let the start screen (dashboard) show the wallpaper
+// under a dark veil; the studio workspace panels stay opaque so tracks and text stay easy to read.
+body:has(> .drippy-wallpaper)
+  background-color: transparent !important
+
+  // Drippy theme: the start screen is see-through (Dashboard.sass), and the containers behind the glass
+  // channel strips, device cards and track headers are tinted glass instead of solid, so the wallpaper
+  // glows through them. Lanes, editors and text panels stay solid enough to read.
+  $glass: color-mix(in srgb, var(--color-panel-background) 58%, transparent)
+  [class^="DevicePanel"] > div.devices
+    background-color: $glass
+  [class^="AudioUnitTracks"]::before
+    background-color: $glass
+  [class^="LogicInspector"]
+    background-color: color-mix(in srgb, var(--color-panel-background) 72%, transparent)
+
+@media (prefers-reduced-motion: reduce)
+  .drippy-wallpaper video
+    display: none
 
 canvas
   outline: none

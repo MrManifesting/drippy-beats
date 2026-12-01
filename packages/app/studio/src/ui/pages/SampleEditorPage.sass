@@ -7,7 +7,8 @@ component
   min-height: 0
   position: relative
   color: var(--color-dark)
-  @include colors.panel-background
+  // Drippy glass: bed is transparent so the wallpaper shows through
+  background-color: transparent
 
   hr
     min-width: 1px
@@ -23,7 +24,8 @@ component
     column-gap: 1.5em
     display: flex
     place-items: center
-    background-color: var(--color-header-background)
+    // Drippy glass: header is a flat translucent surface (borrowed from Header)
+    background-color: rgba(255, 255, 255, 0.04)
 
     h5
       font-size: 0.75rem

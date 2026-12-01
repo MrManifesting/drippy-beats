@@ -83,3 +83,12 @@ All changes are in the UI layer or in UI-facing enums. There are **no changes** 
 | Step Sequencer steps | `NoteEventCollectionBoxAdapter.createEvent` / `NoteEventBox.delete`, the same collection the piano roll edits |
 | Channel Rack pad knobs and mute light | `PlayfieldSampleBox` `volume`, `panning`, `mute`, `solo` parameters |
 | Patterns | the track's `NoteRegionBox`es, created with `project.api.createNoteRegion` |
+| Wallpaper | `ui/DrippyWallpaper.ts`: a fixed, click-through layer (looping muted video over the still image; still image only with reduced motion) behind the app; the start screen shows it under a dark veil, the studio panels stay opaque; paused while stems split |
+| Split stems | `@opendaw/lib-inference` (htdemucs v4 ONNX, WebGPU/WASM) via `ui/logic/sampling/StemSplitter`; stems imported with `SampleService.importFile`, placed with `AudioContentFactory`, one undo step with `BoxEditing.checkpoint` |
+| Chop & stretch | `AudioContentModifier.toTimeStretch` / `toSignalsmith` + rescaled `WarpMarkerBox`es; chops are `PlayfieldSampleBox`es sharing one `AudioFileBox` with `sample-start`/`sample-end` |
+| Live co-producing | openDAW `YSync.populateRoom` / `joinRoom` on a Y.Doc carried by `cloud/collab/CollabTransport` over a private Supabase Realtime channel; samples via `ChainedSampleProvider.attachPeer` + `AssetZip` in Storage |
+| Share links & versions | `cloud/share` bounces with `Mixdowns.render` on a project copy (song section) → FFmpeg MP3; Supabase `shares` / `share_comments` + `get_share` / `add_share_comment`; `project_versions` with compare-and-set `commit_project_save` ([sharing.md](sharing.md)) |
+| Cloud sync | `cloud/sync/CloudSync` listens to `project.editing`, autosaves with `ProjectBundle.encode`, queues offline saves in IndexedDB and checks `projects.revision` for conflicts; responsive layout and timeline pins are UI only |
+| Auto comp | `FreestyleSession.barStats` (sample data) → `AutoComp.autoComp` → `FreestyleSession.writeCells` (comp `AudioRegionBox` slices) |
+| Vocal chain presets | the scripting API (`vocal-chain.js` with a `PRESET` object), Werkstatt devices for Drip De-Esser and Drip Tune, preset id in `MetaData` on the vocal unit |
+| Make it a song | `MarkerBox`es on the marker track, `NoteRegionBoxAdapter.copyTo` (linked events) + `overlapResolver`, `project.api.duplicateRegion` for audio, all in one `modify` |

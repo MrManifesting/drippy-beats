@@ -1,7 +1,7 @@
 # Instruments & Effects
 
 Drippy Beats is based on openDAW by André Michelle. Most of what an FL Studio user reaches for already exists among
-openDAW's devices. Drippy Beats adds the missing pieces: an original synthesized trap kit, three instruments, a preset
+openDAW's devices. Drippy Beats adds the missing pieces: an original synthesized trap kit, four instruments, four new effects, a preset
 pack and a starter template. All names, code and sounds are original. No Image-Line code, samples, names or artwork
 are used.
 
@@ -16,11 +16,16 @@ are used.
 | Sytrus / Harmor (leads and pads) | **Drip SuperSaw** (7-voice supersaw with a saw→square wave morph), **Vaporisateur** with the Drip presets, **Tubular** for FM | SuperSaw **new**; Vaporisateur and Tubular existing; presets **new** |
 | Slicex / Fruity Slicer | **Playfield Chop**: drop a loop on a pad, slice by transients or grid onto keys | existing |
 | 808 with slide notes | **Drip 808**: overlapping notes glide without retriggering. Or the preset **Drip Sub 808 (mono glide)** | **new** |
+| Pluck / keys (FL Keys, Plucked!) | **Drip Pluck** (Karplus-Strong plucked string: bright trap plucks, kalimba tones, mellow keys) | **new** (Apparat script) |
 | Fruity Parametric EQ 2 | **Revamp** (7-band parametric EQ), preset *Drip Clean Low End* | existing; preset **new** |
 | Fruity Limiter (limiter) | **Maximizer**, preset *Drip Limiter* | existing; preset **new** |
 | Fruity Limiter (sidechain compression) | **Compressor** with **Side Chain** set to the kick pad, preset *Drip Sidechain Pump* | existing; preset **new** |
 | Fruity Delay 3 | **Delay** (synced, ping-pong, filtered feedback), preset *Drip Dotted Delay* | existing; preset **new** |
 | Fruity Reeverb 2 | **Reverb** (preset *Drip Hall*), **Dattorro Reverb**, **Convolver** | existing; preset **new** |
+| Chorus (Fruity Chorus) | **Drip Chorus** (modulated-delay chorus, opposite-phase stereo lines) | **new** (Werkstatt script) |
+| Saturation / distortion (Fruity Fast Dist) | **Drip Saturator** (tanh waveshaper, normalised output) | **new** (Werkstatt script) |
+| Bitcrusher / lo-fi | **Drip Bitcrusher** (sample hold + level quantization) | **new** (Werkstatt script) |
+| Pitch correction (NewTone, Pitcher) | **Drip Tune** (YIN pitch correction, snaps to the project scale); the built-in **Drip Autotune** is the higher-quality option | **new** (Werkstatt script) |
 | Default "trap" template | **New Drippy Beat** on the dashboard or in the Drippy Beats menu | **new** |
 | Channel Rack | **Channel Rack / Step Sequencer** (`F6`, `⌘U`), see [step-sequencer.md](step-sequencer.md) | added in the previous release |
 
@@ -84,6 +89,16 @@ A lead and pad synth for supersaw sounds, in the spirit of Sytrus and Harmor.
 - **After the oscillators:** a resonant filter with an envelope amount and an ADSR.
 - **Voices:** 10.
 
+### Drip Pluck
+
+A plucked-string synth, in the spirit of FL Keys and Plucked!. A burst of noise circulates in a tuned delay line (Karplus-Strong), so every note blooms like a plucked string and rings out on its own.
+
+- **Bright:** how much of the highs survive each trip around the loop (1 = bright ring, 0 = dark and fast-fading).
+- **Decay:** how long the ring lasts before it fades to silence.
+- **Tone:** a low-pass filter on the output.
+- **Level:** output level.
+- **Voices:** 8, with voice stealing (the oldest voice is cut when a ninth note starts). Letting go of a note shortens the ring.
+
 ### Drippy preset pack
 
 | Device | Preset |
@@ -97,8 +112,7 @@ A lead and pad synth for supersaw sounds, in the spirit of Sytrus and Harmor.
 
 - These presets are built into the app, so they work offline. They show up in the Library (Patches), in each device's
   preset pager and in Spotlight (`Shift+Enter`, then type "Drip").
-- The three scripts (Drip 808, Tri-Osc, Drip SuperSaw) show up in Spotlight and in Apparat's *Community Scripts*
-  browser, as *Script by Drippy Beats*.
+- The Drippy scripts (Drip 808, Tri-Osc, Drip SuperSaw, Drip Pluck, Drip Chorus, Drip Saturator, Drip Bitcrusher, Drip Tune, Drip De-Esser) show up in Spotlight and in the *Community Scripts* browsers, as *Script by Drippy Beats*.
 
 ### Drip De-Esser and the Drippy Vocal chain
 
@@ -108,6 +122,15 @@ A lead and pad synth for supersaw sounds, in the spirit of Sytrus and Harmor.
 - **Drippy Vocal** (the one-click button in Freestyle) adds Drip Vocal EQ (Revamp), Drip Vocal Comp (Compressor),
   the Drip De-Esser and Drip Autotune (key from the project, Follow on) to the vocal track, plus Vocal Reverb and
   Vocal Delay sends. Details are in [freestyle.md](freestyle.md).
+
+### Drip Chorus, Drip Saturator, Drip Bitcrusher and Drip Tune
+
+Four new Werkstatt scripts. They show up in Spotlight and in the device browser, as *Script by Drippy Beats*.
+
+- **Drip Chorus** — classic modulated-delay chorus. Two delay lines, one per channel, wobble in opposite phase around a short base delay, so a lead, pad or vocal gets wide without losing its centre. Knobs: Rate, Depth, Feedback, Mix. At depth 0 it is a plain doubling delay.
+- **Drip Saturator** — tape-style tanh saturator. Drive fattens 808s, drums and vocals, Tone tames the top end it adds, Mix blends the driven signal back with the dry one. The output is normalised, so turning the drive up does not turn the level up. Knobs: Drive, Tone, Mix, Level.
+- **Drip Bitcrusher** — lo-fi bitcrusher. Holds each sample for `down` samples and quantizes the level to `bits`, for crunchy drums, chiptune leads and dusty melodies. At 16 bits and down 1 it passes the signal through untouched. Knobs: Bits, Down, Mix, Level.
+- **Drip Tune** — basic pitch correction. Every 256 samples a YIN detector finds the sung pitch and snaps it to the nearest note of the scale (key 0 = C; scales: chromatic, major, minor, major pentatonic, minor pentatonic, blues, dorian, mixolydian), gliding a two-tap delay-line pitch shifter there. Speed 1 is the hard robotic snap; low values sound natural. For the best quality use the built-in Drip Autotune; this one is small, readable and hackable. Knobs: Key, Scale, Amount, Speed, Mix.
 
 ### Drippy Trap Starter (default template)
 
@@ -130,7 +153,7 @@ The template sets the project key to **C minor**, which Drip Autotune follows.
 ## How it is built
 
 - **No engine changes.**
-  - The three instruments are Apparat scripts: JavaScript DSP that openDAW runs in the audio worklet. They live in
+  - The instruments are Apparat scripts and the effects are Werkstatt scripts: JavaScript DSP that openDAW runs in the audio worklet. They live in
     `packages/app/studio/src/ui/logic/drippy/*.js`.
   - The template is a studio script, written against openDAW's public scripting API, in `trap-template.js`.
   - `DrippyContent.ts` lists the scripts next to the community scripts, so they work offline.
@@ -152,7 +175,7 @@ The template sets the project key to **C minor**, which Drip Autotune follows.
 - **The slide flag is note overlap.** There is no separate slide flag on notes, because that would mean changing the
   saved note format. Overlapping notes slide on the Drip 808 and on the *Drip Sub 808* preset (Vaporisateur, mono
   mode).
-- **Script instruments run on the audio thread.** Drip 808, Tri-Osc and Drip SuperSaw are JavaScript. They cost more
+- **Script instruments run on the audio thread.** Drip 808, Tri-Osc, Drip SuperSaw and Drip Pluck are JavaScript. They cost more
   CPU than the built-in Rust devices; Drip SuperSaw with 10 voices is the heaviest.
 - **Script knobs have no presets.** Their sound is set in the script and by their knobs.
 - **Effect presets do not save a sidechain source.** After loading *Drip Sidechain Pump*, pick the kick in *Side

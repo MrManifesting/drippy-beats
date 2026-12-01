@@ -50,7 +50,7 @@
     "@opendaw/studio-enums": "^0.1.14",
     "@opendaw/typescript-config": "^0.0.32",
     "@types/audioworklet": "^0.0.77",
-    "esbuild": "^0.28.1",
+    "esbuild": "^0.28.2",
     "jszip": "^3.10.1",
     "vitest": "^5.1.2"
   },

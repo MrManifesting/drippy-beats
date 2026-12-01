@@ -74,9 +74,15 @@ export const GateDeviceEditor = ({lifecycle, service, adapter, deviceHost}: Cons
                               </div>
                               {[threshold, returnParam, floor].map(parameter => createLabelControlFrag(parameter))}
                               <div className="inverse">
-                                  <ParameterToggleButton lifecycle={lifecycle}
-                                                         editing={editing}
-                                                         parameter={inverse}/>
+                                  <AutomationControl lifecycle={lifecycle}
+                                                     editing={editing}
+                                                     midiLearning={midiLearning}
+                                                     tracks={deviceHost.audioUnitBoxAdapter().tracks}
+                                                     parameter={inverse}>
+                                      <ParameterToggleButton lifecycle={lifecycle}
+                                                             editing={editing}
+                                                             parameter={inverse}/>
+                                  </AutomationControl>
                               </div>
                               <GateDisplay lifecycle={lifecycle} adapter={adapter} values={values}/>
                           </div>)}

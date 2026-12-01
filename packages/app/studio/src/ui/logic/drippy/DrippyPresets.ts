@@ -23,12 +23,16 @@ export namespace DrippyPresets {
         const skeleton = ProjectSkeleton.empty({createOutputMaximizer: false, createDefaultUser: false})
         const {boxGraph, mandatoryBoxes: {rootBox, primaryAudioBusBox}} = skeleton
         boxGraph.beginTransaction()
+        // Create the boxes in sequence and wire them after: constructing a box
+        // inside another box's create callback throws ("Cannot construct box
+        // while other box is constructing").
+        const capture = CaptureMidiBox.create(boxGraph, UUID.generate())
         const unit = AudioUnitBox.create(boxGraph, UUID.generate(), box => {
             box.collection.refer(rootBox.audioUnits)
             box.output.refer(primaryAudioBusBox.input)
             box.index.setValue(0)
             box.type.setValue(AudioUnitType.Instrument)
-            box.capture.refer(CaptureMidiBox.create(boxGraph, UUID.generate()))
+            box.capture.refer(capture)
         })
         return {boxGraph, unit, project: {boxGraph} as unknown as Project}
     }

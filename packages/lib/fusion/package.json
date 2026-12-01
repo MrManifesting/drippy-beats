@@ -32,7 +32,7 @@
     "@opendaw/eslint-config": "^0.0.28",
     "@opendaw/typescript-config": "^0.0.32",
     "jsdom": "^25.0.1",
-    "vitest": "^2.1.8"
+    "vitest": "^5.1.2"
   },
   "gitHead": "8350421e29d38c9f31e88def06e1f2e6d174acff"
 }

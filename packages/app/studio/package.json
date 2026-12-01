@@ -38,7 +38,7 @@
     "force-graph": "^1.50.1",
     "jszip": "^3.10.1",
     "mediabunny": "^1.0.3",
-    "monaco-editor": "^0.54.0"
+    "monaco-editor": "^0.58.0"
   },
   "devDependencies": {
     "@opendaw/eslint-config": "^0.0.28",

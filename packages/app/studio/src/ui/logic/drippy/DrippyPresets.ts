@@ -23,12 +23,16 @@ export namespace DrippyPresets {
         const skeleton = ProjectSkeleton.empty({createOutputMaximizer: false, createDefaultUser: false})
         const {boxGraph, mandatoryBoxes: {rootBox, primaryAudioBusBox}} = skeleton
         boxGraph.beginTransaction()
+        // Create the boxes in sequence and wire them after: constructing a box
+        // inside another box's create callback throws ("Cannot construct box
+        // while other box is constructing").
+        const capture = CaptureMidiBox.create(boxGraph, UUID.generate())
         const unit = AudioUnitBox.create(boxGraph, UUID.generate(), box => {
             box.collection.refer(rootBox.audioUnits)
             box.output.refer(primaryAudioBusBox.input)
             box.index.setValue(0)
             box.type.setValue(AudioUnitType.Instrument)
-            box.capture.refer(CaptureMidiBox.create(boxGraph, UUID.generate()))
+            box.capture.refer(capture)
         })
         return {boxGraph, unit, project: {boxGraph} as unknown as Project}
     }
@@ -144,6 +148,22 @@ export namespace DrippyPresets {
             build: effect<RevampDeviceBox>("Revamp", "Drip Clean Low End", box => {
                 box.highPass.enabled.setValue(true); box.highPass.frequency.setValue(30)
                 box.highShelf.enabled.setValue(true); box.highShelf.frequency.setValue(9000); box.highShelf.gain.setValue(2)
+            })
+        },
+        {
+            meta: effectMeta("d1a0b808-0002-4000-8000-000000000006", "Drip Drum Glue",
+                "Gluey bus compression for drums: gentle ratio, slow-ish attack, firm release.", "Compressor"),
+            build: effect<CompressorDeviceBox>("Compressor", "Drip Drum Glue", box => {
+                box.threshold.setValue(-18); box.ratio.setValue(4); box.attack.setValue(10); box.release.setValue(120)
+                box.automakeup.setValue(false); box.makeup.setValue(2)
+            })
+        },
+        {
+            meta: effectMeta("d1a0b808-0002-4000-8000-000000000007", "Drip Vocal Air",
+                "Gentle air shelf on top with a low cut underneath, for vocals that sit forward.", "Revamp"),
+            build: effect<RevampDeviceBox>("Revamp", "Drip Vocal Air", box => {
+                box.highPass.enabled.setValue(true); box.highPass.frequency.setValue(80)
+                box.highShelf.enabled.setValue(true); box.highShelf.frequency.setValue(12000); box.highShelf.gain.setValue(3)
             })
         }
     ]

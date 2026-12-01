@@ -65,9 +65,15 @@ export const CompressorDeviceEditor = ({lifecycle, service, adapter, deviceHost}
                               <div className="toggle-buttons">
                                   {[automakeup, autoattack, autorelease, lookahead]
                                       .map((parameter) => (
-                                          <ParameterToggleButton lifecycle={lifecycle}
-                                                                 editing={editing}
-                                                                 parameter={parameter}/>
+                                          <AutomationControl lifecycle={lifecycle}
+                                                             editing={editing}
+                                                             midiLearning={midiLearning}
+                                                             tracks={deviceHost.audioUnitBoxAdapter().tracks}
+                                                             parameter={parameter}>
+                                              <ParameterToggleButton lifecycle={lifecycle}
+                                                                     editing={editing}
+                                                                     parameter={parameter}/>
+                                          </AutomationControl>
                                       ))}
                                   <SidechainButton sideChain={adapter.sideChain}
                                                    rootBoxAdapter={project.rootBoxAdapter}

@@ -1,0 +1,2 @@
+ffmpeg-core.js / ffmpeg-core.wasm: @ffmpeg/core 0.12.6 (ESM build), GPL-2.0-or-later.
+Source: https://github.com/ffmpegwasm/ffmpeg.wasm and https://ffmpeg.org
